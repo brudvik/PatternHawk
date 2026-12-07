@@ -27,6 +27,9 @@ public interface IDialogService
 
     Task<string?> PickPlaylistToSaveAsync();
 
+    /// <summary>Where to export a module to; the chosen extension (.flac or .wav) picks the format.</summary>
+    Task<string?> PickExportTargetAsync(string suggestedName);
+
     Task ShowAboutAsync();
 
     Task ShowStatisticsAsync(StatisticsViewModel statistics);
@@ -798,6 +801,24 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             else if (File.Exists(p)) expanded.AddRange(await _mediator.Send(new ReadPlaylistFile(p)));
         }
         return expanded;
+    }
+
+    [RelayCommand]
+    private Task ExportLibraryItem(ModuleSummary? item) => item is null ? Task.CompletedTask : ExportAsync(item.FilePath, item.Title);
+
+    [RelayCommand]
+    private Task ExportPlaylistItem(PlaylistItemView? item) => item is null ? Task.CompletedTask : ExportAsync(item.FilePath, item.Title);
+
+    private async Task ExportAsync(string source, string title)
+    {
+        if (Dialogs is null) return;
+        var name = string.Concat((title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source)).Split(Path.GetInvalidFileNameChars())).Trim();
+        if (await Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module") is not { } target) return;
+        var progress = new Progress<double>(p => StatusMessage = _loc.Format("Status.Exporting", title, (int)(p * 100)));
+        var result = await _mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress));
+        StatusMessage = result.Success
+            ? _loc.Format("Status.Exported", Path.GetFileName(target), Format(result.Length))
+            : _loc.Format("Status.ExportFailed", title, result.Error ?? "");
     }
 
     [RelayCommand]

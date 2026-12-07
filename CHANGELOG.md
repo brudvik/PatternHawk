@@ -30,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   archives, with their paths. Library items can be shown in their folder or taken out of the library.
 - Statistics (in the menu): modules, artists, plays and listening time, and the most played artists, modules and
   formats.
+- Export a module to FLAC or WAV (44.1 kHz, 16-bit) from the library or playlist menu, rendered once through with
+  the player's resampling, stereo separation and Amiga filter. FLAC comes from PatternHawk's own lossless encoder,
+  so nothing more needs installing.
 
 ### Changed
 

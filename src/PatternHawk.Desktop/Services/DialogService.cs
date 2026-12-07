@@ -27,6 +27,23 @@ public sealed class DialogService(Window owner) : IDialogService
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().FirstOrDefault();
     }
 
+    public async Task<string?> PickExportTargetAsync(string suggestedName)
+    {
+        var loc = Loc.Instance;
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = loc.Get("Menu.Export"),
+            SuggestedFileName = suggestedName + ".flac",
+            DefaultExtension = "flac",
+            FileTypeChoices =
+            [
+                new FilePickerFileType(loc.Get("Dialog.FlacFiles")) { Patterns = ["*.flac"] },
+                new FilePickerFileType(loc.Get("Dialog.WavFiles")) { Patterns = ["*.wav"] },
+            ],
+        });
+        return file?.TryGetLocalPath();
+    }
+
     public async Task<string?> PickPlaylistToSaveAsync()
     {
         var loc = Loc.Instance;

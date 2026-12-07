@@ -229,4 +229,10 @@
   <data name="Stats.NoPlays" xml:space="preserve"><value>Ingenting er spilt ennå: listene fylles opp etter hvert som du lytter.</value></data>
   <data name="Stats.Note" xml:space="preserve"><value>Stolpene viser avspillinger; tiden under er avspillinger × modulens lengde.</value></data>
   <data name="Stats.NoArtists" xml:space="preserve"><value>Ingen av modulene som er spilt, oppgir artist.</value></data>
+  <data name="Menu.Export" xml:space="preserve"><value>Eksporter som FLAC eller WAV ...</value></data>
+  <data name="Dialog.FlacFiles" xml:space="preserve"><value>FLAC (tapsfri, mindre)</value></data>
+  <data name="Dialog.WavFiles" xml:space="preserve"><value>WAV</value></data>
+  <data name="Status.Exporting" xml:space="preserve"><value>Eksporterer {0} ... {1} %</value></data>
+  <data name="Status.Exported" xml:space="preserve"><value>Eksporterte {0} ({1})</value></data>
+  <data name="Status.ExportFailed" xml:space="preserve"><value>Kunne ikke eksportere {0}: {1}</value></data>
 </root>

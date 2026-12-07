@@ -186,6 +186,34 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task A_module_exports_to_flac_and_wav_once_through()
+    {
+        var source = Path.Combine(Music, "first.mod");
+        var flac = Path.Combine(_dir, "first.flac");
+        var wav = Path.Combine(_dir, "first.wav");
+        var reports = new List<double>();
+        var progress = new SynchronousProgress(reports.Add);
+
+        var a = await _mediator.Send(new ExportModule(source, flac, ExportModule.FormatFor(flac), progress));
+        var b = await _mediator.Send(new ExportModule(source, wav, ExportModule.FormatFor(wav)));
+        Assert.True(a.Success, a.Error);
+        Assert.True(b.Success, b.Error);
+        Assert.InRange(a.Length.TotalSeconds, 7.6, 7.8); // one pattern, not looped
+        Assert.Equal(1.0, reports[^1]);
+        Assert.True(a.Bytes < b.Bytes);
+        Assert.Equal("fLaC", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(flac), 0, 4));
+        Assert.False(File.Exists(flac + ".part"));
+
+        var missing = await _mediator.Send(new ExportModule(Path.Combine(Music, "readme.txt"), wav, ExportFormat.Wav));
+        Assert.False(missing.Success);
+    }
+
+    private sealed class SynchronousProgress(Action<double> report) : IProgress<double>
+    {
+        public void Report(double value) => report(value);
+    }
+
+    [Fact]
     public async Task Transport_commands_drive_the_engine()
     {
         var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));
