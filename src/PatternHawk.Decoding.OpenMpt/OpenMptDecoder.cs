@@ -46,7 +46,7 @@ public sealed unsafe class OpenMptDecoder : IModuleDecoder
         return new OpenMptDecoder(ext, fileName);
     }
 
-    public ModuleInfo Info { get; }
+    public ModuleInfo Info { get; private set; }
 
     public bool SupportsChannelMute => _hasInteractive;
 
@@ -79,6 +79,13 @@ public sealed unsafe class OpenMptDecoder : IModuleDecoder
     {
         ThrowIfDisposed();
         openmpt_module_set_position_seconds(_mod, Math.Max(0, position.TotalSeconds));
+    }
+
+    public void SelectSubsong(int subsong)
+    {
+        ThrowIfDisposed();
+        if (subsong < 0 || subsong >= Info.Subsongs || openmpt_module_select_subsong(_mod, subsong) == 0) return;
+        Info = Info with { Subsong = subsong, Duration = TimeSpan.FromSeconds(openmpt_module_get_duration_seconds(_mod)) };
     }
 
     public void SeekOrder(int order)
@@ -194,7 +201,8 @@ public sealed unsafe class OpenMptDecoder : IModuleDecoder
             SampleNames: samples,
             InstrumentNames: instruments,
             Message: Meta("message"),
-            Duration: TimeSpan.FromSeconds(openmpt_module_get_duration_seconds(_mod)));
+            Duration: TimeSpan.FromSeconds(openmpt_module_get_duration_seconds(_mod)),
+            Subsongs: Math.Max(1, openmpt_module_get_num_subsongs(_mod)));
     }
 
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_ext == 0, this);

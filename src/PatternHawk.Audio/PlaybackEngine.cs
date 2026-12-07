@@ -187,6 +187,22 @@ public sealed class PlaybackEngine : IPlaybackEngine
         _wake.Set();
     }
 
+    public void SelectSubsong(int subsong)
+    {
+        lock (_decoderLock)
+        {
+            if (_decoder is null) return;
+            _decoder.SelectSubsong(subsong);
+            foreach (var channel in _muted) _decoder.SetChannelMuted(channel, false); // a new song starts with every channel
+            _muted.Clear();
+            CancelFade();
+            ResetTimeline();
+            _ending = false;
+            PublishImmediate(_decoder.Position);
+        }
+        _wake.Set();
+    }
+
     public void SeekOrder(int order)
     {
         lock (_decoderLock)

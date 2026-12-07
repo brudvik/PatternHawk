@@ -28,7 +28,10 @@ public sealed record RenderOptions(
     public static RenderOptions Default { get; } = new();
 }
 
-/// <summary>Static facts about a loaded module.</summary>
+/// <summary>
+/// Static facts about a loaded module. Some modules hold several songs (<see cref="Subsongs"/>); <see cref="Duration"/>
+/// is that of the selected <see cref="Subsong"/>, and selecting another gives the decoder a new info.
+/// </summary>
 public sealed record ModuleInfo(
     string Title,
     string Artist,
@@ -42,7 +45,9 @@ public sealed record ModuleInfo(
     IReadOnlyList<string> SampleNames,
     IReadOnlyList<string> InstrumentNames,
     string Message,
-    TimeSpan Duration);
+    TimeSpan Duration,
+    int Subsongs = 1,
+    int Subsong = 0);
 
 /// <summary>Where the replayer is right now.</summary>
 public readonly record struct PlaybackPosition(int Order, int Pattern, int Row, int Speed, double Tempo, TimeSpan Time);
@@ -96,6 +101,9 @@ public interface IModuleDecoder : IDisposable
 
     /// <summary>Jumps to the start of an order position (the pattern list); ignored when it does not exist.</summary>
     void SeekOrder(int order);
+
+    /// <summary>Plays another of the module's songs from its start (0-based); ignored when it does not exist.</summary>
+    void SelectSubsong(int subsong);
 
     void Apply(RenderOptions options);
 

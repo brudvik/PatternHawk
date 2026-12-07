@@ -29,6 +29,10 @@ public sealed class GaplessTests
 
         public void SeekOrder(int order) => _done = 0;
 
+        public void SelectSubsong(int subsong)
+        {
+        }
+
         public void Apply(RenderOptions options)
         {
         }

@@ -20,6 +20,7 @@ public class SampleExport
         File.WriteAllBytes(Path.Combine(dir, "square_test.mod"), ModBuilder.Simple("Square Test"));
         File.WriteAllBytes(Path.Combine(dir, "features.ahx"), HivelyTestModules.AhxFeatures().Build());
         File.WriteAllBytes(Path.Combine(dir, "features.hvl"), HivelyTestModules.HvlFeatures().Build());
+        File.WriteAllBytes(Path.Combine(dir, "subsongs.ahx"), HivelyTestModules.AhxV0SpeedMultiplier().Build());
         for (var i = 0; i < 3; i++)
         {
             File.WriteAllBytes(Path.Combine(dir, $"random{i}.ahx"), HivelyTestModules.Random(100 + i, ahx: true).Build());

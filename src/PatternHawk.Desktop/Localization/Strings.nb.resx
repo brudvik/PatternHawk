@@ -177,4 +177,9 @@
   <data name="Transition.Long" xml:space="preserve"><value>Tone 8 s</value></data>
   <data name="Transition.GaplessTip" xml:space="preserve"><value>Modulene følger hverandre uten pause. Toning lar den neste starte mens den forrige slutter.</value></data>
   <data name="Orders.JumpTip" xml:space="preserve"><value>Klikk for å hoppe hit</value></data>
+  <data name="Subsong.Label" xml:space="preserve"><value>SANG</value></data>
+  <data name="Subsong.Tip" xml:space="preserve"><value>Denne modulen har flere sanger</value></data>
+  <data name="Subsong.Previous" xml:space="preserve"><value>Forrige sang</value></data>
+  <data name="Subsong.Next" xml:space="preserve"><value>Neste sang</value></data>
+  <data name="Info.Subsongs" xml:space="preserve"><value>Sanger</value></data>
 </root>

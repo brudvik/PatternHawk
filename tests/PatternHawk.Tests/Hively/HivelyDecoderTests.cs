@@ -328,4 +328,23 @@ public class HivelyDecoderTests
         d.SeekOrder(0);
         Assert.Equal(0, d.Position.Order);
     }
+
+    [Fact]
+    public void Plays_a_subsong_from_its_own_start()
+    {
+        using var d = Open(HivelyTestModules.AhxV0SpeedMultiplier());
+        Assert.Equal(2, d.Info.Subsongs);
+        Assert.Equal(0, d.Info.Subsong);
+        var first = d.Info;
+
+        d.SelectSubsong(1);
+        Assert.Equal(1, d.Info.Subsong);
+        Assert.NotSame(first, d.Info);
+        Assert.Equal(1, d.Position.Order); // the subsong starts at position 1
+        Assert.True(d.Info.Duration < first.Duration);
+        Assert.True(d.Render(new float[2000], Rate) > 0);
+
+        d.SelectSubsong(5); // no such song: ignored
+        Assert.Equal(1, d.Info.Subsong);
+    }
 }

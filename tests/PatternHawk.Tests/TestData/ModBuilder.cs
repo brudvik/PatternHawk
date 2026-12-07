@@ -22,16 +22,20 @@ public sealed class ModBuilder
     }
 
     /// <summary>Adds a pattern; <paramref name="notes"/> are (row, channel, period, sample).</summary>
-    public ModBuilder AddPattern(params (int Row, int Channel, int Period, int Sample)[] notes)
+    public ModBuilder AddPattern(params (int Row, int Channel, int Period, int Sample)[] notes) =>
+        AddPatternWithEffects(notes.Select(n => (n.Row, n.Channel, n.Period, n.Sample, 0, 0)).ToArray());
+
+    /// <summary>Adds a pattern; <paramref name="notes"/> are (row, channel, period, sample, effect, parameter).</summary>
+    public ModBuilder AddPatternWithEffects(params (int Row, int Channel, int Period, int Sample, int Effect, int Param)[] notes)
     {
         var p = new byte[64 * 4 * 4];
-        foreach (var (row, ch, period, sample) in notes)
+        foreach (var (row, ch, period, sample, effect, param) in notes)
         {
             var o = (row * 4 + ch) * 4;
             p[o] = (byte)((sample & 0xF0) | ((period >> 8) & 0x0F));
             p[o + 1] = (byte)(period & 0xFF);
-            p[o + 2] = (byte)((sample & 0x0F) << 4);
-            p[o + 3] = 0;
+            p[o + 2] = (byte)(((sample & 0x0F) << 4) | (effect & 0x0F));
+            p[o + 3] = (byte)param;
         }
         _patterns.Add(p);
         return this;

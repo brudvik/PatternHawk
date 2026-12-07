@@ -17,6 +17,9 @@ public sealed record StopPlayback : ICommand;
 
 public sealed record SeekPlayback(TimeSpan Position) : ICommand;
 
+/// <summary>Play another song of a module that holds several.</summary>
+public sealed record SelectSubsong(int Subsong) : ICommand;
+
 /// <summary>Jump to an order position (a click in the pattern list).</summary>
 public sealed record JumpToOrder(int Order) : ICommand;
 
@@ -64,6 +67,15 @@ public sealed class SeekPlaybackHandler(IPlaybackEngine engine) : ICommandHandle
     public ValueTask<Unit> Handle(SeekPlayback command, CancellationToken ct)
     {
         engine.Seek(command.Position < TimeSpan.Zero ? TimeSpan.Zero : command.Position);
+        return Unit.ValueTask;
+    }
+}
+
+public sealed class SelectSubsongHandler(IPlaybackEngine engine) : ICommandHandler<SelectSubsong>
+{
+    public ValueTask<Unit> Handle(SelectSubsong command, CancellationToken ct)
+    {
+        engine.SelectSubsong(command.Subsong);
         return Unit.ValueTask;
     }
 }

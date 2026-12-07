@@ -28,6 +28,7 @@ public sealed class HivelyDecoder : IModuleDecoder
     private int _tickFrames;
     private int _tickPos;
     private long _renderedFrames;
+    private int _subsong;
 
     private HivelyDecoder(byte[] data)
     {
@@ -56,7 +57,7 @@ public sealed class HivelyDecoder : IModuleDecoder
         }
     }
 
-    public ModuleInfo Info { get; }
+    public ModuleInfo Info { get; private set; }
 
     public bool SupportsChannelMute => true;
 
@@ -169,6 +170,14 @@ public sealed class HivelyDecoder : IModuleDecoder
         _renderedFrames = ticks * _tune.SamplesPerTick;
     }
 
+    public void SelectSubsong(int subsong)
+    {
+        if (subsong < 0 || subsong >= Info.Subsongs) return;
+        _subsong = subsong;
+        Restart(TimeSpan.Zero);
+        Info = Info with { Subsong = subsong, Duration = ComputeDuration() };
+    }
+
     /// <summary>Reloads the tune at the current sample rate and fast-forwards (without mixing) to <paramref name="position"/>.</summary>
     private void Restart(TimeSpan position)
     {
@@ -194,6 +203,7 @@ public sealed class HivelyDecoder : IModuleDecoder
     private HvlTune CreateTune(int sampleRate)
     {
         var tune = HvlTune.Parse(_data, (uint)sampleRate, _ahxDefStereo);
+        if (_subsong > 0) tune.InitSubsong((uint)_subsong);
         Array.Copy(_muted, tune.Muted, _muted.Length);
         return tune;
     }
@@ -292,13 +302,15 @@ public sealed class HivelyDecoder : IModuleDecoder
             SampleNames: names,
             InstrumentNames: names,
             Message: "",
-            Duration: ComputeDuration());
+            Duration: ComputeDuration(),
+            Subsongs: tune.SubsongNr + 1);
     }
 
     /// <summary>Simulates ticks (without mixing) on a fresh tune until the song ends, capped at 30 minutes.</summary>
     private TimeSpan ComputeDuration()
     {
         var tune = HvlTune.Parse(_data, DefaultSampleRate, _ahxDefStereo);
+        if (_subsong > 0) tune.InitSubsong((uint)_subsong);
         double ticksPerSecond = 50.0 * tune.SpeedMultiplier;
         long maxTicks = (long)(MaxDurationSeconds * ticksPerSecond);
         long ticks = 0;

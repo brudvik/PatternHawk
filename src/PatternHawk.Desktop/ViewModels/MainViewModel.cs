@@ -318,6 +318,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _durationText = "0:00";
 
     [ObservableProperty] private TimeSpan _duration;
+    [ObservableProperty] private bool _hasSubsongs;
+    [ObservableProperty] private string _subsongText = "";
     [ObservableProperty] private double _progress;
     [ObservableProperty] private string _positionDetail = "";
     [ObservableProperty] private PatternData? _pattern;
@@ -484,6 +486,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         var m = snap.Module;
         HasModule = m is not null;
+        HasSubsongs = m is { Subsongs: > 1 };
+        SubsongText = m is null ? "" : $"{m.Subsong + 1} / {m.Subsongs}";
         ScrollText = BuildScrollText(m);
         if (m is null)
         {
@@ -522,6 +526,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         InfoRows.Add(new(_loc.Get("Info.Tracker"), m.Tracker.Length > 0 ? m.Tracker : "—"));
         InfoRows.Add(new(_loc.Get("Info.Channels"), m.Channels.ToString(_loc.Culture)));
         InfoRows.Add(new(_loc.Get("Info.Orders"), m.Orders.ToString(_loc.Culture)));
+        if (m.Subsongs > 1) InfoRows.Add(new(_loc.Get("Info.Subsongs"), m.Subsongs.ToString(_loc.Culture)));
         InfoRows.Add(new(_loc.Get("Info.Patterns"), m.Patterns.ToString(_loc.Culture)));
         InfoRows.Add(new(_loc.Get("Info.Instruments"), m.Instruments.ToString(_loc.Culture)));
         InfoRows.Add(new(_loc.Get("Info.Length"), Format(m.Duration)));
@@ -595,6 +600,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     public async Task JumpToOrder(int order) => await _mediator.Send(new JumpToOrder(order));
+
+    [RelayCommand]
+    private async Task NextSubsong() => await StepSubsong(1);
+
+    [RelayCommand]
+    private async Task PreviousSubsong() => await StepSubsong(-1);
+
+    private async Task StepSubsong(int step)
+    {
+        if (_engine.Snapshot.Module is not { Subsongs: > 1 } m) return;
+        await _mediator.Send(new SelectSubsong((m.Subsong + step + m.Subsongs) % m.Subsongs));
+    }
 
     public async Task SeekToFraction(double fraction)
     {

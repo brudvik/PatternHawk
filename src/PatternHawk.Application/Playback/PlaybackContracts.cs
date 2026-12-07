@@ -53,6 +53,9 @@ public interface IPlaybackEngine : IDisposable
     /// <summary>Jumps to the start of an order position of the current module.</summary>
     void SeekOrder(int order);
 
+    /// <summary>Plays another song of the current module from its start.</summary>
+    void SelectSubsong(int subsong);
+
     void Apply(RenderOptions options);
 
     void SetChannelMuted(int channel, bool muted);

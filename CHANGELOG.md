@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Click a pattern in the order list to jump there. Dragging the progress bar now seeks while you drag, and the
   bar shows the time under the pointer.
 - Solo a channel with Shift-click on its header or Shift+1–9; do it again to hear every channel.
+- Subsongs: modules that hold several songs show a song picker next to the order list, and the number of songs
+  under Info.
 
 ### Changed
 

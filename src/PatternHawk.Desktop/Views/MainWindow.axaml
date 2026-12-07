@@ -326,6 +326,16 @@
           </Border>
 
           <DockPanel Grid.Row="2">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Top" Margin="12,0,0,0"
+                        IsVisible="{Binding HasSubsongs}" ToolTip.Tip="{l:Tr Subsong.Tip}">
+              <TextBlock Classes="label" Text="{l:Tr Subsong.Label}" Margin="0,6,6,0" VerticalAlignment="Top" />
+              <Button Classes="chrome" Content="‹" Padding="8,2" Command="{Binding PreviousSubsongCommand}"
+                      AutomationProperties.Name="{l:Tr Subsong.Previous}" />
+              <TextBlock Classes="mono" Text="{Binding SubsongText}" FontSize="12" MinWidth="44" TextAlignment="Center"
+                         VerticalAlignment="Center" />
+              <Button Classes="chrome" Content="›" Padding="8,2" Command="{Binding NextSubsongCommand}"
+                      AutomationProperties.Name="{l:Tr Subsong.Next}" />
+            </StackPanel>
             <TextBlock DockPanel.Dock="Left" Classes="label" Text="{l:Tr Orders.Label}" Margin="0,6,12,0" VerticalAlignment="Top" />
             <ScrollViewer MaxHeight="64" VerticalScrollBarVisibility="Auto">
               <ItemsControl ItemsSource="{Binding Orders}">

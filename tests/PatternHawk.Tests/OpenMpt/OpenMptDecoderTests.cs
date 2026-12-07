@@ -119,4 +119,20 @@ public class OpenMptDecoderTests
         d.SeekOrder(99); // out of range: ignored
         Assert.Equal(2, d.Position.Order);
     }
+
+    [Fact]
+    public void An_order_never_reached_is_a_second_song()
+    {
+        // Pattern 0 jumps back to order 0 at its last row (Bxx), so order 1 is never reached: its own song.
+        var data = new ModBuilder("two songs").AddSquareSample()
+            .AddPatternWithEffects((0, 0, 428, 1, 0, 0), (63, 0, 0, 0, 0xB, 0))
+            .AddPattern((0, 1, 340, 1))
+            .Orders(0, 1).Build();
+        using var d = new OpenMptDecoderFactory().Open(data, "two.mod");
+        Assert.Equal(2, d.Info.Subsongs);
+        d.SelectSubsong(1);
+        Assert.Equal(1, d.Info.Subsong);
+        Assert.Equal(1, d.Position.Order);
+        Assert.InRange(d.Info.Duration.TotalSeconds, 7.6, 7.8);
+    }
 }

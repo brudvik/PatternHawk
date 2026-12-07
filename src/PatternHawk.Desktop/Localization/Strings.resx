@@ -177,4 +177,9 @@
   <data name="Transition.Long" xml:space="preserve"><value>Fade 8 s</value></data>
   <data name="Transition.GaplessTip" xml:space="preserve"><value>Modules follow each other with no pause. Fade lets the next one start while the current one ends.</value></data>
   <data name="Orders.JumpTip" xml:space="preserve"><value>Click to jump here</value></data>
+  <data name="Subsong.Label" xml:space="preserve"><value>SONG</value></data>
+  <data name="Subsong.Tip" xml:space="preserve"><value>This module holds several songs</value></data>
+  <data name="Subsong.Previous" xml:space="preserve"><value>Previous song</value></data>
+  <data name="Subsong.Next" xml:space="preserve"><value>Next song</value></data>
+  <data name="Info.Subsongs" xml:space="preserve"><value>Songs</value></data>
 </root>
