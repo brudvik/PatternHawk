@@ -182,4 +182,12 @@
   <data name="Subsong.Previous" xml:space="preserve"><value>Previous song</value></data>
   <data name="Subsong.Next" xml:space="preserve"><value>Next song</value></data>
   <data name="Info.Subsongs" xml:space="preserve"><value>Songs</value></data>
+  <data name="Library.Folders" xml:space="preserve"><value>Folders</value></data>
+  <data name="Library.FoldersTip" xml:space="preserve"><value>The folders the library follows</value></data>
+  <data name="Library.FoldersHeader" xml:space="preserve"><value>WATCHED FOLDERS</value></data>
+  <data name="Library.StopWatching" xml:space="preserve"><value>Stop watching this folder</value></data>
+  <data name="Library.FoldersNote" xml:space="preserve"><value>New modules in these folders join the library by themselves; modules deleted from them leave it. Stopping keeps the modules already in the library.</value></data>
+  <data name="Status.FoldersAdded" xml:space="preserve"><value>{0} new modules in the library</value></data>
+  <data name="Status.FoldersRemoved" xml:space="preserve"><value>{0} modules gone from the library</value></data>
+  <data name="Status.FoldersChanged" xml:space="preserve"><value>{0} new and {1} gone in the library</value></data>
 </root>

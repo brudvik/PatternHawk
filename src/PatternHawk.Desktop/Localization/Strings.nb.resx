@@ -182,4 +182,12 @@
   <data name="Subsong.Previous" xml:space="preserve"><value>Forrige sang</value></data>
   <data name="Subsong.Next" xml:space="preserve"><value>Neste sang</value></data>
   <data name="Info.Subsongs" xml:space="preserve"><value>Sanger</value></data>
+  <data name="Library.Folders" xml:space="preserve"><value>Mapper</value></data>
+  <data name="Library.FoldersTip" xml:space="preserve"><value>Mappene biblioteket følger</value></data>
+  <data name="Library.FoldersHeader" xml:space="preserve"><value>OVERVÅKEDE MAPPER</value></data>
+  <data name="Library.StopWatching" xml:space="preserve"><value>Slutt å følge denne mappen</value></data>
+  <data name="Library.FoldersNote" xml:space="preserve"><value>Nye moduler i disse mappene kommer inn i biblioteket av seg selv, og moduler som slettes, forsvinner. Modulene som allerede er i biblioteket, blir værende om du slutter å følge en mappe.</value></data>
+  <data name="Status.FoldersAdded" xml:space="preserve"><value>{0} nye moduler i biblioteket</value></data>
+  <data name="Status.FoldersRemoved" xml:space="preserve"><value>{0} moduler borte fra biblioteket</value></data>
+  <data name="Status.FoldersChanged" xml:space="preserve"><value>{0} nye og {1} borte i biblioteket</value></data>
 </root>

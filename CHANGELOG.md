@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Solo a channel with Shift-click on its header or Shift+1–9; do it again to hear every channel.
 - Subsongs: modules that hold several songs show a song picker next to the order list, and the number of songs
   under Info.
+- Watched folders: folders added to the library are followed. New modules join it by themselves, at start-up and
+  while the app runs, and deleted ones leave it. The Folders button in the library tab lists them and stops
+  watching one.
 
 ### Changed
 

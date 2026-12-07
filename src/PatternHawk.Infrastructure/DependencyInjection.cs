@@ -13,6 +13,7 @@ public static class DependencyInjection
         services.AddSingleton(paths ?? new AppPaths());
         services.AddSingleton<IModuleRepository>(sp => SqliteModuleRepository.OpenFile(sp.GetRequiredService<AppPaths>().LibraryDatabase));
         services.AddSingleton<IModuleFileReader, ModuleFileReader>();
+        services.AddSingleton<IFolderWatcher, FolderWatcher>();
         services.AddSingleton<IPlaylistStore, JsonPlaylistStore>();
         services.AddSingleton<ISettingsStore, JsonSettingsStore>();
         return services;

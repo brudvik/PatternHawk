@@ -33,6 +33,21 @@ public interface IModuleRepository
     Task<IReadOnlyList<FormatCount>> GetFormatCountsAsync(CancellationToken ct = default);
 
     Task<int> RemoveMissingAsync(Func<string, bool> exists, CancellationToken ct = default);
+
+    /// <summary>The path of every module in the library.</summary>
+    Task<IReadOnlyList<string>> GetPathsAsync(CancellationToken ct = default);
+}
+
+/// <summary>
+/// Watches the library's folders for files that come, change or go. <see cref="Changed"/> is raised (on a pool
+/// thread) a moment after things settle, with every path touched, so a folder copied in arrives as one batch.
+/// </summary>
+public interface IFolderWatcher : IDisposable
+{
+    /// <summary>Watches exactly these folders (and their subfolders) from now on.</summary>
+    void Watch(IEnumerable<string> folders);
+
+    event EventHandler<IReadOnlyList<string>>? Changed;
 }
 
 /// <summary>A module's bytes, possibly taken out of an archive.</summary>

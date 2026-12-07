@@ -393,7 +393,34 @@
 
             <TabItem Header="{l:Tr Tab.Library}">
               <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Margin="6,6,6,4" Text="{Binding LibrarySummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="6,6,6,4">
+                  <TextBlock Text="{Binding LibrarySummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="flat" Padding="6,2" FontSize="12" IsVisible="{Binding HasWatchedFolders}"
+                          Content="{l:Tr Library.Folders}" ToolTip.Tip="{l:Tr Library.FoldersTip}">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Spacing="6" MinWidth="280" MaxWidth="460">
+                          <TextBlock Classes="label" Text="{l:Tr Library.FoldersHeader}" />
+                          <ItemsControl ItemsSource="{Binding WatchedFolders}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="x:String">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
+                                  <TextBlock Classes="mono" Text="{Binding}" FontSize="12" TextTrimming="PathSegmentEllipsis"
+                                             VerticalAlignment="Center" ToolTip.Tip="{Binding}" />
+                                  <Button Grid.Column="1" Classes="flat" Padding="6,2" Content="✕"
+                                          ToolTip.Tip="{l:Tr Library.StopWatching}" AutomationProperties.Name="{l:Tr Library.StopWatching}"
+                                          Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).StopWatchingFolderCommand}"
+                                          CommandParameter="{Binding}" />
+                                </Grid>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Text="{l:Tr Library.FoldersNote}" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
                 <ListBox x:Name="LibraryList" ItemsSource="{Binding LibraryItems}" SelectedItem="{Binding SelectedLibraryItem}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="f:ModuleSummary">

@@ -118,6 +118,29 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task Watched_folders_bring_new_files_in_and_take_deleted_ones_out()
+    {
+        await _mediator.Send(new ImportFolder(Music));
+        Assert.Equal([Music], await _mediator.Send(new GetWatchedFolders()));
+
+        // While the app was closed: one file came, one went.
+        File.WriteAllBytes(Path.Combine(Music, "fourth.mod"), ModBuilder.Simple("Fourth Song"));
+        File.Delete(Path.Combine(Music, "first.mod"));
+        Assert.Equal(new LibraryChange(1, 1), await _mediator.Send(new SyncWatchedFolders()));
+        Assert.Equal(new LibraryChange(0, 0), await _mediator.Send(new SyncWatchedFolders()));
+
+        // Seen by the watcher while running.
+        var sub = Directory.CreateDirectory(Path.Combine(Music, "new"));
+        File.WriteAllBytes(Path.Combine(sub.FullName, "fifth.mod"), ModBuilder.Simple("Fifth Song"));
+        Assert.Equal(new LibraryChange(1, 0), await _mediator.Send(new ImportChangedFiles([sub.FullName])));
+        Directory.Delete(sub.FullName, recursive: true);
+        Assert.Equal(new LibraryChange(0, 1), await _mediator.Send(new ImportChangedFiles([sub.FullName])));
+
+        Assert.Empty(await _mediator.Send(new StopWatchingFolder(Music)));
+        Assert.Equal(3, (await _mediator.Send(new SearchLibrary(new LibraryQuery("")))).Count); // modules stay
+    }
+
+    [Fact]
     public async Task Transport_commands_drive_the_engine()
     {
         var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));

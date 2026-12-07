@@ -234,6 +234,21 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
         finally { _gate.Release(); }
     }
 
+    public async Task<IReadOnlyList<string>> GetPathsAsync(CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            var paths = new List<string>();
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "SELECT path FROM modules";
+            using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) paths.Add(r.GetString(0));
+            return paths;
+        }
+        finally { _gate.Release(); }
+    }
+
     /// <summary>Turns free text into an FTS5 prefix query: every word must match the start of a token.</summary>
     internal static string? ToFtsQuery(string? text)
     {

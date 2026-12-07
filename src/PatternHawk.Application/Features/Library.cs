@@ -21,12 +21,29 @@ public sealed record ImportProgress(int Scanned, int Added, string CurrentFile);
 
 public sealed record ImportResult(int Found, int Added, int Failed);
 
+/// <summary>What a look at the watched folders changed in the library.</summary>
+public sealed record LibraryChange(int Added, int Removed)
+{
+    public bool Any => Added > 0 || Removed > 0;
+}
+
 // ---------- Commands ----------
 
 /// <summary>Scans a folder (recursively) and adds every playable module to the library.</summary>
 public sealed record ImportFolder(string Path, IProgress<ImportProgress>? Progress = null) : ICommand<ImportResult>;
 
 public sealed record SetFavourite(string FilePath, bool Favourite) : ICommand<bool>;
+
+/// <summary>Brings the library up to date with the watched folders: new files in, files that are gone out.</summary>
+public sealed record SyncWatchedFolders : ICommand<LibraryChange>;
+
+/// <summary>Files or folders the watcher saw come, change or go.</summary>
+public sealed record ImportChangedFiles(IReadOnlyList<string> Paths) : ICommand<LibraryChange>;
+
+/// <summary>Stops watching a folder; its modules stay in the library.</summary>
+public sealed record StopWatchingFolder(string Path) : ICommand<IReadOnlyList<string>>;
+
+public sealed record GetWatchedFolders : IQuery<IReadOnlyList<string>>;
 
 /// <summary>Drops library entries whose files no longer exist. Returns how many were removed.</summary>
 public sealed record PruneLibrary : ICommand<int>;
@@ -71,6 +88,76 @@ public sealed class ImportFolderHandler(ModuleService modules, IModuleRepository
             await settings.SaveAsync(settings.Current with { WatchedFolders = [.. folders, command.Path] }, ct);
 
         return new ImportResult(files.Count, added, failed);
+    }
+}
+
+public sealed class SyncWatchedFoldersHandler(ModuleService modules, IModuleRepository repository, ISettingsStore settings)
+    : ICommandHandler<SyncWatchedFolders, LibraryChange>
+{
+    public async ValueTask<LibraryChange> Handle(SyncWatchedFolders command, CancellationToken ct)
+    {
+        var folders = settings.Current.WatchedFolders.Where(Directory.Exists).ToList();
+        var known = new HashSet<string>(await repository.GetPathsAsync(ct), StringComparer.OrdinalIgnoreCase);
+        var fresh = await Task.Run(() => folders.SelectMany(modules.Expand).Where(f => !known.Contains(f)).Distinct().ToList(), ct);
+        var added = await LibraryImport.ProbeAllAsync(modules, repository, fresh, ct);
+        // Files gone from a folder that is still there; an unplugged drive keeps its modules.
+        var removed = await repository.RemoveMissingAsync(
+            p => File.Exists(p) || !folders.Any(f => LibraryImport.IsUnder(p, f)), ct);
+        return new LibraryChange(added, removed);
+    }
+}
+
+public sealed class ImportChangedFilesHandler(ModuleService modules, IModuleRepository repository)
+    : ICommandHandler<ImportChangedFiles, LibraryChange>
+{
+    public async ValueTask<LibraryChange> Handle(ImportChangedFiles command, CancellationToken ct)
+    {
+        var files = await Task.Run(() => command.Paths.SelectMany(modules.Expand).Distinct(StringComparer.OrdinalIgnoreCase).ToList(), ct);
+        var added = await LibraryImport.ProbeAllAsync(modules, repository, files, ct);
+        var gone = command.Paths.Where(p => !File.Exists(p) && !Directory.Exists(p)).ToList();
+        var removed = gone.Count == 0 ? 0 : await repository.RemoveMissingAsync(
+            p => File.Exists(p) || !gone.Any(g => string.Equals(p, g, StringComparison.OrdinalIgnoreCase) || LibraryImport.IsUnder(p, g)), ct);
+        return new LibraryChange(added, removed);
+    }
+}
+
+public sealed class StopWatchingFolderHandler(ISettingsStore settings) : ICommandHandler<StopWatchingFolder, IReadOnlyList<string>>
+{
+    public async ValueTask<IReadOnlyList<string>> Handle(StopWatchingFolder command, CancellationToken ct)
+    {
+        var folders = settings.Current.WatchedFolders.Where(f => !string.Equals(f, command.Path, StringComparison.OrdinalIgnoreCase)).ToList();
+        await settings.SaveAsync(settings.Current with { WatchedFolders = folders }, ct);
+        return folders;
+    }
+}
+
+public sealed class GetWatchedFoldersHandler(ISettingsStore settings) : IQueryHandler<GetWatchedFolders, IReadOnlyList<string>>
+{
+    public ValueTask<IReadOnlyList<string>> Handle(GetWatchedFolders query, CancellationToken ct) =>
+        ValueTask.FromResult(settings.Current.WatchedFolders);
+}
+
+internal static class LibraryImport
+{
+    /// <summary>Reads and stores every file that is a module; returns how many were.</summary>
+    public static async Task<int> ProbeAllAsync(ModuleService modules, IModuleRepository repository, IReadOnlyList<string> files, CancellationToken ct)
+    {
+        var added = 0;
+        await Parallel.ForEachAsync(files, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2), CancellationToken = ct },
+            async (file, token) =>
+            {
+                var module = await modules.ProbeAsync(file, token);
+                if (module is null) return;
+                await repository.UpsertAsync(module, token);
+                Interlocked.Increment(ref added);
+            });
+        return added;
+    }
+
+    public static bool IsUnder(string path, string folder)
+    {
+        var root = folder.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar) + System.IO.Path.DirectorySeparatorChar;
+        return path.StartsWith(root, StringComparison.OrdinalIgnoreCase);
     }
 }
 

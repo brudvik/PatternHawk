@@ -70,6 +70,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
     private readonly IMediator _mediator;
     private readonly IPlaybackEngine _engine;
+    private readonly IFolderWatcher _watcher;
     private readonly UpdateService _updates;
     private readonly DispatcherTimer _timer;
     private readonly DispatcherTimer _demoTimer;
@@ -87,11 +88,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _searchCts;
     private bool _suppressFormatRefresh;
 
-    public MainViewModel(IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates)
+    public MainViewModel(IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher)
     {
         _mediator = mediator;
         _engine = engine;
         _updates = updates;
+        _watcher = watcher;
+        watcher.Changed += (_, paths) => Dispatcher.UIThread.Post(async () => await OnFoldersChanged(paths));
 
         LibraryViews =
         [
@@ -427,7 +430,55 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SelectedLibraryView = LibraryViews[0];
         SelectedTab = 0;
         await RefreshFormatsAsync();
+        await SyncWatchedFoldersAsync();
         UpdateVersion = await _updates.CheckAsync();
+    }
+
+    // ---------------- Watched folders ----------------
+
+    public ObservableCollection<string> WatchedFolders { get; } = [];
+
+    [ObservableProperty] private bool _hasWatchedFolders;
+
+    /// <summary>Reads what changed in the watched folders while the app was closed, then watches them.</summary>
+    private async Task SyncWatchedFoldersAsync()
+    {
+        await RefreshWatchedFoldersAsync();
+        var change = await Task.Run(async () => await _mediator.Send(new SyncWatchedFolders()));
+        await ReportLibraryChange(change);
+    }
+
+    private async Task RefreshWatchedFoldersAsync()
+    {
+        var folders = await _mediator.Send(new GetWatchedFolders());
+        WatchedFolders.Clear();
+        foreach (var f in folders) WatchedFolders.Add(f);
+        HasWatchedFolders = WatchedFolders.Count > 0;
+        _watcher.Watch(folders);
+    }
+
+    private async Task OnFoldersChanged(IReadOnlyList<string> paths)
+    {
+        var change = await Task.Run(async () => await _mediator.Send(new ImportChangedFiles(paths)));
+        await ReportLibraryChange(change);
+    }
+
+    private async Task ReportLibraryChange(LibraryChange change)
+    {
+        if (!change.Any) return;
+        StatusMessage = change.Removed == 0 ? _loc.Format("Status.FoldersAdded", change.Added)
+            : change.Added == 0 ? _loc.Format("Status.FoldersRemoved", change.Removed)
+            : _loc.Format("Status.FoldersChanged", change.Added, change.Removed);
+        await RefreshFormatsAsync();
+        await RefreshLibraryAsync();
+    }
+
+    [RelayCommand]
+    private async Task StopWatchingFolder(string? folder)
+    {
+        if (folder is null) return;
+        await _mediator.Send(new StopWatchingFolder(folder));
+        await RefreshWatchedFoldersAsync();
     }
 
     // ---------------- Realtime (bypasses the mediator on purpose) ----------------
@@ -740,6 +791,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var message = _loc.Format("Status.Imported", result.Added, Path.GetFileName(folder));
         if (result.Failed > 0) message += " " + _loc.Format("Status.ImportedFailed", result.Failed);
         StatusMessage = message;
+        await RefreshWatchedFoldersAsync();
         await RefreshFormatsAsync();
         SelectedTab = 1;
         await RefreshLibraryAsync();
@@ -827,5 +879,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _paletteTimer.Stop();
         _noticeTimer.Stop();
         _searchCts?.Cancel();
+        _watcher.Dispose();
     }
 }
