@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to PatternHawk are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- Scroller text setting — off, smart or everything — in the menu, and with T in demo mode. Smart (the default)
+  reads out the song message and greetings hidden in the sample names, but leaves out instrument names, numbered
+  samples and filler, and presents the module's title and facts instead.
+
+### Changed
+
+- The release workflow uses the Node 24 versions of the GitHub actions (checkout v7, setup-dotnet v6,
+  upload-artifact v7, download-artifact v8).
+
+## [0.1.0] - 2026-12-07
+
+### Added
+
+- Player for tracker modules: MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and the other formats libopenmpt
+  plays, and AHX and HVL through a C# port of the HivelyTracker replayer, bit-exact with the original.
+- Live pattern view with the playing row centred, per-channel level meters, oscilloscope and spectrum; click a
+  channel header or press 1–9 to mute it.
+- Library with folder import and instant search over title, artist, file name, sample names and song message;
+  favourites, recently and most played; filter by format.
+- Playlist with repeat and shuffle, saved between runs; zip archives, Amiga-style file names, drag and drop.
+- Resampling (none, linear, cubic, sinc), Amiga filter emulation, stereo separation and loop.
+- Mini player (Ctrl+M).
+- Self-updating releases for Windows, Linux and macOS with Velopack, published to GitHub releases.
+- English and Norwegian user interface, switched live from the menu.
+- About dialog with the author, the MIT licence and the licence text of every third-party component.
+- PatternHawk brand: logo, icons and installer splash on every platform.
+- Its own title bar for the player and the mini player, drawn to match the design.
+- Demoscene behind the pattern view (off, subtle, strong): 3D starfield, sine scroller and the playing row as a
+  copper bar, all following the music.
+- Demo mode (F11): thirteen full screen effects opening with the hawk swarm, among them the spectrum terrain and
+  liquid chrome; seven colour palettes derived from the brand colours; a sine scroller drawn from an editable font
+  sheet; full resolution with supersampled shaders and bloom.
+- README with screenshots of the main features.
+
+### Fixed
+
+- The pattern view's first row no longer slides under the header, and the pattern number no longer runs into the
+  next column.
+- Form controls (resampling list, search field) share one style, and the menu was redrawn.
+- The real-time playback test no longer fails on a busy build machine.
+
+[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/brudvik/PatternHawk/releases/tag/v0.1.0

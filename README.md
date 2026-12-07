@@ -246,6 +246,10 @@ turns them into the app's `Assets/Brand.axaml` (vector logos), `.ico`, `.icns`, 
 
 Design: https://claude.ai/artifact/Qoj3SJ4rXBDHWZL1ZLkTX8
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Licences
 
 PatternHawk is © 2026 Kjell Arne Brudvik (kjell.arne@brudvik.org), released under the [MIT licence](LICENSE).
