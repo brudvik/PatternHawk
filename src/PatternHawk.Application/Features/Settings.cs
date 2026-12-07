@@ -44,6 +44,18 @@ public sealed class SetCrossfadeHandler(ISettingsStore settings, Playback.IPlayb
     }
 }
 
+/// <summary>Saves what the mini player shows.</summary>
+public sealed record SetMiniVisual(MiniVisual Visual) : ICommand;
+
+public sealed class SetMiniVisualHandler(ISettingsStore settings) : ICommandHandler<SetMiniVisual>
+{
+    public async ValueTask<Unit> Handle(SetMiniVisual command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with { MiniVisual = command.Visual }, ct);
+        return Unit.Value;
+    }
+}
+
 /// <summary>Saves what the sine scroller shows.</summary>
 public sealed record SetScrollerMode(ScrollerMode Mode) : ICommand;
 

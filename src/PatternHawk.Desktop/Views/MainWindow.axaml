@@ -573,10 +573,22 @@
           </StackPanel>
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="130,*" ColumnSpacing="12" Margin="16,6,16,10">
-          <Border CornerRadius="8" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="6"
-                  IsHitTestVisible="False">
-            <c:SpectrumView Bands="{Binding SpectrumBands}" Frame="{Binding Frame}" BarWidth="3" />
-          </Border>
+          <Button Classes="flat" Padding="0" CornerRadius="8" Command="{Binding CycleMiniVisualCommand}" Cursor="Hand"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                  ToolTip.Tip="{l:Tr Mini.VisualTip}" AutomationProperties.Name="{l:Tr Mini.VisualTip}"
+                  chrome:WindowDecorationProperties.ElementRole="User">
+            <Border CornerRadius="8" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    Padding="6" ClipToBounds="True">
+              <Panel>
+                <c:SpectrumView IsVisible="{Binding IsMiniSpectrum}" Bands="{Binding SpectrumBands}" Frame="{Binding Frame}" BarWidth="3" />
+                <c:ScopeView IsVisible="{Binding IsMiniScope}" Samples="{Binding ScopeSamples}" Frame="{Binding Frame}" ClipToBounds="True" />
+                <c:ChannelMetersView IsVisible="{Binding IsMiniChannels}" Levels="{Binding ChannelLevels}" Frame="{Binding Frame}" />
+                <sc:SceneView IsVisible="{Binding IsMiniScene}" Margin="-6" Mode="Demo" DemoEffect="{Binding DemoEffect}"
+                              Palette="{Binding PaletteIndex}" Bands="{Binding SpectrumBands}" Levels="{Binding ChannelLevels}" />
+              </Panel>
+            </Border>
+          </Button>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" IsHitTestVisible="False">
             <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="18" TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{Binding Artist}" FontSize="13" Foreground="{StaticResource SubtleBrush}" TextTrimming="CharacterEllipsis" />

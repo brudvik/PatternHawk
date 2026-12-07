@@ -123,6 +123,9 @@ public enum SceneEffects
 }
 
 /// <summary>What the sine scroller says.</summary>
+/// <summary>What the mini player shows beside the title.</summary>
+public enum MiniVisual { Spectrum, Scope, Channels, Scene }
+
 public enum ScrollerMode
 {
     /// <summary>No scroller.</summary>
@@ -152,7 +155,8 @@ public sealed record AppSettings(
     SceneEffects Effects = SceneEffects.Subtle,
     ScrollerMode Scroller = ScrollerMode.Smart,
     int CrossfadeSeconds = 0,
-    string? ModArchiveKey = null)
+    string? ModArchiveKey = null,
+    MiniVisual MiniVisual = MiniVisual.Spectrum)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

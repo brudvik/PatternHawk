@@ -259,4 +259,5 @@
   <data name="Online.Play" xml:space="preserve"><value>Play</value></data>
   <data name="Online.Queue" xml:space="preserve"><value>Add to playlist</value></data>
   <data name="Online.Results" xml:space="preserve"><value>Search results</value></data>
+  <data name="Mini.VisualTip" xml:space="preserve"><value>Click to change the picture: spectrum, scope, channels, demo</value></data>
 </root>

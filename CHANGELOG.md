@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so nothing more needs installing.
 - Find modules online (in the menu): search Modland's whole archive, or The Mod Archive with an API key of your own,
   and play or queue what you find. Modules are downloaded once into the data folder and join the library.
+- The mini player's picture changes with a click: spectrum, oscilloscope, channel meters or the demo effect, and it
+  remembers the choice.
 
 ### Changed
 

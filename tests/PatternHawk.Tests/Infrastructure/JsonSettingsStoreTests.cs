@@ -44,5 +44,17 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal("en", store.Current.Language);
     }
 
+    [Fact]
+    public async Task Mini_visual_and_key_survive_a_save_and_load_and_default_to_spectrum()
+    {
+        var paths = new AppPaths(_dir);
+        Assert.Equal(MiniVisual.Spectrum, AppSettings.Default.MiniVisual);
+        await new JsonSettingsStore(paths).SaveAsync(AppSettings.Default with { MiniVisual = MiniVisual.Channels, ModArchiveKey = "k" });
+
+        var store = new JsonSettingsStore(paths);
+        await store.LoadAsync();
+        Assert.Equal((MiniVisual.Channels, "k"), (store.Current.MiniVisual, store.Current.ModArchiveKey));
+    }
+
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 }

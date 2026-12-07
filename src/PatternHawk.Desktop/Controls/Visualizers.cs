@@ -41,6 +41,40 @@ public sealed class SpectrumView : Control
     }
 }
 
+/// <summary>One bar per channel, rising with its level; loud channels turn amber. Up to 32 channels are drawn.</summary>
+public sealed class ChannelMetersView : Control
+{
+    public static readonly StyledProperty<float[]?> LevelsProperty =
+        AvaloniaProperty.Register<ChannelMetersView, float[]?>(nameof(Levels));
+
+    public static readonly StyledProperty<int> FrameProperty =
+        AvaloniaProperty.Register<ChannelMetersView, int>(nameof(Frame));
+
+    static ChannelMetersView() => AffectsRender<ChannelMetersView>(LevelsProperty, FrameProperty);
+
+    public float[]? Levels { get => GetValue(LevelsProperty); set => SetValue(LevelsProperty, value); }
+
+    public int Frame { get => GetValue(FrameProperty); set => SetValue(FrameProperty, value); }
+
+    public override void Render(DrawingContext ctx)
+    {
+        var levels = Levels;
+        if (levels is null || levels.Length == 0) return;
+        var n = Math.Min(levels.Length, 32);
+        var h = Bounds.Height;
+        var step = Bounds.Width / n;
+        var w = Math.Max(2, Math.Min(10, step - 2));
+        for (var i = 0; i < n; i++)
+        {
+            var v = Math.Clamp(levels[i], 0f, 1f);
+            var x = i * step + (step - w) / 2;
+            ctx.FillRectangle(Palette.Border, new Rect(x, 0, w, h), 2);
+            var bh = Math.Max(2, v * h);
+            ctx.FillRectangle(v > 0.75f ? Palette.Accent : Palette.Cyan, new Rect(x, h - bh, w, bh), 2);
+        }
+    }
+}
+
 /// <summary>Oscilloscope of the output.</summary>
 public sealed class ScopeView : Control
 {

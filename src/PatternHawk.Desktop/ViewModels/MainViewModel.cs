@@ -136,6 +136,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _effects = s.Effects;
         _scroller = s.Scroller;
         _crossfadeSeconds = s.CrossfadeSeconds;
+        _miniVisual = s.MiniVisual;
         engine.Crossfade = TimeSpan.FromSeconds(s.CrossfadeSeconds);
         _artist = _loc.Get("NowPlaying.Hint");
         _scrollText = BuildScrollText(null);
@@ -660,6 +661,30 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         await _mediator.Send(new ConfirmAdvance(path));
         await RefreshPlaylistAsync();
+    }
+
+    // ---------------- Mini player ----------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMiniSpectrum), nameof(IsMiniScope), nameof(IsMiniChannels), nameof(IsMiniScene))]
+    private MiniVisual _miniVisual;
+
+    public bool IsMiniSpectrum => MiniVisual == MiniVisual.Spectrum;
+
+    public bool IsMiniScope => MiniVisual == MiniVisual.Scope;
+
+    public bool IsMiniChannels => MiniVisual == MiniVisual.Channels;
+
+    /// <summary>The demo effect, small: only while the mini player shows.</summary>
+    public bool IsMiniScene => MiniVisual == MiniVisual.Scene && IsMiniMode;
+
+    partial void OnIsMiniModeChanged(bool value) => OnPropertyChanged(nameof(IsMiniScene));
+
+    [RelayCommand]
+    private async Task CycleMiniVisual()
+    {
+        MiniVisual = (MiniVisual)(((int)MiniVisual + 1) % 4);
+        await _mediator.Send(new SetMiniVisual(MiniVisual));
     }
 
     // ---------------- Transition ----------------

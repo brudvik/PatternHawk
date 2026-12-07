@@ -259,4 +259,5 @@
   <data name="Online.Play" xml:space="preserve"><value>Spill</value></data>
   <data name="Online.Queue" xml:space="preserve"><value>Legg i spillelisten</value></data>
   <data name="Online.Results" xml:space="preserve"><value>Søkeresultater</value></data>
+  <data name="Mini.VisualTip" xml:space="preserve"><value>Klikk for å bytte bilde: spektrum, oscilloskop, kanaler, demo</value></data>
 </root>
