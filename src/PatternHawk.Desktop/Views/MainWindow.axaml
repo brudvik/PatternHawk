@@ -130,6 +130,21 @@
                                 Command="{Binding ChangeEffectsCommand}" CommandParameter="Strong" />
                       </UniformGrid>
                     </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                      <PathIcon Data="{StaticResource IconSparkle}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
+                      <TextBlock Classes="label" Text="{l:Tr Menu.ScrollerHeader}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="segments">
+                      <UniformGrid Columns="3">
+                        <Button Classes="segment" Classes.selected="{Binding IsScrollerOff}" Content="{l:Tr Scroller.Off}"
+                                Command="{Binding ChangeScrollerCommand}" CommandParameter="Off" />
+                        <Button Classes="segment" Classes.selected="{Binding IsScrollerSmart}" Content="{l:Tr Scroller.Smart}"
+                                Command="{Binding ChangeScrollerCommand}" CommandParameter="Smart"
+                                ToolTip.Tip="{l:Tr Scroller.SmartTip}" />
+                        <Button Classes="segment" Classes.selected="{Binding IsScrollerEverything}" Content="{l:Tr Scroller.Everything}"
+                                Command="{Binding ChangeScrollerCommand}" CommandParameter="Everything" />
+                      </UniformGrid>
+                    </Border>
                     <Border Height="1" Background="{StaticResource BorderBrush}" Margin="-14,4" />
                     <Button Classes="menuitem" Click="OnDemoClick" AutomationProperties.Name="{l:Tr Menu.DemoMode}">
                       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
@@ -496,6 +511,8 @@
         <TextBlock Classes="mono" FontSize="18" Foreground="{StaticResource AccentBrush}">
           <Run Text="{Binding PositionText}" /><Run Text=" / " Foreground="{StaticResource MutedBrush}" /><Run Text="{Binding DurationText}" Foreground="{StaticResource MutedBrush}" />
         </TextBlock>
+        <TextBlock Classes="label" Text="{Binding DemoNotice}" IsVisible="{Binding DemoNotice, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   Foreground="{StaticResource AccentBrush}" Margin="0,6,0,0" />
       </StackPanel>
       <TextBlock x:Name="DemoHint" Text="{l:Tr Demo.Hint}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,24,32,0"
                  FontSize="12" Foreground="{StaticResource SubtleBrush}" IsHitTestVisible="False">

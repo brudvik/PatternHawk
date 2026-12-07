@@ -29,3 +29,15 @@ public sealed class SetSceneEffectsHandler(ISettingsStore settings) : ICommandHa
         return Unit.Value;
     }
 }
+
+/// <summary>Saves what the sine scroller shows.</summary>
+public sealed record SetScrollerMode(ScrollerMode Mode) : ICommand;
+
+public sealed class SetScrollerModeHandler(ISettingsStore settings) : ICommandHandler<SetScrollerMode>
+{
+    public async ValueTask<Unit> Handle(SetScrollerMode command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with { Scroller = command.Mode }, ct);
+        return Unit.Value;
+    }
+}

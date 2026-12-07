@@ -92,6 +92,9 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 - Seven colour palettes, all worked out from the PatternHawk amber and cyan, fading into each other.
 - The sine scroller draws its letters from a font sheet, the way the old scrollers did — and you can paint your own
   (see [Demo mode: font and palettes](#demo-mode-font-and-palettes)).
+- The scroller is smart by default: it reads out the song message and greetings hidden in the sample names, but
+  when those are only instrument names or filler it just presents the module's title and facts. Switch it to
+  everything or off from the menu, or with T in demo mode.
 
 ### Library, playlist and mini player
 
@@ -142,7 +145,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 | 1–9 | Mute or unmute a channel |
 | Ctrl+M | Mini player |
 | F11 | Demo mode |
-| ← → · P · Esc | In demo mode: change part · pattern on top · leave |
+| ← → · P · T · Esc | In demo mode: change part · pattern on top · scroller text · leave |
 
 ## Architecture
 

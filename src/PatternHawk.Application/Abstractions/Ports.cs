@@ -71,9 +71,26 @@ public enum SceneEffects
     Strong,
 }
 
+/// <summary>What the sine scroller says.</summary>
+public enum ScrollerMode
+{
+    /// <summary>No scroller.</summary>
+    Off,
+
+    /// <summary>
+    /// The module's message and sample names when they say something (greetings, a story); otherwise just who presents
+    /// what, so a list of instrument names or junk does not crawl across the screen.
+    /// </summary>
+    Smart,
+
+    /// <summary>Everything: message and every sample and instrument name.</summary>
+    Everything,
+}
+
 /// <summary>
 /// Saved user settings. <paramref name="Language"/>: "en", "nb", or null for the system language.
-/// <paramref name="Effects"/>: the demoscene effects behind the pattern view.
+/// <paramref name="Effects"/>: the demoscene effects behind the pattern view. <paramref name="Scroller"/>: what
+/// the sine scroller shows, behind the pattern view and in demo mode.
 /// </summary>
 public sealed record AppSettings(
     RenderOptions Render,
@@ -81,7 +98,8 @@ public sealed record AppSettings(
     IReadOnlyList<string> WatchedFolders,
     bool MiniMode = false,
     string? Language = null,
-    SceneEffects Effects = SceneEffects.Subtle)
+    SceneEffects Effects = SceneEffects.Subtle,
+    ScrollerMode Scroller = ScrollerMode.Smart)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

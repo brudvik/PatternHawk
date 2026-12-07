@@ -173,6 +173,7 @@ public partial class MainWindow : Window
                 case Key.Right: vm.NextDemoEffectCommand.Execute(null); break;
                 case Key.Left: vm.PreviousDemoEffectCommand.Execute(null); break;
                 case Key.P: vm.ToggleDemoPatternCommand.Execute(null); break;
+                case Key.T: vm.CycleScrollerCommand.Execute(null); break;
                 case Key.Space: vm.PlayPauseCommand.Execute(null); break;
                 default: return;
             }

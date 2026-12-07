@@ -143,7 +143,7 @@
   <data name="Demo.Tunnel" xml:space="preserve"><value>Warp tunnel</value></data>
   <data name="Demo.Rotozoom" xml:space="preserve"><value>Rotozoomer</value></data>
   <data name="Demo.Copper" xml:space="preserve"><value>Copper bars</value></data>
-  <data name="Demo.Hint" xml:space="preserve"><value>Esc  leave   ·   ← →  effect   ·   P  pattern   ·   Space  play/pause</value></data>
+  <data name="Demo.Hint" xml:space="preserve"><value>Esc  leave   ·   ← →  effect   ·   P  pattern   ·   T  scroller   ·   Space  play/pause</value></data>
   <data name="Scroller.Idle" xml:space="preserve"><value>PATTERNHAWK IS READY TO ROCK   ***   DROP A MODULE ON ME AND LET'S PARTY LIKE IT'S 1993</value></data>
   <data name="Scroller.Presents" xml:space="preserve"><value>PATTERNHAWK PROUDLY PRESENTS</value></data>
   <data name="Scroller.TitleBy" xml:space="preserve"><value>{0}  BY  {1}</value></data>
@@ -164,4 +164,11 @@
   <data name="Demo.HawkSwarm" xml:space="preserve"><value>Hawk swarm</value></data>
   <data name="Demo.SpectrumTerrain" xml:space="preserve"><value>Spectrum terrain</value></data>
   <data name="Demo.LiquidChrome" xml:space="preserve"><value>Liquid chrome</value></data>
+  <data name="Menu.ScrollerHeader" xml:space="preserve"><value>SCROLLER</value></data>
+  <data name="Scroller.Notice" xml:space="preserve"><value>Scroller: {0}</value></data>
+  <data name="Scroller.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Scroller.Smart" xml:space="preserve"><value>Smart</value></data>
+  <data name="Scroller.Everything" xml:space="preserve"><value>Everything</value></data>
+  <data name="Scroller.SmartTip" xml:space="preserve"><value>Shows the song message and sample names when they say something, and just the title and facts when they are only instrument names</value></data>
+  <data name="Scroller.Facts" xml:space="preserve"><value>{0}  ·  {1} CHANNELS  ·  {2}</value></data>
 </root>

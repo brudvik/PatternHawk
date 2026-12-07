@@ -143,7 +143,7 @@
   <data name="Demo.Tunnel" xml:space="preserve"><value>Warp-tunnel</value></data>
   <data name="Demo.Rotozoom" xml:space="preserve"><value>Rotozoomer</value></data>
   <data name="Demo.Copper" xml:space="preserve"><value>Copper-barer</value></data>
-  <data name="Demo.Hint" xml:space="preserve"><value>Esc  avslutt   ·   ← →  effekt   ·   P  pattern   ·   Mellomrom  spill/pause</value></data>
+  <data name="Demo.Hint" xml:space="preserve"><value>Esc  avslutt   ·   ← →  effekt   ·   P  pattern   ·   T  rulletekst   ·   Mellomrom  spill/pause</value></data>
   <data name="Scroller.Idle" xml:space="preserve"><value>PATTERNHAWK ER KLAR TIL Å ROCKE   ***   SLIPP EN MODUL PÅ MEG, SÅ FESTER VI SOM I 1993</value></data>
   <data name="Scroller.Presents" xml:space="preserve"><value>PATTERNHAWK PRESENTERER STOLT</value></data>
   <data name="Scroller.TitleBy" xml:space="preserve"><value>{0}  AV  {1}</value></data>
@@ -164,4 +164,11 @@
   <data name="Demo.HawkSwarm" xml:space="preserve"><value>Haukesverm</value></data>
   <data name="Demo.SpectrumTerrain" xml:space="preserve"><value>Spekterlandskap</value></data>
   <data name="Demo.LiquidChrome" xml:space="preserve"><value>Flytende krom</value></data>
+  <data name="Menu.ScrollerHeader" xml:space="preserve"><value>RULLETEKST</value></data>
+  <data name="Scroller.Notice" xml:space="preserve"><value>Rulletekst: {0}</value></data>
+  <data name="Scroller.Off" xml:space="preserve"><value>Av</value></data>
+  <data name="Scroller.Smart" xml:space="preserve"><value>Smart</value></data>
+  <data name="Scroller.Everything" xml:space="preserve"><value>Alt</value></data>
+  <data name="Scroller.SmartTip" xml:space="preserve"><value>Viser meldingen og samplenavnene når de sier noe, og bare tittel og fakta når det bare er instrumentnavn</value></data>
+  <data name="Scroller.Facts" xml:space="preserve"><value>{0}  ·  {1} KANALER  ·  {2}</value></data>
 </root>

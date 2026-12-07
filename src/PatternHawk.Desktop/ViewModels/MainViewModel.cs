@@ -74,6 +74,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly DispatcherTimer _timer;
     private readonly DispatcherTimer _demoTimer;
     private readonly DispatcherTimer _paletteTimer;
+    private readonly DispatcherTimer _noticeTimer;
     private readonly SpectrumAnalyzer _analyzer = new(2048, 32);
     private readonly float[] _scopeBuffer = new float[2048];
     private readonly HashSet<int> _muted = [];
@@ -114,6 +115,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _stereoSeparation = s.Render.StereoSeparationPercent;
         _loopModule = s.Render.Loop;
         _effects = s.Effects;
+        _scroller = s.Scroller;
         _artist = _loc.Get("NowPlaying.Hint");
         _scrollText = BuildScrollText(null);
         engine.Volume = s.Volume;
@@ -131,6 +133,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             if (!IsDemoMode) PaletteIndex = (PaletteIndex + 1) % ScenePalette.All.Count;
         });
         _paletteTimer.Start();
+        _noticeTimer = new DispatcherTimer(TimeSpan.FromSeconds(2.5), DispatcherPriority.Background, (_, _) =>
+        {
+            DemoNotice = null;
+            _noticeTimer!.Stop();
+        });
     }
 
     public IDialogService? Dialogs { get; set; }
@@ -252,39 +259,42 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ToggleDemoPattern() => ShowDemoPattern = !ShowDemoPattern;
 
-    /// <summary>
-    /// The scroller text, the way demos did it: who presents what, then the sample names and song message,
-    /// where the musicians hid their greetings, then our own greetings.
-    /// </summary>
-    private string BuildScrollText(ModuleInfo? m)
-    {
-        const string sep = "   ***   ";
-        var parts = new List<string>();
-        if (m is null)
-        {
-            parts.Add(_loc.Get("Scroller.Idle"));
-        }
-        else
-        {
-            parts.Add(_loc.Get("Scroller.Presents"));
-            var title = m.Title.Trim().Length > 0 ? m.Title.Trim() : Path.GetFileNameWithoutExtension(_shownPath ?? "");
-            var by = m.Artist.Trim();
-            parts.Add(by.Length > 0 ? _loc.Format("Scroller.TitleBy", title, by) : title);
-            var names = m.InstrumentNames.Concat(m.SampleNames)
-                .Select(Clean).Where(n => n.Length > 1).Distinct().ToList();
-            if (names.Count > 0) parts.Add(string.Join("  ·  ", names));
-            var message = Clean(m.Message);
-            if (message.Length > 0) parts.Add(message);
-        }
-        parts.Add(_loc.Get("Scroller.Greetings"));
-        var text = string.Join(sep, parts) + sep;
-        return text.Length > 6000 ? text[..6000] + sep : text;
+    private string BuildScrollText(ModuleInfo? m) => ScrollerText.Build(m, _shownPath, Scroller, _loc);
 
-        static string Clean(string s)
-        {
-            var chars = s.Select(c => char.IsControl(c) ? ' ' : c).ToArray();
-            return string.Join(' ', new string(chars).Split(' ', StringSplitOptions.RemoveEmptyEntries));
-        }
+    // ---------------- Scroller ----------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsScrollerOff), nameof(IsScrollerSmart), nameof(IsScrollerEverything))]
+    private ScrollerMode _scroller;
+
+    /// <summary>Shown a moment in demo mode after the scroller is changed with T.</summary>
+    [ObservableProperty] private string? _demoNotice;
+
+    public bool IsScrollerOff => Scroller == ScrollerMode.Off;
+
+    public bool IsScrollerSmart => Scroller == ScrollerMode.Smart;
+
+    public bool IsScrollerEverything => Scroller == ScrollerMode.Everything;
+
+    partial void OnScrollerChanged(ScrollerMode value) => ScrollText = BuildScrollText(_shownModule);
+
+    [RelayCommand]
+    private async Task ChangeScroller(string mode)
+    {
+        if (!Enum.TryParse<ScrollerMode>(mode, out var scroller)) return;
+        Scroller = scroller;
+        await _mediator.Send(new SetScrollerMode(scroller));
+    }
+
+    /// <summary>Off, smart, everything, round again; for the T key in demo mode.</summary>
+    [RelayCommand]
+    private async Task CycleScroller()
+    {
+        var next = (ScrollerMode)(((int)Scroller + 1) % 3);
+        await ChangeScroller(next.ToString());
+        DemoNotice = _loc.Format("Scroller.Notice", _loc.Get("Scroller." + next));
+        _noticeTimer.Stop();
+        _noticeTimer.Start();
     }
 
     [RelayCommand]
@@ -751,6 +761,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _timer.Stop();
         _demoTimer.Stop();
         _paletteTimer.Stop();
+        _noticeTimer.Stop();
         _searchCts?.Cancel();
     }
 }
