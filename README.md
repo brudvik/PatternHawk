@@ -44,7 +44,7 @@ Runs on Windows, Linux and macOS, and updates itself. Download it from
     <td width="55%">
       <ul>
         <li>Live pattern view with the playing row centred, per-channel level meters, oscilloscope and spectrum</li>
-        <li>Click a channel header (or press 1–9) to mute it</li>
+        <li>Click a channel header (or press 1–9) to mute it; Shift-click (Shift+1–9) to hear it alone</li>
         <li>A demoscene layer behind the pattern view — 3D starfield, a sine scroller with the module's sample names
             and song message, and the playing row lit like an Amiga copper bar — all following the music</li>
         <li>Off, subtle or strong, from the menu</li>
@@ -143,6 +143,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 | Space | Play / pause |
 | Ctrl+← / Ctrl+→ | Previous / next module |
 | 1–9 | Mute or unmute a channel |
+| Shift+1–9 · Shift-click | Solo a channel; again to hear all |
 | Ctrl+M | Mini player |
 | F11 | Demo mode |
 | ← → · P · T · Esc | In demo mode: change part · pattern on top · scroller text · leave |

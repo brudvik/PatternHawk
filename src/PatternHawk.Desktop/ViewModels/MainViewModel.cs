@@ -611,6 +611,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         MutedChannels = new HashSet<int>(_muted);
     }
 
+    public async Task ToggleChannelSolo(int channel)
+    {
+        var muted = await _mediator.Send(new SoloChannel(channel));
+        _muted.Clear();
+        _muted.UnionWith(muted);
+        MutedChannels = new HashSet<int>(_muted);
+    }
+
     [RelayCommand]
     private async Task CycleRepeat()
     {

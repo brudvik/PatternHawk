@@ -72,6 +72,9 @@ public sealed class PatternView : Control
     /// <summary>Raised with the channel index when a channel header is clicked.</summary>
     public event EventHandler<int>? ChannelClicked;
 
+    /// <summary>Raised with the channel index when a channel header is Shift-clicked (solo).</summary>
+    public event EventHandler<int>? ChannelSoloClicked;
+
     public PatternData? Pattern { get => GetValue(PatternProperty); set => SetValue(PatternProperty, value); }
 
     public int CurrentRow { get => GetValue(CurrentRowProperty); set => SetValue(CurrentRowProperty, value); }
@@ -281,7 +284,8 @@ public sealed class PatternView : Control
         var i = (int)((p.X - Pad - RowNumberWidth) / colWidth);
         if (p.X < Pad + RowNumberWidth || i < 0 || i >= visible) return;
         var offset = Math.Clamp(ChannelOffset, 0, Math.Max(0, pattern.Channels - visible));
-        ChannelClicked?.Invoke(this, offset + i);
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift)) ChannelSoloClicked?.Invoke(this, offset + i);
+        else ChannelClicked?.Invoke(this, offset + i);
         e.Handled = true;
     }
 

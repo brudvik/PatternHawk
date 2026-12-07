@@ -26,6 +26,12 @@ public sealed record ApplyRenderOptions(RenderOptions Options) : ICommand;
 
 public sealed record SetChannelMuted(int Channel, bool Muted) : ICommand;
 
+/// <summary>
+/// Hear only <paramref name="Channel"/>: every other channel is muted. Asked again for the channel already playing
+/// alone, every channel plays again. Returns the muted channels.
+/// </summary>
+public sealed record SoloChannel(int Channel) : ICommand<IReadOnlySet<int>>;
+
 // ---------- Handlers ----------
 
 public sealed class PlayFileHandler(ModuleService modules) : ICommandHandler<PlayFile, PlayResult>
@@ -89,6 +95,29 @@ public sealed class ApplyRenderOptionsHandler(IPlaybackEngine engine, ISettingsS
         engine.Apply(options);
         await settings.SaveAsync(settings.Current with { Render = options }, ct);
         return Unit.Value;
+    }
+}
+
+public sealed class SoloChannelHandler(IPlaybackEngine engine) : ICommandHandler<SoloChannel, IReadOnlySet<int>>
+{
+    public ValueTask<IReadOnlySet<int>> Handle(SoloChannel command, CancellationToken ct)
+    {
+        var channels = engine.Snapshot.Module?.Channels ?? 0;
+        var muted = new HashSet<int>();
+        if (command.Channel < 0 || command.Channel >= channels)
+        {
+            muted.UnionWith(Enumerable.Range(0, channels).Where(engine.IsChannelMuted)); // unchanged
+            return ValueTask.FromResult<IReadOnlySet<int>>(muted);
+        }
+
+        var alone = !engine.IsChannelMuted(command.Channel)
+            && Enumerable.Range(0, channels).All(c => c == command.Channel || engine.IsChannelMuted(c));
+        for (var c = 0; c < channels; c++)
+        {
+            engine.SetChannelMuted(c, !alone && c != command.Channel);
+            if (engine.IsChannelMuted(c)) muted.Add(c);
+        }
+        return ValueTask.FromResult<IReadOnlySet<int>>(muted);
     }
 }
 

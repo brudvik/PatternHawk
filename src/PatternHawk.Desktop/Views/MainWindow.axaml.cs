@@ -48,6 +48,7 @@ public partial class MainWindow : Window
         this.FindControl<SeekBar>("Seek")!.SeekRequested += async (_, v) => await Vm?.SeekToFraction(v)!;
         this.FindControl<SeekBar>("MiniSeek")!.SeekRequested += async (_, v) => await Vm?.SeekToFraction(v)!;
         this.FindControl<PatternView>("Pattern")!.ChannelClicked += async (_, ch) => await Vm?.ToggleChannelMute(ch)!;
+        this.FindControl<PatternView>("Pattern")!.ChannelSoloClicked += async (_, ch) => await Vm?.ToggleChannelSolo(ch)!;
         this.FindControl<ListBox>("PlaylistList")!.DoubleTapped += (_, _) => Vm?.PlayPlaylistItemCommand.Execute(Vm.SelectedPlaylistItem);
         this.FindControl<ListBox>("LibraryList")!.DoubleTapped += (_, _) => Vm?.PlayLibraryItemCommand.Execute(Vm.SelectedLibraryItem);
     }
@@ -207,6 +208,10 @@ public partial class MainWindow : Window
                 break;
             case >= Key.D1 and <= Key.D9 when e.KeyModifiers == KeyModifiers.None:
                 _ = vm.ToggleChannelMute(e.Key - Key.D1);
+                e.Handled = true;
+                break;
+            case >= Key.D1 and <= Key.D9 when e.KeyModifiers == KeyModifiers.Shift:
+                _ = vm.ToggleChannelSolo(e.Key - Key.D1);
                 e.Handled = true;
                 break;
         }

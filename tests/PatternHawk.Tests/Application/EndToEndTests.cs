@@ -104,6 +104,20 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task Solo_mutes_the_other_channels_and_again_unmutes_all()
+    {
+        await _mediator.Send(new PlayFile(Path.Combine(Music, "first.mod")));
+        await _mediator.Send(new SetChannelMuted(1, true));
+
+        Assert.Equal([0, 2, 3], (await _mediator.Send(new SoloChannel(1))).Order());
+        Assert.False(_engine.IsChannelMuted(1));
+        Assert.Equal([0, 1, 3], (await _mediator.Send(new SoloChannel(2))).Order()); // solo moves
+        Assert.Empty(await _mediator.Send(new SoloChannel(2)));
+        await _mediator.Send(new SetChannelMuted(3, true));
+        Assert.Equal([3], await _mediator.Send(new SoloChannel(9))); // no such channel: unchanged
+    }
+
+    [Fact]
     public async Task Transport_commands_drive_the_engine()
     {
         var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));
