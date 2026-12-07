@@ -14,8 +14,10 @@ public sealed class LibraryModule
         TimeSpan duration,
         long fileSize,
         string searchText,
-        DateTimeOffset addedUtc)
+        DateTimeOffset addedUtc,
+        string contentHash = "")
     {
+        ContentHash = contentHash;
         if (string.IsNullOrWhiteSpace(filePath)) throw new ArgumentException("A module needs a file path.", nameof(filePath));
         FilePath = filePath;
         Title = string.IsNullOrWhiteSpace(title) ? Path.GetFileNameWithoutExtension(filePath) : title.Trim();
@@ -57,6 +59,10 @@ public sealed class LibraryModule
     public string SearchText { get; }
 
     public DateTimeOffset AddedUtc { get; }
+
+    /// <summary>SHA-256 of the module's bytes (taken out of its archive), in hex; empty when not known yet.
+    /// The same module in two files has the same hash.</summary>
+    public string ContentHash { get; }
 
     public DateTimeOffset? LastPlayedUtc { get; private set; }
 

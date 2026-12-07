@@ -85,7 +85,23 @@ public sealed class ModuleService(
             .Where(s => !string.IsNullOrWhiteSpace(s)));
         var format = string.IsNullOrEmpty(info.FormatId) ? registry.GuessFormat(file.ModuleName) : info.FormatId;
         return new LibraryModule(path, info.Title, info.Artist, format, info.FormatName, info.Tracker,
-            info.Channels, info.Duration, file.Data.LongLength, search, time.GetUtcNow());
+            info.Channels, info.Duration, file.Data.LongLength, search, time.GetUtcNow(), Hash(file.Data));
+    }
+
+    /// <summary>The content hash of a module's bytes (see <see cref="LibraryModule.ContentHash"/>).</summary>
+    public static string Hash(byte[] data) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(data));
+
+    /// <summary>Reads a file (from its archive if need be) and hashes the module in it; null when it cannot be read.</summary>
+    public async Task<string?> HashAsync(string path, CancellationToken ct)
+    {
+        try
+        {
+            return Hash((await reader.ReadAsync(path, registry.IsModuleName, ct)).Data);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return null;
+        }
     }
 
     /// <summary>All supported files under a folder (or the path itself if it is a file).</summary>

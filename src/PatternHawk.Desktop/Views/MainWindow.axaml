@@ -462,6 +462,9 @@
                             <MenuItem Header="{l:Tr Menu.PlayNow}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlayLibraryItemCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.AddToPlaylist}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).QueueLibraryItemCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.ToggleFavourite}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+                            <Separator />
+                            <MenuItem Header="{l:Tr Menu.ShowInFolder}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ShowInFolderCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.RemoveFromLibrary}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveFromLibraryCommand}" CommandParameter="{Binding}" />
                           </ContextMenu>
                         </Grid.ContextMenu>
                         <TextBlock Classes="mono" Text="{Binding Format}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource CyanBrush}" />
@@ -473,6 +476,9 @@
                           </DockPanel>
                           <TextBlock Text="{Binding Artist}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"
                                      IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                          <TextBlock Classes="mono" Text="{Binding FilePath}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                     TextTrimming="PathSegmentEllipsis" ToolTip.Tip="{Binding FilePath}"
+                                     IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsDuplicatesView}" />
                         </StackPanel>
                         <Button Grid.Column="2" Classes="flat" MinHeight="28" Padding="4" ToolTip.Tip="{l:Tr Library.Favourite}" AutomationProperties.Name="{l:Tr Menu.ToggleFavourite}"
                                 Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}">

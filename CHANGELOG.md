@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them and has a Top rated view.
 - Playlists as M3U files: save the playlist and open one from the ··· menu in the playlist tab. .m3u and .m3u8
   files can also be opened or dropped like modules.
+- Duplicate finder: the Duplicates view in the library lists modules found in more than one file, also inside zip
+  archives, with their paths. Library items can be shown in their folder or taken out of the library.
 
 ### Changed
 

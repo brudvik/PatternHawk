@@ -107,6 +107,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             new(LibraryView.RecentlyPlayed, "Nav.Recent"),
             new(LibraryView.MostPlayed, "Nav.MostPlayed"),
             new(LibraryView.TopRated, "Nav.TopRated"),
+            new(LibraryView.Duplicates, "Nav.Duplicates"),
         ];
         InterpolationOptions =
         [
@@ -419,7 +420,36 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     partial void OnSelectedLibraryViewChanged(LocalizedItem<LibraryView>? value)
     {
         SelectedTab = 1;
-        _ = RefreshLibraryAsync();
+        IsDuplicatesView = value?.Value == LibraryView.Duplicates;
+        _ = IsDuplicatesView ? ShowDuplicatesAsync() : RefreshLibraryAsync();
+    }
+
+    [ObservableProperty] private bool _isDuplicatesView;
+
+    /// <summary>Hashes what has no hash yet (libraries from before 0.2), then lists the duplicates.</summary>
+    private async Task ShowDuplicatesAsync()
+    {
+        StatusMessage = _loc.Get("Status.FindingDuplicates");
+        var progress = new Progress<int>(n => StatusMessage = _loc.Format("Status.FindingDuplicatesCount", n));
+        var count = await Task.Run(async () => await _mediator.Send(new PrepareDuplicates(progress)));
+        StatusMessage = count == 0 ? _loc.Get("Status.NoDuplicates") : null;
+        await RefreshLibraryAsync();
+    }
+
+    [RelayCommand]
+    private void ShowInFolder(ModuleSummary? item)
+    {
+        if (item is not null) FileLocation.Reveal(item.FilePath);
+    }
+
+    [RelayCommand]
+    private async Task RemoveFromLibrary(ModuleSummary? item)
+    {
+        if (item is null) return;
+        await _mediator.Send(new RemoveFromLibrary(item.FilePath));
+        StatusMessage = _loc.Format("Status.RemovedFromLibrary", item.Title);
+        await RefreshFormatsAsync();
+        await RefreshLibraryAsync();
     }
 
     partial void OnSelectedFormatChanged(FormatChip? value)

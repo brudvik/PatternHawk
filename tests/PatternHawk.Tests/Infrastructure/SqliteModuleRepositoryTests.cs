@@ -63,6 +63,9 @@ public class SqliteModuleRepositoryTests : IDisposable
             Assert.Equal(0, (await repo.GetByPathAsync("/m/old.mod"))!.Rating);
             Assert.True(await repo.SetRatingAsync("/m/old.mod", 4));
             Assert.Equal(4, (await repo.GetByPathAsync("/m/old.mod"))!.Rating);
+            Assert.Equal(["/m/old.mod"], await repo.GetPathsWithoutHashAsync());
+            await repo.SetContentHashAsync("/m/old.mod", "ABC");
+            Assert.Empty(await repo.GetPathsWithoutHashAsync());
         }
         finally
         {

@@ -204,4 +204,11 @@
   <data name="Playlist.Save" xml:space="preserve"><value>Lagre spillelisten som ...</value></data>
   <data name="Dialog.PlaylistFiles" xml:space="preserve"><value>Spillelister (M3U)</value></data>
   <data name="Status.PlaylistSaved" xml:space="preserve"><value>{0} moduler lagret i {1}</value></data>
+  <data name="Nav.Duplicates" xml:space="preserve"><value>Duplikater</value></data>
+  <data name="Menu.ShowInFolder" xml:space="preserve"><value>Vis i mappe</value></data>
+  <data name="Menu.RemoveFromLibrary" xml:space="preserve"><value>Fjern fra biblioteket</value></data>
+  <data name="Status.FindingDuplicates" xml:space="preserve"><value>Leter etter duplikater ...</value></data>
+  <data name="Status.FindingDuplicatesCount" xml:space="preserve"><value>Leter etter duplikater ... {0} filer lest</value></data>
+  <data name="Status.NoDuplicates" xml:space="preserve"><value>Ingen moduler ligger to ganger i biblioteket</value></data>
+  <data name="Status.RemovedFromLibrary" xml:space="preserve"><value>{0} er tatt ut av biblioteket (filen ligger der fortsatt)</value></data>
 </root>

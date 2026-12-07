@@ -165,6 +165,27 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task The_same_module_in_two_files_is_found_even_inside_an_archive()
+    {
+        var copies = Directory.CreateDirectory(Path.Combine(Music, "copies"));
+        File.Copy(Path.Combine(Music, "first.mod"), Path.Combine(copies.FullName, "first again.mod"));
+        using (var zip = ZipFile.Open(Path.Combine(copies.FullName, "packed.zip"), ZipArchiveMode.Create))
+        {
+            using var stream = zip.CreateEntry("first.mod").Open();
+            stream.Write(File.ReadAllBytes(Path.Combine(Music, "first.mod")));
+        }
+        await _mediator.Send(new ImportFolder(Music));
+
+        Assert.Equal(3, await _mediator.Send(new PrepareDuplicates()));
+        var dupes = await _mediator.Send(new SearchLibrary(new LibraryQuery(View: LibraryView.Duplicates)));
+        Assert.All(dupes, d => Assert.Equal("First Song", d.Title));
+
+        Assert.True(await _mediator.Send(new RemoveFromLibrary(Path.Combine(copies.FullName, "packed.zip"))));
+        Assert.Equal(2, await _mediator.Send(new PrepareDuplicates()));
+        Assert.True(File.Exists(Path.Combine(copies.FullName, "packed.zip"))); // the file stays
+    }
+
+    [Fact]
     public async Task Transport_commands_drive_the_engine()
     {
         var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));

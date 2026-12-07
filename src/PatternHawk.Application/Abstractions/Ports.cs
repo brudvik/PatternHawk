@@ -11,6 +11,9 @@ public enum LibraryView
     RecentlyPlayed,
     MostPlayed,
     TopRated,
+
+    /// <summary>Modules found in more than one file, side by side.</summary>
+    Duplicates,
 }
 
 public sealed record LibraryQuery(string? Text = null, LibraryView View = LibraryView.All, string? Format = null, int Take = 500);
@@ -40,6 +43,14 @@ public interface IModuleRepository
 
     /// <summary>The path of every module in the library.</summary>
     Task<IReadOnlyList<string>> GetPathsAsync(CancellationToken ct = default);
+
+    /// <summary>Modules whose content hash is not known yet (libraries from before hashes).</summary>
+    Task<IReadOnlyList<string>> GetPathsWithoutHashAsync(CancellationToken ct = default);
+
+    Task SetContentHashAsync(string filePath, string hash, CancellationToken ct = default);
+
+    /// <summary>Takes one module out of the library (the file stays).</summary>
+    Task<bool> RemoveAsync(string filePath, CancellationToken ct = default);
 }
 
 /// <summary>

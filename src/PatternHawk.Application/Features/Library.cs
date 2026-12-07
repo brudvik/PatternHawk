@@ -42,6 +42,15 @@ public sealed record SetFavourite(string FilePath, bool Favourite) : ICommand<bo
 /// <summary>Gives a module 1–5 stars; 0 clears them.</summary>
 public sealed record SetRating(string FilePath, int Rating) : ICommand<bool>;
 
+/// <summary>
+/// Gets the library ready to list duplicates: modules added before content hashes were kept are read and hashed.
+/// Returns how many modules are in a group of duplicates.
+/// </summary>
+public sealed record PrepareDuplicates(IProgress<int>? Progress = null) : ICommand<int>;
+
+/// <summary>Takes a module out of the library; the file stays where it is.</summary>
+public sealed record RemoveFromLibrary(string FilePath) : ICommand<bool>;
+
 /// <summary>A module's stars (0 when not rated or not in the library).</summary>
 public sealed record GetRating(string FilePath) : IQuery<int>;
 
@@ -176,6 +185,28 @@ public sealed class SetRatingHandler(IModuleRepository repository) : ICommandHan
 {
     public async ValueTask<bool> Handle(SetRating command, CancellationToken ct) =>
         await repository.SetRatingAsync(command.FilePath, command.Rating, ct);
+}
+
+public sealed class PrepareDuplicatesHandler(ModuleService modules, IModuleRepository repository) : ICommandHandler<PrepareDuplicates, int>
+{
+    public async ValueTask<int> Handle(PrepareDuplicates command, CancellationToken ct)
+    {
+        var missing = await repository.GetPathsWithoutHashAsync(ct);
+        var done = 0;
+        await Parallel.ForEachAsync(missing, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2), CancellationToken = ct },
+            async (path, token) =>
+            {
+                if (await modules.HashAsync(path, token) is { } hash) await repository.SetContentHashAsync(path, hash, token);
+                command.Progress?.Report(Interlocked.Increment(ref done));
+            });
+        return (await repository.SearchAsync(new LibraryQuery(View: LibraryView.Duplicates, Take: 100_000), ct)).Count;
+    }
+}
+
+public sealed class RemoveFromLibraryHandler(IModuleRepository repository) : ICommandHandler<RemoveFromLibrary, bool>
+{
+    public async ValueTask<bool> Handle(RemoveFromLibrary command, CancellationToken ct) =>
+        await repository.RemoveAsync(command.FilePath, ct);
 }
 
 public sealed class GetRatingHandler(IModuleRepository repository) : IQueryHandler<GetRating, int>

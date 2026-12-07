@@ -204,4 +204,11 @@
   <data name="Playlist.Save" xml:space="preserve"><value>Save playlist as ...</value></data>
   <data name="Dialog.PlaylistFiles" xml:space="preserve"><value>Playlists (M3U)</value></data>
   <data name="Status.PlaylistSaved" xml:space="preserve"><value>{0} modules saved to {1}</value></data>
+  <data name="Nav.Duplicates" xml:space="preserve"><value>Duplicates</value></data>
+  <data name="Menu.ShowInFolder" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Menu.RemoveFromLibrary" xml:space="preserve"><value>Remove from library</value></data>
+  <data name="Status.FindingDuplicates" xml:space="preserve"><value>Looking for duplicates ...</value></data>
+  <data name="Status.FindingDuplicatesCount" xml:space="preserve"><value>Looking for duplicates ... {0} files read</value></data>
+  <data name="Status.NoDuplicates" xml:space="preserve"><value>No module is in the library twice</value></data>
+  <data name="Status.RemovedFromLibrary" xml:space="preserve"><value>{0} taken out of the library (the file is still there)</value></data>
 </root>

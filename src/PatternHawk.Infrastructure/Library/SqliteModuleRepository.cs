@@ -10,7 +10,7 @@ namespace PatternHawk.Infrastructure.Library;
 public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
 {
     private const string Columns =
-        "id, path, title, artist, format, format_name, tracker, channels, duration_ms, size, search_text, added_utc, last_played_utc, play_count, favourite, rating";
+        "id, path, title, artist, format, format_name, tracker, channels, duration_ms, size, search_text, added_utc, last_played_utc, play_count, favourite, rating, content_hash";
 
     private readonly SqliteConnection _db;
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -66,6 +66,10 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
         // Added in 0.2: the user's stars.
         if (!HasColumn("modules", "rating"))
             Execute("ALTER TABLE modules ADD COLUMN rating INTEGER NOT NULL DEFAULT 0;");
+        // Added in 0.2: finds the same module in several files.
+        if (!HasColumn("modules", "content_hash"))
+            Execute("ALTER TABLE modules ADD COLUMN content_hash TEXT NOT NULL DEFAULT '';");
+        Execute("CREATE INDEX IF NOT EXISTS ix_modules_hash ON modules(content_hash);");
     }
 
     private bool HasColumn(string table, string column)
@@ -97,12 +101,13 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
         {
             using var cmd = _db.CreateCommand();
             cmd.CommandText = """
-                INSERT INTO modules (path, file_name, title, artist, format, format_name, tracker, channels, duration_ms, size, search_text, added_utc)
-                VALUES ($path, $file, $title, $artist, $format, $fname, $tracker, $ch, $dur, $size, $search, $added)
+                INSERT INTO modules (path, file_name, title, artist, format, format_name, tracker, channels, duration_ms, size, search_text, added_utc, content_hash)
+                VALUES ($path, $file, $title, $artist, $format, $fname, $tracker, $ch, $dur, $size, $search, $added, $hash)
                 ON CONFLICT(path) DO UPDATE SET
                     file_name = excluded.file_name, title = excluded.title, artist = excluded.artist, format = excluded.format,
                     format_name = excluded.format_name, tracker = excluded.tracker, channels = excluded.channels,
-                    duration_ms = excluded.duration_ms, size = excluded.size, search_text = excluded.search_text
+                    duration_ms = excluded.duration_ms, size = excluded.size, search_text = excluded.search_text,
+                    content_hash = CASE WHEN excluded.content_hash = '' THEN modules.content_hash ELSE excluded.content_hash END
                 RETURNING id, last_played_utc, play_count, favourite, rating;
                 """;
             cmd.Parameters.AddWithValue("$path", m.FilePath);
@@ -117,6 +122,7 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
             cmd.Parameters.AddWithValue("$size", m.FileSize);
             cmd.Parameters.AddWithValue("$search", m.SearchText);
             cmd.Parameters.AddWithValue("$added", m.AddedUtc.ToString("O", CultureInfo.InvariantCulture));
+            cmd.Parameters.AddWithValue("$hash", m.ContentHash);
             using var r = await cmd.ExecuteReaderAsync(ct);
             await r.ReadAsync(ct);
             m.Restore(r.GetInt64(0), ReadDate(r, 1), r.GetInt32(2), r.GetInt64(3) != 0, r.GetInt32(4));
@@ -193,6 +199,10 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
                 where.Add("m.last_played_utc IS NOT NULL");
                 order = "m.last_played_utc DESC";
                 break;
+            case LibraryView.Duplicates:
+                where.Add("m.content_hash <> '' AND m.content_hash IN (SELECT content_hash FROM modules WHERE content_hash <> '' GROUP BY content_hash HAVING COUNT(*) > 1)");
+                order = "m.content_hash, m.path";
+                break;
             case LibraryView.TopRated:
                 where.Add("m.rating > 0");
                 order = "m.rating DESC, m.title COLLATE NOCASE";
@@ -263,14 +273,46 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
         finally { _gate.Release(); }
     }
 
-    public async Task<IReadOnlyList<string>> GetPathsAsync(CancellationToken ct = default)
+    public Task<IReadOnlyList<string>> GetPathsAsync(CancellationToken ct = default) => QueryPathsAsync("SELECT path FROM modules", ct);
+
+    public Task<IReadOnlyList<string>> GetPathsWithoutHashAsync(CancellationToken ct = default) =>
+        QueryPathsAsync("SELECT path FROM modules WHERE content_hash = ''", ct);
+
+    public async Task SetContentHashAsync(string filePath, string hash, CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "UPDATE modules SET content_hash = $hash WHERE path = $path";
+            cmd.Parameters.AddWithValue("$hash", hash);
+            cmd.Parameters.AddWithValue("$path", filePath);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<bool> RemoveAsync(string filePath, CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "DELETE FROM modules WHERE path = $path";
+            cmd.Parameters.AddWithValue("$path", filePath);
+            return await cmd.ExecuteNonQueryAsync(ct) > 0;
+        }
+        finally { _gate.Release(); }
+    }
+
+    private async Task<IReadOnlyList<string>> QueryPathsAsync(string sql, CancellationToken ct)
     {
         await _gate.WaitAsync(ct);
         try
         {
             var paths = new List<string>();
             using var cmd = _db.CreateCommand();
-            cmd.CommandText = "SELECT path FROM modules";
+            cmd.CommandText = sql;
             using var r = await cmd.ExecuteReaderAsync(ct);
             while (await r.ReadAsync(ct)) paths.Add(r.GetString(0));
             return paths;
@@ -303,7 +345,8 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
             duration: TimeSpan.FromMilliseconds(r.GetInt64(8)),
             fileSize: r.GetInt64(9),
             searchText: r.GetString(10),
-            addedUtc: DateTimeOffset.Parse(r.GetString(11), CultureInfo.InvariantCulture));
+            addedUtc: DateTimeOffset.Parse(r.GetString(11), CultureInfo.InvariantCulture),
+            contentHash: r.GetString(16));
         m.Restore(r.GetInt64(0), ReadDate(r, 12), r.GetInt32(13), r.GetInt64(14) != 0, r.GetInt32(15));
         return m;
     }
