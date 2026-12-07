@@ -12,14 +12,18 @@ public class PlaybackEngineTests
     {
         var sink = new NullAudioSink();
         using var engine = new PlaybackEngine(sink);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
         engine.Load(new OpenMptDecoderFactory().Open(ModBuilder.Simple(), "a.mod"), "a.mod", autoPlay: true);
 
         await Task.Delay(700);
         var snap = engine.Snapshot;
+        var elapsed = clock.Elapsed.TotalSeconds;
         Assert.Equal(PlaybackState.Playing, snap.State);
         Assert.Equal(4, snap.ChannelLevels.Length);
-        // ~0.7 s at 20 ms/tick, speed 6 → around row 5
-        Assert.InRange(snap.Position.Row, 2, 8);
+        // 20 ms per tick at speed 6: a row every 0.12 s. Measured, not assumed, since a busy machine (a CI
+        // runner) may sleep well past 700 ms; the snapshot trails a little, as it is timed to when audio is heard.
+        var expected = (int)(elapsed / 0.12);
+        Assert.InRange(snap.Position.Row, Math.Max(1, expected - 4), expected + 2);
         Assert.True(sink.PeakLevel > 0.01f);
 
         var scope = new float[1024];
