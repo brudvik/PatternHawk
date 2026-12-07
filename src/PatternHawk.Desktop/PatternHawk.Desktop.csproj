@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>PatternHawk</AssemblyName>
+    <RootNamespace>PatternHawk.Desktop</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\patternhawk.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <!-- Velopack update feed: pass -p:PatternHawkUpdateFeed=https://github.com/<owner>/<repo> when building releases. -->
+  <ItemGroup Condition="'$(PatternHawkUpdateFeed)' != ''">
+    <AssemblyMetadata Include="UpdateFeed" Value="$(PatternHawkUpdateFeed)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PatternHawk.Domain\PatternHawk.Domain.csproj" />
+    <ProjectReference Include="..\PatternHawk.Application\PatternHawk.Application.csproj" />
+    <ProjectReference Include="..\PatternHawk.Audio\PatternHawk.Audio.csproj" />
+    <ProjectReference Include="..\PatternHawk.Decoding.OpenMpt\PatternHawk.Decoding.OpenMpt.csproj" />
+    <ProjectReference Include="..\PatternHawk.Decoding.Hively\PatternHawk.Decoding.Hively.csproj" />
+    <ProjectReference Include="..\PatternHawk.Infrastructure\PatternHawk.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <!-- A RID-specific publish keeps only its own native libraries (libopenmpt ships per Windows architecture). -->
+  <Target Name="TrimForeignNativeRuntimes" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(RuntimeIdentifier)' != ''">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+        Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('/', '\').StartsWith('runtimes\')) And !$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Replace('/', '\').StartsWith('runtimes\$(RuntimeIdentifier)\'))" />
+    </ItemGroup>
+  </Target>
+
+</Project>

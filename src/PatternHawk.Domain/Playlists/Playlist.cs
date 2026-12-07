@@ -1,0 +1,125 @@
+namespace PatternHawk.Domain.Playlists;
+
+public enum RepeatMode
+{
+    Off,
+    One,
+    All,
+}
+
+public sealed record PlaylistEntry(Guid Id, string FilePath, string Title, string Artist, string Format, TimeSpan Duration)
+{
+    public static PlaylistEntry Create(string filePath, string title, string artist, string format, TimeSpan duration) =>
+        new(Guid.NewGuid(), filePath, title, artist, format, duration);
+}
+
+/// <summary>The play queue: entries, the current one, and how to move on.</summary>
+public sealed class Playlist
+{
+    private readonly List<PlaylistEntry> _entries = [];
+    private readonly Random _random;
+    private readonly List<int> _history = [];
+
+    public Playlist(Random? random = null) => _random = random ?? Random.Shared;
+
+    public IReadOnlyList<PlaylistEntry> Entries => _entries;
+
+    /// <summary>Index of the current entry, or -1.</summary>
+    public int CurrentIndex { get; private set; } = -1;
+
+    public PlaylistEntry? Current => CurrentIndex >= 0 && CurrentIndex < _entries.Count ? _entries[CurrentIndex] : null;
+
+    public RepeatMode Repeat { get; set; } = RepeatMode.All;
+
+    public bool Shuffle { get; set; }
+
+    public int Add(PlaylistEntry entry)
+    {
+        _entries.Add(entry);
+        return _entries.Count - 1;
+    }
+
+    public void Clear()
+    {
+        _entries.Clear();
+        _history.Clear();
+        CurrentIndex = -1;
+    }
+
+    public void RemoveAt(int index)
+    {
+        if (index < 0 || index >= _entries.Count) return;
+        _entries.RemoveAt(index);
+        _history.Clear();
+        if (index < CurrentIndex) CurrentIndex--;
+        else if (index == CurrentIndex) CurrentIndex = _entries.Count == 0 ? -1 : Math.Min(CurrentIndex, _entries.Count - 1);
+    }
+
+    public void Move(int from, int to)
+    {
+        if (from < 0 || from >= _entries.Count || to < 0 || to >= _entries.Count || from == to) return;
+        var item = _entries[from];
+        _entries.RemoveAt(from);
+        _entries.Insert(to, item);
+        _history.Clear();
+        if (CurrentIndex == from) CurrentIndex = to;
+        else if (from < CurrentIndex && to >= CurrentIndex) CurrentIndex--;
+        else if (from > CurrentIndex && to <= CurrentIndex) CurrentIndex++;
+    }
+
+    public PlaylistEntry? Select(int index)
+    {
+        if (index < 0 || index >= _entries.Count) return null;
+        if (CurrentIndex >= 0) _history.Add(CurrentIndex);
+        CurrentIndex = index;
+        return _entries[index];
+    }
+
+    /// <summary>The entry to play after the current one finished on its own (honours <see cref="Repeat"/>).</summary>
+    public PlaylistEntry? Advance()
+    {
+        if (_entries.Count == 0) return null;
+        if (Repeat == RepeatMode.One && Current is not null) return Current;
+        return Next(wrap: Repeat == RepeatMode.All);
+    }
+
+    /// <summary>The next entry when the user asks for it; wraps around unless <paramref name="wrap"/> is false.</summary>
+    public PlaylistEntry? Next(bool wrap = true)
+    {
+        if (_entries.Count == 0) return null;
+        int next;
+        if (Shuffle && _entries.Count > 1)
+        {
+            do next = _random.Next(_entries.Count); while (next == CurrentIndex);
+        }
+        else
+        {
+            next = CurrentIndex + 1;
+            if (next >= _entries.Count)
+            {
+                if (!wrap) return null;
+                next = 0;
+            }
+        }
+        return Select(next);
+    }
+
+    public PlaylistEntry? Previous()
+    {
+        if (_entries.Count == 0) return null;
+        if (Shuffle && _history.Count > 0)
+        {
+            var last = _history[^1];
+            _history.RemoveAt(_history.Count - 1);
+            if (last < _entries.Count)
+            {
+                CurrentIndex = last;
+                return _entries[last];
+            }
+        }
+        var prev = CurrentIndex - 1;
+        if (prev < 0) prev = _entries.Count - 1;
+        CurrentIndex = prev;
+        return _entries[prev];
+    }
+}

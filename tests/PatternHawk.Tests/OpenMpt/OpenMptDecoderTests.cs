@@ -1,0 +1,108 @@
+using PatternHawk.Application.Decoding;
+using PatternHawk.Decoding.OpenMpt;
+using PatternHawk.Tests.TestData;
+
+namespace PatternHawk.Tests.OpenMpt;
+
+public class OpenMptDecoderTests
+{
+    private static IModuleDecoder OpenSimple() => new OpenMptDecoderFactory().Open(ModBuilder.Simple("hello hawk"), "hello.mod");
+
+    private static float Peak(IModuleDecoder d, int frames)
+    {
+        var buf = new float[frames * 2];
+        var n = d.Render(buf, 48000);
+        return buf.AsSpan(0, n * 2).ToArray().Select(Math.Abs).DefaultIfEmpty(0).Max();
+    }
+
+    [Fact]
+    public void Library_is_available()
+    {
+        Assert.True(OpenMptDecoderFactory.IsAvailable(out var error), error);
+        Assert.StartsWith("0.", OpenMptDecoderFactory.LibraryVersion);
+    }
+
+    [Fact]
+    public void Factory_lists_the_classic_formats_and_probes_headers()
+    {
+        var f = new OpenMptDecoderFactory();
+        foreach (var ext in new[] { "mod", "s3m", "xm", "it" }) Assert.Contains(ext, f.Extensions);
+        Assert.True(f.CanDecode(ModBuilder.Simple(), "mod"));
+        Assert.False(f.CanDecode(new byte[2048], "txt"));
+    }
+
+    [Fact]
+    public void Reads_module_info()
+    {
+        using var d = OpenSimple();
+        Assert.Equal("hello hawk", d.Info.Title);
+        Assert.Equal("mod", d.Info.FormatId);
+        Assert.Equal(4, d.Info.Channels);
+        Assert.Equal("square", d.Info.SampleNames[0]);
+        // 64 rows × speed 6 × 20 ms = 7.68 s
+        Assert.InRange(d.Info.Duration.TotalSeconds, 7.5, 7.9);
+    }
+
+    [Fact]
+    public void Renders_sound()
+    {
+        using var d = OpenSimple();
+        Assert.True(Peak(d, 4800) > 0.01f);
+    }
+
+    [Fact]
+    public void Muting_every_channel_is_silent()
+    {
+        using var d = OpenSimple();
+        Assert.True(d.SupportsChannelMute);
+        for (var c = 0; c < 4; c++) d.SetChannelMuted(c, true);
+        Assert.True(Peak(d, 4800) < 1e-4f);
+    }
+
+    [Fact]
+    public void Formats_pattern_cells()
+    {
+        using var d = OpenSimple();
+        Assert.Equal(0, d.GetOrderPattern(0));
+        var p = d.GetPattern(0)!;
+        Assert.Equal(64, p.Rows);
+        Assert.Equal(4, p.Channels);
+        Assert.NotEqual("", p[0, 0].Note);
+        Assert.Equal("01", p[0, 0].Instrument);
+        Assert.Equal("", p[1, 0].Note);
+        Assert.Null(d.GetPattern(99));
+    }
+
+    [Fact]
+    public void Ends_unless_looping()
+    {
+        using var d = OpenSimple();
+        var buf = new float[48000 * 2];
+        var total = 0;
+        int n;
+        while ((n = d.Render(buf, 48000)) > 0) total += n;
+        Assert.InRange(total / 48000.0, 7.5, 7.9);
+
+        using var looping = OpenSimple();
+        looping.Apply(RenderOptions.Default with { Loop = true });
+        total = 0;
+        for (var i = 0; i < 10; i++) total += looping.Render(buf, 48000);
+        Assert.Equal(480000, total);
+    }
+
+    [Fact]
+    public void Seeks_and_reports_position()
+    {
+        using var d = OpenSimple();
+        d.Seek(TimeSpan.FromSeconds(3.84));
+        var pos = d.Position;
+        Assert.InRange(pos.Row, 31, 33);
+        Assert.Equal(6, pos.Speed);
+    }
+
+    [Fact]
+    public void Rejects_garbage()
+    {
+        Assert.Throws<ModuleLoadException>(() => new OpenMptDecoderFactory().Open(new byte[100], "junk.mod"));
+    }
+}

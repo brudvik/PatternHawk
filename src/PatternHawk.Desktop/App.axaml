@@ -1,0 +1,145 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PatternHawk.Desktop.App"
+             RequestedThemeVariant="Dark"
+             Name="PatternHawk">
+  <Application.Resources>
+    <ResourceDictionary>
+      <Color x:Key="PhBackground">#0B0E13</Color>
+      <SolidColorBrush x:Key="BgBrush" Color="#0B0E13" />
+      <SolidColorBrush x:Key="PanelBrush" Color="#0E1219" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#10141C" />
+      <SolidColorBrush x:Key="Surface2Brush" Color="#151A24" />
+      <SolidColorBrush x:Key="SelectedBrush" Color="#1A2030" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#1E2532" />
+      <SolidColorBrush x:Key="Border2Brush" Color="#2A3345" />
+      <SolidColorBrush x:Key="TextBrush" Color="#E6E9EF" />
+      <SolidColorBrush x:Key="TextDimBrush" Color="#C3CAD6" />
+      <SolidColorBrush x:Key="SubtleBrush" Color="#A9B2C2" />
+      <SolidColorBrush x:Key="MutedBrush" Color="#8C96A8" />
+      <SolidColorBrush x:Key="AccentBrush" Color="#F2A93B" />
+      <SolidColorBrush x:Key="CyanBrush" Color="#57D3E0" />
+      <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, Menlo, SF Mono, DejaVu Sans Mono, Liberation Mono, monospace</FontFamily>
+
+      <!-- Fluent accent follows the design -->
+      <Color x:Key="SystemAccentColor">#F2A93B</Color>
+      <Color x:Key="SystemAccentColorLight1">#F5BB64</Color>
+      <Color x:Key="SystemAccentColorLight2">#F8CD8C</Color>
+      <Color x:Key="SystemAccentColorDark1">#D89120</Color>
+
+      <StreamGeometry x:Key="IconPlay">M7,4 L20,12 L7,20 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconPause">M6,5 H10 V19 H6 Z M14,5 H18 V19 H14 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconStop">M6,6 H18 V18 H6 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconPrev">M6,5 H8 V19 H6 Z M19,5 L9,12 L19,19 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconNext">M16,5 H18 V19 H16 Z M5,5 L15,12 L5,19 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconHawk">M3,9 L14,4 L25,9 L19,12 L14,24 L9,12 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconMini">M3,14 H13 V21 H3 Z M3,10 V4 H21 V20 H17</StreamGeometry>
+      <StreamGeometry x:Key="IconExpand">M14,4 H20 V10 M10,20 H4 V14 M20,4 L13,11 M4,20 L11,13</StreamGeometry>
+      <StreamGeometry x:Key="IconSearch">M11,4 A7,7 0 1 1 10.99,4 Z M16,16 L21,21</StreamGeometry>
+      <StreamGeometry x:Key="IconVolume">M4,9 V15 H8 L13,19 V5 L8,9 Z M16,9 A4,4 0 0 1 16,15</StreamGeometry>
+      <StreamGeometry x:Key="IconStar">M12,3 L14.6,9 L21,9.5 L16,13.7 L17.6,20 L12,16.6 L6.4,20 L8,13.7 L3,9.5 L9.4,9 Z</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme />
+
+    <Style Selector="Window">
+      <Setter Property="Background" Value="{StaticResource BgBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="LetterSpacing" Value="1.2" />
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.mono">
+      <Setter Property="FontFamily" Value="{StaticResource MonoFont}" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+
+    <!-- Flat buttons -->
+    <Style Selector="Button.flat">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.flat:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.chrome, ToggleButton.chrome">
+      <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource Border2Brush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="10,4" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.chrome:checked /template/ ContentPresenter">
+      <Setter Property="Background" Value="#12242A" />
+      <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource CyanBrush}" />
+    </Style>
+    <Style Selector="Button.play">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="#0B0E13" />
+      <Setter Property="CornerRadius" Value="26" />
+      <Setter Property="Width" Value="52" />
+      <Setter Property="Height" Value="52" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.play:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F5BB64" />
+      <Setter Property="Foreground" Value="#0B0E13" />
+    </Style>
+    <Style Selector="PathIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+
+    <!-- Lists -->
+    <Style Selector="ListBox">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#161C28" />
+    </Style>
+
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="12,0" />
+    </Style>
+
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{StaticResource PanelBrush}" />
+    </Style>
+    <Style Selector="Border.chip">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="7,3" />
+      <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
+    </Style>
+  </Application.Styles>
+</Application>

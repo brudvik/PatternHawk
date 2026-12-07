@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PatternHawk.Application\PatternHawk.Application.csproj" />
+  </ItemGroup>
+
+  <!-- Bundled libopenmpt for Windows (build/fetch-native.ps1). Linux/macOS use the system library. -->
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)..\..\native\runtimes\**\*.dll"
+          Link="runtimes\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)..\..\native\licenses\libopenmpt\*"
+          Link="licenses\libopenmpt\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest"
+          Visible="false" />
+  </ItemGroup>
+
+</Project>

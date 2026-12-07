@@ -1,0 +1,131 @@
+using System.IO.Compression;
+using Mediator;
+using Microsoft.Extensions.DependencyInjection;
+using PatternHawk.Application;
+using PatternHawk.Application.Abstractions;
+using PatternHawk.Application.Decoding;
+using PatternHawk.Application.Features;
+using PatternHawk.Application.Playback;
+using PatternHawk.Audio;
+using PatternHawk.Decoding.OpenMpt;
+using PatternHawk.Domain.Playlists;
+using PatternHawk.Infrastructure;
+using PatternHawk.Infrastructure.Storage;
+using PatternHawk.Tests.TestData;
+
+namespace PatternHawk.Tests.Application;
+
+/// <summary>The whole stack through the mediator, with a silent audio sink.</summary>
+public class EndToEndTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("patternhawk-tests-").FullName;
+    private readonly ServiceProvider _sp;
+    private readonly IMediator _mediator;
+    private readonly IPlaybackEngine _engine;
+
+    public EndToEndTests()
+    {
+        var music = Directory.CreateDirectory(Path.Combine(_dir, "music"));
+        File.WriteAllBytes(Path.Combine(music.FullName, "first.mod"), ModBuilder.Simple("First Song"));
+        File.WriteAllBytes(Path.Combine(music.FullName, "mod.second"), ModBuilder.Simple("Second Song")); // Amiga-style name
+        File.WriteAllText(Path.Combine(music.FullName, "readme.txt"), "not a module");
+        using (var zip = ZipFile.Open(Path.Combine(music.FullName, "third.zip"), ZipArchiveMode.Create))
+        {
+            using var s = zip.CreateEntry("third.mod").Open();
+            s.Write(ModBuilder.Simple("Third Song"));
+        }
+
+        var services = new ServiceCollection();
+        services.AddPatternHawkApplication();
+        services.AddPatternHawkInfrastructure(new AppPaths(Path.Combine(_dir, "data")));
+        services.AddSingleton<IModuleDecoderFactory, OpenMptDecoderFactory>();
+        services.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(new NullAudioSink()));
+        _sp = services.BuildServiceProvider();
+        _mediator = _sp.GetRequiredService<IMediator>();
+        _engine = _sp.GetRequiredService<IPlaybackEngine>();
+    }
+
+    private string Music => Path.Combine(_dir, "music");
+
+    [Fact]
+    public async Task Import_then_search_the_library()
+    {
+        var result = await _mediator.Send(new ImportFolder(Music));
+        Assert.Equal(3, result.Found);
+        Assert.Equal(3, result.Added);
+
+        var found = await _mediator.Send(new SearchLibrary(new LibraryQuery("second")));
+        Assert.Equal("Second Song", Assert.Single(found).Title);
+
+        var formats = await _mediator.Send(new GetFormatCounts());
+        Assert.Equal(3, Assert.Single(formats).Count);
+    }
+
+    [Fact]
+    public async Task Playlist_plays_and_moves_on_when_a_track_ends()
+    {
+        var added = await _mediator.Send(new AddToPlaylist([Music], PlayFirstAdded: true));
+        Assert.Equal(3, added);
+        Assert.Equal(PlaybackState.Playing, _engine.Snapshot.State);
+
+        var ended = new TaskCompletionSource();
+        _engine.TrackEnded += (_, _) => ended.TrySetResult();
+        await _mediator.Send(new SeekPlayback(TimeSpan.FromSeconds(7.5)));
+        await ended.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        var next = await _mediator.Send(new PlayNext(FromTrackEnd: true));
+        Assert.True(next.Success, next.Error);
+        var view = await _mediator.Send(new GetPlaylist());
+        Assert.Equal(1, view.CurrentIndex);
+        Assert.Equal(RepeatMode.All, view.Repeat);
+
+        var recent = await _mediator.Send(new SearchLibrary(new LibraryQuery(View: LibraryView.RecentlyPlayed)));
+        Assert.Equal(2, recent.Count);
+    }
+
+    [Fact]
+    public async Task Transport_commands_drive_the_engine()
+    {
+        var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));
+        Assert.True(play.Success, play.Error);
+        Assert.Equal("Third Song", play.Module!.Title);
+
+        Assert.Equal(PlaybackState.Paused, await _mediator.Send(new TogglePlayPause()));
+        Assert.Equal(PlaybackState.Playing, await _mediator.Send(new TogglePlayPause()));
+        await _mediator.Send(new SeekPlayback(TimeSpan.FromSeconds(4)));
+        await _mediator.Send(new SetChannelMuted(0, true));
+        Assert.True(_engine.IsChannelMuted(0));
+        await _mediator.Send(new ApplyRenderOptions(RenderOptions.Default with { Interpolation = InterpolationMode.Linear, StereoSeparationPercent = 500 }));
+        Assert.Equal(200, _engine.Options.StereoSeparationPercent);
+        await _mediator.Send(new StopPlayback());
+        Assert.Equal(PlaybackState.Stopped, _engine.Snapshot.State);
+    }
+
+    [Fact]
+    public async Task Adding_the_same_file_again_plays_it_instead_of_duplicating()
+    {
+        Assert.Equal(3, await _mediator.Send(new AddToPlaylist([Music])));
+        var second = Path.Combine(Music, "mod.second");
+        Assert.Equal(0, await _mediator.Send(new AddToPlaylist([second], PlayFirstAdded: true)));
+        var view = await _mediator.Send(new GetPlaylist());
+        Assert.Equal(3, view.Items.Count);
+        Assert.Equal(second, view.Items[view.CurrentIndex].FilePath);
+        Assert.Equal(PlaybackState.Playing, _engine.Snapshot.State);
+    }
+
+    [Fact]
+    public async Task Failed_files_report_an_error()
+    {
+        var path = Path.Combine(_dir, "broken.mod");
+        File.WriteAllBytes(path, new byte[50]);
+        var result = await _mediator.Send(new PlayFile(path));
+        Assert.False(result.Success);
+        Assert.NotNull(result.Error);
+    }
+
+    public void Dispose()
+    {
+        _sp.Dispose();
+        try { Directory.Delete(_dir, true); } catch (IOException) { }
+    }
+}

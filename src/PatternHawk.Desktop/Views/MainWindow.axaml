@@ -1,0 +1,365 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatternHawk.Desktop.ViewModels"
+        xmlns:c="using:PatternHawk.Desktop.Controls"
+        xmlns:f="using:PatternHawk.Application.Features"
+        xmlns:d="using:PatternHawk.Application.Decoding"
+        x:Class="PatternHawk.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="PatternHawk"
+        Icon="/Assets/patternhawk.ico"
+        Width="1280" Height="860" MinWidth="420" MinHeight="180"
+        DragDrop.AllowDrop="True">
+
+  <Window.Styles>
+    <Style Selector="Border.order">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="MinWidth" Value="30" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
+    </Style>
+    <Style Selector="Border.order TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource SubtleBrush}" />
+    </Style>
+    <Style Selector="Border.order.current">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.order.current TextBlock">
+      <Setter Property="Foreground" Value="#0B0E13" />
+    </Style>
+    <Style Selector="ListBox.nav ListBoxItem">
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+    </Style>
+    <Style Selector="ListBox.chips">
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.chips ListBoxItem">
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Margin" Value="0,0,6,6" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderBrush" Value="{StaticResource Border2Brush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="ListBox.chips ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#12242A" />
+      <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}" />
+    </Style>
+    <Style Selector="PathIcon.fav">
+      <Setter Property="Foreground" Value="#2A3345" />
+    </Style>
+    <Style Selector="PathIcon.fav.on">
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Panel>
+    <!-- ======================= FULL VIEW ======================= -->
+    <DockPanel IsVisible="{Binding !IsMiniMode}">
+
+      <!-- Header -->
+      <Border DockPanel.Dock="Top" Classes="panel" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="20,10">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <PathIcon Data="{StaticResource IconHawk}" Width="26" Height="26" Foreground="{StaticResource AccentBrush}" />
+            <TextBlock Text="PatternHawk" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBox Grid.Column="1" Margin="24,0" MaxWidth="440" HorizontalAlignment="Stretch" Text="{Binding SearchText}"
+                   PlaceholderText="Search modules, artists, sample names…" VerticalContentAlignment="Center"
+                   AutomationProperties.Name="Search the library">
+            <TextBox.InnerLeftContent>
+              <PathIcon Data="{StaticResource IconSearch}" Width="14" Height="14" Margin="10,0,0,0" Foreground="{StaticResource MutedBrush}" />
+            </TextBox.InnerLeftContent>
+          </TextBox>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+            <Button Classes="chrome" Content="Update ready – restart" IsVisible="{Binding UpdateVersion, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding ApplyUpdateCommand}" />
+            <Button Classes="chrome" Content="Open files…" Command="{Binding OpenFilesCommand}" />
+            <Button Classes="chrome" Content="Add folder to library…" Command="{Binding ImportFolderCommand}" />
+            <Button Classes="chrome" Command="{Binding ToggleMiniModeCommand}" ToolTip.Tip="Mini mode" AutomationProperties.Name="Switch to mini mode">
+              <PathIcon Data="{StaticResource IconMini}" Width="16" Height="16" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Transport -->
+      <Border DockPanel.Dock="Bottom" Classes="panel" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,12">
+        <Grid ColumnDefinitions="Auto,*,Auto" >
+          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Button Classes="flat" Command="{Binding PreviousCommand}" ToolTip.Tip="Previous" AutomationProperties.Name="Previous"><PathIcon Data="{StaticResource IconPrev}" /></Button>
+            <Button Classes="play" Command="{Binding PlayPauseCommand}" ToolTip.Tip="Play / pause (Space)" AutomationProperties.Name="Play or pause">
+              <Panel>
+                <PathIcon Data="{StaticResource IconPause}" IsVisible="{Binding IsPlaying}" />
+                <PathIcon Data="{StaticResource IconPlay}" IsVisible="{Binding !IsPlaying}" />
+              </Panel>
+            </Button>
+            <Button Classes="flat" Command="{Binding StopCommand}" ToolTip.Tip="Stop" AutomationProperties.Name="Stop"><PathIcon Data="{StaticResource IconStop}" Width="15" Height="15" /></Button>
+            <Button Classes="flat" Command="{Binding NextCommand}" ToolTip.Tip="Next" AutomationProperties.Name="Next"><PathIcon Data="{StaticResource IconNext}" /></Button>
+          </StackPanel>
+
+          <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" Margin="24,0" VerticalAlignment="Center">
+            <TextBlock Classes="mono" Text="{Binding PositionText}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" FontSize="12" />
+            <c:SeekBar x:Name="Seek" Grid.Column="1" Margin="12,0" Value="{Binding Progress}" />
+            <TextBlock Grid.Column="2" Classes="mono" Text="{Binding DurationText}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" FontSize="12" />
+          </Grid>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <ComboBox ItemsSource="{Binding InterpolationModes}" SelectedItem="{Binding Interpolation}" MinHeight="32" FontSize="12"
+                      ToolTip.Tip="Resampling quality" AutomationProperties.Name="Interpolation" />
+            <ToggleButton Classes="chrome" Content="Amiga filter" IsChecked="{Binding AmigaFilter}" ToolTip.Tip="Emulate the Amiga's output filter" />
+            <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="Stereo separation">
+              <TextBlock Text="Stereo" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+              <Slider Width="70" Minimum="0" Maximum="200" Value="{Binding StereoSeparation}" VerticalAlignment="Center" AutomationProperties.Name="Stereo separation" />
+            </StackPanel>
+            <ToggleButton Classes="chrome" Content="Loop" IsChecked="{Binding LoopModule}" ToolTip.Tip="Loop the current module forever" />
+            <Button Classes="chrome" Content="{Binding RepeatLabel}" Command="{Binding CycleRepeatCommand}" ToolTip.Tip="Playlist repeat" />
+            <ToggleButton Classes="chrome" Content="Shuffle" IsChecked="{Binding Shuffle, Mode=OneWay}" Command="{Binding ToggleShuffleCommand}" />
+            <PathIcon Data="{StaticResource IconVolume}" Width="16" Height="16" Foreground="{StaticResource MutedBrush}" Margin="6,0,0,0" />
+            <Slider Width="90" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center" AutomationProperties.Name="Volume" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Status line -->
+      <Border DockPanel.Dock="Bottom" Background="#12242A" Padding="20,6" IsVisible="{Binding StatusMessage, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="1" Classes="flat" MinHeight="24" Padding="8,2" Content="Dismiss" Command="{Binding DismissStatusCommand}" />
+        </Grid>
+      </Border>
+
+      <Grid ColumnDefinitions="230,*,340">
+
+        <!-- Left: library navigation -->
+        <Border Classes="panel" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+          <ScrollViewer>
+            <StackPanel Margin="14,20" Spacing="22">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="LIBRARY" Margin="10,0,0,4" />
+                <ListBox Classes="nav" ItemsSource="{Binding LibraryViews}" SelectedItem="{Binding SelectedLibraryView}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LibraryNavItem">
+                      <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </StackPanel>
+              <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" Margin="10,0,0,0">
+                  <TextBlock Classes="label" Text="FORMATS" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="All" Command="{Binding ClearFormatFilterCommand}" />
+                </Grid>
+                <ListBox Classes="chips" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" Margin="10,0,0,0">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FormatChip">
+                      <TextBlock Classes="mono" Text="{Binding Label}" FontSize="12" />
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Margin="10,0" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                           Text="MOD · S3M · XM · IT · MPTM · 669 · MTM · MED · OKT · AHX · HVL and many more."
+                           IsVisible="{Binding !Formats.Count}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+
+        <!-- Centre: now playing -->
+        <Grid Grid.Column="1" Margin="24,22" RowDefinitions="Auto,*,Auto" RowSpacing="16">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <StackPanel Spacing="6" VerticalAlignment="Bottom">
+              <TextBlock Classes="label" Text="NOW PLAYING" Foreground="{StaticResource AccentBrush}" />
+              <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding Artist}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" />
+                <Border Classes="chip" IsVisible="{Binding HasModule}">
+                  <TextBlock Classes="mono" Text="{Binding FormatLabel}" FontSize="12" Foreground="{StaticResource CyanBrush}" />
+                </Border>
+                <TextBlock Classes="mono muted" Text="{Binding FileName}" FontSize="12" VerticalAlignment="Center" />
+              </StackPanel>
+              <TextBlock Classes="mono muted" Text="{Binding PositionDetail}" FontSize="11" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Width="200" Spacing="6" VerticalAlignment="Bottom">
+              <c:SpectrumView Height="48" Bands="{Binding SpectrumBands}" Frame="{Binding Frame}" />
+              <c:ScopeView Height="28" Samples="{Binding ScopeSamples}" Frame="{Binding Frame}" ClipToBounds="True" />
+            </StackPanel>
+          </Grid>
+
+          <Border Grid.Row="1" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
+            <c:PatternView x:Name="Pattern" Pattern="{Binding Pattern}" CurrentRow="{Binding CurrentRow}" Levels="{Binding ChannelLevels}"
+                           Frame="{Binding Frame}" MutedChannels="{Binding MutedChannels}" />
+          </Border>
+
+          <DockPanel Grid.Row="2">
+            <TextBlock DockPanel.Dock="Left" Classes="label" Text="ORDER LIST" Margin="0,6,12,0" VerticalAlignment="Top" />
+            <ScrollViewer MaxHeight="64" VerticalScrollBarVisibility="Auto">
+              <ItemsControl ItemsSource="{Binding Orders}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:OrderChip">
+                    <Border Classes="order" Classes.current="{Binding IsCurrent}">
+                      <TextBlock Classes="mono" Text="{Binding Label}" FontSize="12" HorizontalAlignment="Center" />
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </DockPanel>
+        </Grid>
+
+        <!-- Right: playlist, library, samples, info -->
+        <Border Grid.Column="2" Classes="panel" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1,0,0,0">
+          <TabControl SelectedIndex="{Binding SelectedTab}" Padding="0" Margin="8,4,8,0">
+            <TabItem Header="Playlist">
+              <DockPanel>
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="6,6,6,4">
+                  <TextBlock Text="{Binding PlaylistSummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <Button Grid.Column="1" Classes="flat" MinHeight="28" FontSize="12" Content="Add folder" Command="{Binding AddFolderToPlaylistCommand}" />
+                  <Button Grid.Column="2" Classes="flat" MinHeight="28" FontSize="12" Content="Clear" Command="{Binding ClearPlaylistCommand}" />
+                </Grid>
+                <ListBox x:Name="PlaylistList" ItemsSource="{Binding Playlist}" SelectedItem="{Binding SelectedPlaylistItem}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="f:PlaylistItemView">
+                      <Grid ColumnDefinitions="38,*,Auto" ColumnSpacing="8">
+                        <Grid.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="Play" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlayPlaylistItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="Remove" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemovePlaylistItemCommand}" CommandParameter="{Binding}" />
+                          </ContextMenu>
+                        </Grid.ContextMenu>
+                        <TextBlock Classes="mono" Text="{Binding Format}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource CyanBrush}" />
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                     Foreground="{Binding IsCurrent, Converter={x:Static vm:Converters.CurrentBrush}}" />
+                          <TextBlock Text="{Binding Artist}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"
+                                     IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Classes="mono muted" FontSize="12" VerticalAlignment="Center"
+                                   Text="{Binding Duration, Converter={x:Static vm:Converters.Duration}}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Library">
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Margin="6,6,6,4" Text="{Binding LibrarySummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+                <ListBox x:Name="LibraryList" ItemsSource="{Binding LibraryItems}" SelectedItem="{Binding SelectedLibraryItem}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="f:ModuleSummary">
+                      <Grid ColumnDefinitions="38,*,Auto,Auto" ColumnSpacing="8">
+                        <Grid.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="Play now" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlayLibraryItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="Add to playlist" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).QueueLibraryItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="Toggle favourite" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+                          </ContextMenu>
+                        </Grid.ContextMenu>
+                        <TextBlock Classes="mono" Text="{Binding Format}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource CyanBrush}" />
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Artist}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"
+                                     IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="flat" MinHeight="28" Padding="4" ToolTip.Tip="Favourite" AutomationProperties.Name="Toggle favourite"
+                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}">
+                          <PathIcon Classes="fav" Classes.on="{Binding IsFavourite}" Data="{StaticResource IconStar}" Width="14" Height="14" />
+                        </Button>
+                        <TextBlock Grid.Column="3" Classes="mono muted" FontSize="12" VerticalAlignment="Center"
+                                   Text="{Binding Duration, Converter={x:Static vm:Converters.Duration}}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </DockPanel>
+            </TabItem>
+
+            <TabItem Header="Samples">
+              <ScrollViewer>
+                <StackPanel Margin="8,10" Spacing="3">
+                  <TextBlock FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8"
+                             Text="Sample names often hide greetings and messages — shown exactly as stored." />
+                  <ItemsControl ItemsSource="{Binding Samples}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:SampleRow">
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,1">
+                          <TextBlock Classes="mono muted" Text="{Binding Number}" FontSize="12" Width="26" />
+                          <TextBlock Classes="mono" Text="{Binding Name}" FontSize="12" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Classes="label" Text="SONG MESSAGE" Margin="0,14,0,4"
+                             IsVisible="{Binding SongMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  <TextBlock Classes="mono" Text="{Binding SongMessage}" FontSize="12" TextWrapping="Wrap" />
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Info">
+              <ItemsControl ItemsSource="{Binding InfoRows}" Margin="10,14">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InfoRow">
+                    <StackPanel Margin="0,0,10,14" Spacing="2">
+                      <TextBlock Classes="label" Text="{Binding Label}" />
+                      <TextBlock Classes="mono" Text="{Binding Value}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </TabItem>
+          </TabControl>
+        </Border>
+      </Grid>
+    </DockPanel>
+
+    <!-- ======================= MINI MODE ======================= -->
+    <Border IsVisible="{Binding IsMiniMode}" Padding="16" Background="{StaticResource PanelBrush}">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+          <PathIcon Data="{StaticResource IconHawk}" Width="16" Height="16" Foreground="{StaticResource AccentBrush}" />
+          <TextBlock Grid.Column="1" Text="PatternHawk" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Classes="mono muted" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{Binding PositionDetail}" TextTrimming="CharacterEllipsis" />
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="130,*" ColumnSpacing="12">
+          <Border CornerRadius="8" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="6">
+            <c:SpectrumView Bands="{Binding SpectrumBands}" Frame="{Binding Frame}" BarWidth="3" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="18" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Artist}" FontSize="13" Foreground="{StaticResource SubtleBrush}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="mono" Text="{Binding PositionText}" FontSize="22" Foreground="{StaticResource AccentBrush}" />
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="4">
+          <Button Classes="flat" Command="{Binding PreviousCommand}" AutomationProperties.Name="Previous"><PathIcon Data="{StaticResource IconPrev}" /></Button>
+          <Button Grid.Column="1" Classes="play" Width="44" Height="44" CornerRadius="22" Command="{Binding PlayPauseCommand}" AutomationProperties.Name="Play or pause">
+            <Panel>
+              <PathIcon Data="{StaticResource IconPause}" Width="15" Height="15" IsVisible="{Binding IsPlaying}" />
+              <PathIcon Data="{StaticResource IconPlay}" Width="15" Height="15" IsVisible="{Binding !IsPlaying}" />
+            </Panel>
+          </Button>
+          <Button Grid.Column="2" Classes="flat" Command="{Binding NextCommand}" AutomationProperties.Name="Next"><PathIcon Data="{StaticResource IconNext}" /></Button>
+          <c:SeekBar x:Name="MiniSeek" Grid.Column="3" Margin="10,0" Value="{Binding Progress}" VerticalAlignment="Center" />
+          <Button Grid.Column="4" Classes="flat" Command="{Binding ToggleMiniModeCommand}" ToolTip.Tip="Full view" AutomationProperties.Name="Expand to full view">
+            <PathIcon Data="{StaticResource IconExpand}" Width="15" Height="15" />
+          </Button>
+        </Grid>
+      </Grid>
+    </Border>
+  </Panel>
+</Window>

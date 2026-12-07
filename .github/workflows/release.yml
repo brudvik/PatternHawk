@@ -1,0 +1,70 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (e.g. 0.1.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: ./build/fetch-native.ps1
+        shell: pwsh
+      - run: dotnet test tests/PatternHawk.Tests -c Release
+
+  pack:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: macos-latest
+            rid: osx-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Native libopenmpt (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libopenmpt0
+      - name: Native libopenmpt (macOS)
+        if: runner.os == 'macOS'
+        run: brew install libopenmpt dylibbundler
+      - name: Version
+        id: v
+        shell: pwsh
+        run: |
+          $v = '${{ github.event.inputs.version }}'
+          if (-not $v) { $v = '${{ github.ref_name }}'.TrimStart('v') }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Pack
+        shell: pwsh
+        run: ./build/release.ps1 -Version ${{ steps.v.outputs.version }} -Rid ${{ matrix.rid }} -UpdateFeed "${{ github.server_url }}/${{ github.repository }}"
+      - name: Upload to GitHub release
+        shell: pwsh
+        run: >
+          dotnet vpk upload github
+          --repoUrl "${{ github.server_url }}/${{ github.repository }}"
+          --token "${{ secrets.GITHUB_TOKEN }}"
+          --outputDir artifacts/releases/${{ matrix.rid }}
+          --channel ${{ matrix.rid }}
+          --tag v${{ steps.v.outputs.version }}
+          --releaseName "PatternHawk ${{ steps.v.outputs.version }}"
+          --publish --merge

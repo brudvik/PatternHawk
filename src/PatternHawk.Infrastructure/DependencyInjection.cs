@@ -1,0 +1,20 @@
+using Microsoft.Extensions.DependencyInjection;
+using PatternHawk.Application.Abstractions;
+using PatternHawk.Infrastructure.Files;
+using PatternHawk.Infrastructure.Library;
+using PatternHawk.Infrastructure.Storage;
+
+namespace PatternHawk.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddPatternHawkInfrastructure(this IServiceCollection services, AppPaths? paths = null)
+    {
+        services.AddSingleton(paths ?? new AppPaths());
+        services.AddSingleton<IModuleRepository>(sp => SqliteModuleRepository.OpenFile(sp.GetRequiredService<AppPaths>().LibraryDatabase));
+        services.AddSingleton<IModuleFileReader, ModuleFileReader>();
+        services.AddSingleton<IPlaylistStore, JsonPlaylistStore>();
+        services.AddSingleton<ISettingsStore, JsonSettingsStore>();
+        return services;
+    }
+}

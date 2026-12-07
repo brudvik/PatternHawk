@@ -1,0 +1,74 @@
+using PatternHawk.Application.Decoding;
+using PatternHawk.Domain.Library;
+using PatternHawk.Domain.Playlists;
+
+namespace PatternHawk.Application.Abstractions;
+
+public enum LibraryView
+{
+    All,
+    Favourites,
+    RecentlyPlayed,
+    MostPlayed,
+}
+
+public sealed record LibraryQuery(string? Text = null, LibraryView View = LibraryView.All, string? Format = null, int Take = 500);
+
+public sealed record FormatCount(string Format, int Count);
+
+/// <summary>The module library (write side and read models).</summary>
+public interface IModuleRepository
+{
+    Task<LibraryModule?> GetByPathAsync(string filePath, CancellationToken ct = default);
+
+    /// <summary>Inserts or updates metadata; play count, last played and favourite are kept.</summary>
+    Task<LibraryModule> UpsertAsync(LibraryModule module, CancellationToken ct = default);
+
+    Task MarkPlayedAsync(string filePath, DateTimeOffset when, CancellationToken ct = default);
+
+    Task<bool> SetFavouriteAsync(string filePath, bool favourite, CancellationToken ct = default);
+
+    Task<IReadOnlyList<LibraryModule>> SearchAsync(LibraryQuery query, CancellationToken ct = default);
+
+    Task<IReadOnlyList<FormatCount>> GetFormatCountsAsync(CancellationToken ct = default);
+
+    Task<int> RemoveMissingAsync(Func<string, bool> exists, CancellationToken ct = default);
+}
+
+/// <summary>A module's bytes, possibly taken out of an archive.</summary>
+public sealed record ModuleFile(string SourcePath, string ModuleName, byte[] Data);
+
+/// <summary>Reads module files from disk, including the first module inside a zip archive.</summary>
+public interface IModuleFileReader
+{
+    bool IsArchive(string path);
+
+    Task<ModuleFile> ReadAsync(string path, Func<string, bool> isModuleName, CancellationToken ct = default);
+}
+
+/// <summary>Holds the play queue for the session and saves it between runs.</summary>
+public interface IPlaylistStore
+{
+    Playlist Playlist { get; }
+
+    /// <summary>Lock this while reading or changing <see cref="Playlist"/>.</summary>
+    object Gate { get; }
+
+    Task LoadAsync(CancellationToken ct = default);
+
+    Task SaveAsync(CancellationToken ct = default);
+}
+
+public sealed record AppSettings(RenderOptions Render, float Volume, IReadOnlyList<string> WatchedFolders, bool MiniMode = false)
+{
+    public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
+}
+
+public interface ISettingsStore
+{
+    AppSettings Current { get; }
+
+    Task LoadAsync(CancellationToken ct = default);
+
+    Task SaveAsync(AppSettings settings, CancellationToken ct = default);
+}

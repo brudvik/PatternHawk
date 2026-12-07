@@ -1,0 +1,74 @@
+<#
+.SYNOPSIS
+  Publishes PatternHawk self-contained for one runtime and packs it with Velopack.
+
+.EXAMPLE
+  ./build/release.ps1 -Version 0.1.0                       # win-x64 on Windows
+  ./build/release.ps1 -Version 0.1.0 -Rid linux-x64        # on Linux
+  ./build/release.ps1 -Version 0.1.0 -Rid osx-arm64        # on macOS
+  ./build/release.ps1 -Version 0.1.0 -UpdateFeed https://github.com/<owner>/<repo>
+
+  Output goes to artifacts/releases/<rid>: installer, portable zip, full/delta nupkg and the
+  releases feed. Upload that folder (or use 'dotnet vpk upload github') to publish an update.
+
+  Velopack can only pack for the OS it runs on, so each OS is packed on its own machine (see
+  .github/workflows/release.yml).
+#>
+param(
+    [Parameter(Mandatory)] [string]$Version,
+    [string]$Rid,
+    [string]$UpdateFeed = '',
+    [string]$Channel
+)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+Set-Location $root
+
+if (-not $Rid) {
+    $arch = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
+    $Rid = if ($IsLinux) { "linux-$arch" } elseif ($IsMacOS) { "osx-$arch" } else { "win-$arch" }
+}
+if (-not $Channel) { $Channel = $Rid }
+
+$publish = Join-Path $root "artifacts/publish/$Rid"
+$releases = Join-Path $root "artifacts/releases/$Rid"
+if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
+
+if ($Rid -like 'win-*' -and -not (Test-Path (Join-Path $root "native/runtimes/$Rid/native/libopenmpt.dll"))) {
+    & (Join-Path $PSScriptRoot 'fetch-native.ps1')
+}
+
+dotnet publish src/PatternHawk.Desktop -c Release -r $Rid --self-contained true `
+    -p:Version=$Version -p:PatternHawkUpdateFeed=$UpdateFeed -o $publish
+if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
+
+# Linux/macOS: bundle the system libopenmpt next to the app when the build machine has it.
+if ($Rid -like 'linux-*') {
+    $so = @('/usr/lib/x86_64-linux-gnu/libopenmpt.so.0', '/usr/lib/aarch64-linux-gnu/libopenmpt.so.0', '/usr/lib64/libopenmpt.so.0', '/usr/lib/libopenmpt.so.0') |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($so) { Copy-Item (Resolve-Path $so) (Join-Path $publish 'libopenmpt.so.0') } else { Write-Warning 'libopenmpt not found: users must install it (apt install libopenmpt0).' }
+}
+if ($Rid -like 'osx-*') {
+    $dylib = @('/opt/homebrew/lib/libopenmpt.0.dylib', '/usr/local/lib/libopenmpt.0.dylib') | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($dylib -and (Get-Command dylibbundler -ErrorAction SilentlyContinue)) {
+        Copy-Item $dylib (Join-Path $publish 'libopenmpt.0.dylib')
+        dylibbundler -of -b -x (Join-Path $publish 'libopenmpt.0.dylib') -d (Join-Path $publish 'libs') -p '@loader_path/libs/'
+    } else { Write-Warning 'libopenmpt/dylibbundler not found: users must run "brew install libopenmpt".' }
+}
+
+$exe = if ($Rid -like 'win-*') { 'PatternHawk.exe' } else { 'PatternHawk' }
+$icon = if ($Rid -like 'win-*') { 'src/PatternHawk.Desktop/Assets/patternhawk.ico' } else { 'src/PatternHawk.Desktop/Assets/patternhawk.png' }
+
+dotnet tool restore | Out-Null
+dotnet vpk pack `
+    --packId PatternHawk `
+    --packVersion $Version `
+    --packDir $publish `
+    --mainExe $exe `
+    --packTitle 'PatternHawk' `
+    --packAuthors 'PatternHawk contributors' `
+    --icon $icon `
+    --channel $Channel `
+    --outputDir $releases
+if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed' }
+Write-Host "Release written to $releases"
