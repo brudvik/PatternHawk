@@ -33,6 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export a module to FLAC or WAV (44.1 kHz, 16-bit) from the library or playlist menu, rendered once through with
   the player's resampling, stereo separation and Amiga filter. FLAC comes from PatternHawk's own lossless encoder,
   so nothing more needs installing.
+- Find modules online (in the menu): search Modland's whole archive, or The Mod Archive with an API key of your own,
+  and play or queue what you find. Modules are downloaded once into the data folder and join the library.
 
 ### Changed
 

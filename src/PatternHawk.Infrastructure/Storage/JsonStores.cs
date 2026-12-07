@@ -21,6 +21,12 @@ public sealed class AppPaths
     public string Playlist => Path.Combine(Root, "playlist.json");
 
     public string Settings => Path.Combine(Root, "settings.json");
+
+    /// <summary>Files that can be fetched again (the Modland file list).</summary>
+    public string Cache => Path.Combine(Root, "Cache");
+
+    /// <summary>Modules downloaded from the online archives, in folders by archive and artist.</summary>
+    public string Downloads => Path.Combine(Root, "Downloads");
 }
 
 internal static class Json

@@ -235,4 +235,28 @@
   <data name="Status.Exporting" xml:space="preserve"><value>Eksporterer {0} ... {1} %</value></data>
   <data name="Status.Exported" xml:space="preserve"><value>Eksporterte {0} ({1})</value></data>
   <data name="Status.ExportFailed" xml:space="preserve"><value>Kunne ikke eksportere {0}: {1}</value></data>
+  <data name="Menu.Online" xml:space="preserve"><value>Finn moduler på nett ...</value></data>
+  <data name="Online.Title" xml:space="preserve"><value>Finn moduler på nett</value></data>
+  <data name="Online.Watermark" xml:space="preserve"><value>Tittel, artist eller filnavn</value></data>
+  <data name="Online.Search" xml:space="preserve"><value>Søk</value></data>
+  <data name="Online.Key" xml:space="preserve"><value>API-NØKKEL</value></data>
+  <data name="Online.KeyWatermark" xml:space="preserve"><value>Din nøkkel til Mod Archive-API-et (fra modarchive.org)</value></data>
+  <data name="Online.SaveKey" xml:space="preserve"><value>Lagre nøkkel</value></data>
+  <data name="Online.KeySaved" xml:space="preserve"><value>Nøkkelen er lagret</value></data>
+  <data name="Online.Hint" xml:space="preserve"><value>Søk i flere hundre tusen moduler. Når du spiller en, lastes den ned til biblioteket.</value></data>
+  <data name="Online.SearchingModland" xml:space="preserve"><value>Søker ... første søk henter fillisten fra Modland (6 MB)</value></data>
+  <data name="Online.Searching" xml:space="preserve"><value>Søker ...</value></data>
+  <data name="Online.NeedsKey" xml:space="preserve"><value>The Mod Archive krever en egen API-nøkkel: be om en på modarchive.org og lagre den over.</value></data>
+  <data name="Online.Unreachable" xml:space="preserve"><value>Fikk ikke kontakt med arkivet. Er maskinen på nett?</value></data>
+  <data name="Online.BadAnswer" xml:space="preserve"><value>Arkivet svarte noe som ikke kunne leses: {0}</value></data>
+  <data name="Online.NoMatches" xml:space="preserve"><value>Fant ingenting</value></data>
+  <data name="Online.FoundOne" xml:space="preserve"><value>Fant 1 modul</value></data>
+  <data name="Online.Found" xml:space="preserve"><value>Fant {0} moduler</value></data>
+  <data name="Online.Downloading" xml:space="preserve"><value>Laster ned {0} ...</value></data>
+  <data name="Online.DownloadFailed" xml:space="preserve"><value>Kunne ikke laste ned {0}</value></data>
+  <data name="Online.Playing" xml:space="preserve"><value>Spiller {0}</value></data>
+  <data name="Online.Queued" xml:space="preserve"><value>{0} er lagt i spillelisten</value></data>
+  <data name="Online.Play" xml:space="preserve"><value>Spill</value></data>
+  <data name="Online.Queue" xml:space="preserve"><value>Legg i spillelisten</value></data>
+  <data name="Online.Results" xml:space="preserve"><value>Søkeresultater</value></data>
 </root>

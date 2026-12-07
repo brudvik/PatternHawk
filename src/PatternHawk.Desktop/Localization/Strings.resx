@@ -235,4 +235,28 @@
   <data name="Status.Exporting" xml:space="preserve"><value>Exporting {0} ... {1} %</value></data>
   <data name="Status.Exported" xml:space="preserve"><value>Exported {0} ({1})</value></data>
   <data name="Status.ExportFailed" xml:space="preserve"><value>Could not export {0}: {1}</value></data>
+  <data name="Menu.Online" xml:space="preserve"><value>Find modules online ...</value></data>
+  <data name="Online.Title" xml:space="preserve"><value>Find modules online</value></data>
+  <data name="Online.Watermark" xml:space="preserve"><value>Title, artist or file name</value></data>
+  <data name="Online.Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Online.Key" xml:space="preserve"><value>API KEY</value></data>
+  <data name="Online.KeyWatermark" xml:space="preserve"><value>Your key for the Mod Archive API (from modarchive.org)</value></data>
+  <data name="Online.SaveKey" xml:space="preserve"><value>Save key</value></data>
+  <data name="Online.KeySaved" xml:space="preserve"><value>Key saved</value></data>
+  <data name="Online.Hint" xml:space="preserve"><value>Search hundreds of thousands of modules. Playing one downloads it into the library.</value></data>
+  <data name="Online.SearchingModland" xml:space="preserve"><value>Searching ... the first search fetches the Modland file list (6 MB)</value></data>
+  <data name="Online.Searching" xml:space="preserve"><value>Searching ...</value></data>
+  <data name="Online.NeedsKey" xml:space="preserve"><value>The Mod Archive needs an API key of your own: ask for one on modarchive.org and save it above.</value></data>
+  <data name="Online.Unreachable" xml:space="preserve"><value>The archive could not be reached. Is the computer online?</value></data>
+  <data name="Online.BadAnswer" xml:space="preserve"><value>The archive gave an answer that could not be read: {0}</value></data>
+  <data name="Online.NoMatches" xml:space="preserve"><value>Nothing found</value></data>
+  <data name="Online.FoundOne" xml:space="preserve"><value>1 module found</value></data>
+  <data name="Online.Found" xml:space="preserve"><value>{0} modules found</value></data>
+  <data name="Online.Downloading" xml:space="preserve"><value>Downloading {0} ...</value></data>
+  <data name="Online.DownloadFailed" xml:space="preserve"><value>Could not download {0}</value></data>
+  <data name="Online.Playing" xml:space="preserve"><value>Playing {0}</value></data>
+  <data name="Online.Queued" xml:space="preserve"><value>{0} added to the playlist</value></data>
+  <data name="Online.Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Online.Queue" xml:space="preserve"><value>Add to playlist</value></data>
+  <data name="Online.Results" xml:space="preserve"><value>Search results</value></data>
 </root>

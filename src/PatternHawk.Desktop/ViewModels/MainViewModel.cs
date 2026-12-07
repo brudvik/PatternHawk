@@ -33,6 +33,9 @@ public interface IDialogService
     Task ShowAboutAsync();
 
     Task ShowStatisticsAsync(StatisticsViewModel statistics);
+
+    /// <summary>Opens the online search window, or brings it forward.</summary>
+    void ShowOnline(OnlineViewModel online);
 }
 
 public sealed partial class OrderChip(int order, int pattern) : ObservableObject
@@ -80,6 +83,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly IMediator _mediator;
     private readonly IPlaybackEngine _engine;
     private readonly IFolderWatcher _watcher;
+    private readonly ISettingsStore _settings;
     private readonly UpdateService _updates;
     private readonly DispatcherTimer _timer;
     private readonly DispatcherTimer _demoTimer;
@@ -103,6 +107,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _engine = engine;
         _updates = updates;
         _watcher = watcher;
+        _settings = settings;
         watcher.Changed += (_, paths) => Dispatcher.UIThread.Post(async () => await OnFoldersChanged(paths));
 
         LibraryViews =
@@ -313,6 +318,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _noticeTimer.Stop();
         _noticeTimer.Start();
     }
+
+    [RelayCommand]
+    private void ShowOnline()
+    {
+        _online ??= new OnlineViewModel(_mediator, _settings, AddPathsAsync);
+        Dialogs?.ShowOnline(_online);
+    }
+
+    private OnlineViewModel? _online;
 
     [RelayCommand]
     private async Task ShowStatistics()

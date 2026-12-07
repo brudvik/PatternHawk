@@ -151,7 +151,8 @@ public sealed record AppSettings(
     string? Language = null,
     SceneEffects Effects = SceneEffects.Subtle,
     ScrollerMode Scroller = ScrollerMode.Smart,
-    int CrossfadeSeconds = 0)
+    int CrossfadeSeconds = 0,
+    string? ModArchiveKey = null)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

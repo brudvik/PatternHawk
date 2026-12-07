@@ -1,0 +1,63 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatternHawk.Desktop.ViewModels"
+        xmlns:l="using:PatternHawk.Desktop.Localization"
+        x:Class="PatternHawk.Desktop.Views.OnlineWindow"
+        x:DataType="vm:OnlineViewModel"
+        Title="{l:Tr Online.Title}"
+        Icon="/Assets/patternhawk.ico"
+        Width="900" Height="640" MinWidth="600" MinHeight="420"
+        WindowStartupLocation="CenterOwner">
+
+  <DockPanel Margin="24,20">
+    <StackPanel DockPanel.Dock="Top" Spacing="12">
+      <TextBlock Text="{l:Tr Online.Title}" FontSize="22" FontWeight="Bold" />
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+        <Border Classes="segments" Width="320">
+          <UniformGrid Columns="2">
+            <Button Classes="segment" Classes.selected="{Binding IsModland}" Content="Modland"
+                    Command="{Binding ChangeSourceCommand}" CommandParameter="Modland" />
+            <Button Classes="segment" Classes.selected="{Binding IsModArchive}" Content="The Mod Archive"
+                    Command="{Binding ChangeSourceCommand}" CommandParameter="ModArchive" />
+          </UniformGrid>
+        </Border>
+        <TextBox x:Name="QueryBox" Grid.Column="1" Text="{Binding Query}" Watermark="{l:Tr Online.Watermark}"
+                 AutomationProperties.Name="{l:Tr Online.Watermark}" />
+        <Button Grid.Column="2" Classes="chrome" Content="{l:Tr Online.Search}" Command="{Binding SearchCommand}" IsDefault="True" />
+      </Grid>
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsModArchive}">
+        <TextBlock Classes="label" Text="{l:Tr Online.Key}" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding ModArchiveKey}" PasswordChar="•" Watermark="{l:Tr Online.KeyWatermark}"
+                 AutomationProperties.Name="{l:Tr Online.Key}" />
+        <Button Grid.Column="2" Classes="chrome" Content="{l:Tr Online.SaveKey}" Command="{Binding SaveKeyCommand}" />
+      </Grid>
+    </StackPanel>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <ProgressBar IsIndeterminate="True" Width="60" IsVisible="{Binding IsBusy}" />
+        <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="chrome" Content="{l:Tr Online.Queue}" Command="{Binding QueueCommand}" CommandParameter="{x:Null}" />
+      <Button Grid.Column="2" Classes="chrome" Content="{l:Tr Online.Play}" Command="{Binding PlayCommand}" CommandParameter="{x:Null}" />
+    </Grid>
+
+    <Border Margin="0,14,0,0" CornerRadius="8" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+      <ListBox x:Name="ResultList" AutomationProperties.Name="{l:Tr Online.Results}" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" Margin="4" DoubleTapped="OnResultDoubleTapped">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:OnlineRow">
+            <Grid ColumnDefinitions="*,Auto,64" ColumnSpacing="12">
+              <StackPanel>
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding Artist}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"
+                           IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Format}" FontSize="11" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="mono muted" Text="{Binding Size}" FontSize="12" VerticalAlignment="Center" TextAlignment="Right" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </DockPanel>
+</Window>
