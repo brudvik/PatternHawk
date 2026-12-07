@@ -6,10 +6,11 @@
   ./build/release.ps1 -Version 0.1.0                       # win-x64 on Windows
   ./build/release.ps1 -Version 0.1.0 -Rid linux-x64        # on Linux
   ./build/release.ps1 -Version 0.1.0 -Rid osx-arm64        # on macOS
-  ./build/release.ps1 -Version 0.1.0 -UpdateFeed https://github.com/<owner>/<repo>
+  ./build/release.ps1 -Version 0.1.0 -UpdateFeed https://example.org/patternhawk/   # another feed
 
   Output goes to artifacts/releases/<rid>: installer, portable zip, full/delta nupkg and the
-  releases feed. Upload that folder (or use 'dotnet vpk upload github') to publish an update.
+  releases feed. The update feed defaults to https://github.com/brudvik/PatternHawk (see the Desktop csproj).
+  Releases use Velopack's default channel per OS (win, linux, osx), which is what the app looks for.
 
   Velopack can only pack for the OS it runs on, so each OS is packed on its own machine (see
   .github/workflows/release.yml).
@@ -17,8 +18,7 @@
 param(
     [Parameter(Mandatory)] [string]$Version,
     [string]$Rid,
-    [string]$UpdateFeed = '',
-    [string]$Channel
+    [string]$UpdateFeed = ''
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -28,7 +28,6 @@ if (-not $Rid) {
     $arch = if ([Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq 'Arm64') { 'arm64' } else { 'x64' }
     $Rid = if ($IsLinux) { "linux-$arch" } elseif ($IsMacOS) { "osx-$arch" } else { "win-$arch" }
 }
-if (-not $Channel) { $Channel = $Rid }
 
 $publish = Join-Path $root "artifacts/publish/$Rid"
 $releases = Join-Path $root "artifacts/releases/$Rid"
@@ -38,8 +37,9 @@ if ($Rid -like 'win-*' -and -not (Test-Path (Join-Path $root "native/runtimes/$R
     & (Join-Path $PSScriptRoot 'fetch-native.ps1')
 }
 
-dotnet publish src/PatternHawk.Desktop -c Release -r $Rid --self-contained true `
-    -p:Version=$Version -p:PatternHawkUpdateFeed=$UpdateFeed -o $publish
+$feedArg = if ($UpdateFeed) { "-p:PatternHawkUpdateFeed=$UpdateFeed" } else { $null }
+dotnet publish src/PatternHawk.Desktop -c Release -r $Rid --self-contained true $feedArg `
+    -p:Version=$Version -o $publish
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
 
 # Linux/macOS: bundle the system libopenmpt next to the app when the build machine has it.
@@ -68,7 +68,6 @@ dotnet vpk pack `
     --packTitle 'PatternHawk' `
     --packAuthors 'PatternHawk contributors' `
     --icon $icon `
-    --channel $Channel `
     --outputDir $releases
 if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed' }
 Write-Host "Release written to $releases"

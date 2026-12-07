@@ -14,7 +14,11 @@
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
 
-  <!-- Velopack update feed: pass -p:PatternHawkUpdateFeed=https://github.com/<owner>/<repo> when building releases. -->
+  <!-- Velopack update feed: GitHub releases of this repository. Override with -p:PatternHawkUpdateFeed=<url>
+       (a GitHub repo or any web folder of Velopack releases), or at run time with PATTERNHAWK_UPDATE_URL. -->
+  <PropertyGroup>
+    <PatternHawkUpdateFeed Condition="'$(PatternHawkUpdateFeed)' == ''">https://github.com/brudvik/PatternHawk</PatternHawkUpdateFeed>
+  </PropertyGroup>
   <ItemGroup Condition="'$(PatternHawkUpdateFeed)' != ''">
     <AssemblyMetadata Include="UpdateFeed" Value="$(PatternHawkUpdateFeed)" />
   </ItemGroup>

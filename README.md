@@ -64,14 +64,26 @@ $env:PATTERNHAWK_EXPORT_SAMPLES = 'C:\temp\ph-samples'; dotnet test --filter Sam
 ## Releases (Velopack)
 
 ```powershell
-./build/release.ps1 -Version 0.2.0 -UpdateFeed https://github.com/<owner>/<repo>
+./build/release.ps1 -Version 0.2.0
 ```
 
 publishes self-contained for the current OS and packs it with `vpk` into `artifacts/releases/<rid>`
-(installer, portable zip, full/delta packages, feed). Velopack packs per OS, so
-`.github/workflows/release.yml` builds win-x64, linux-x64 and osx-arm64 on their own runners and
-uploads them to a GitHub release when a `v*` tag is pushed. The app checks the feed at start-up and
-offers "Update ready – restart"; without a feed (or when run from the IDE) updating is off.
+(installer, portable zip, full/delta packages, feed). Releases use Velopack's default channel per OS
+(`win`, `linux`, `osx`).
+
+To publish a release, push a tag:
+
+```powershell
+git tag v0.2.0; git push origin v0.2.0
+```
+
+`.github/workflows/release.yml` then tests, packs win-x64, linux-x64 and osx-arm64 on their own runners
+(fetching the previous release first so delta updates are made), and uploads all three to one GitHub
+release at https://github.com/brudvik/PatternHawk/releases.
+
+Installed apps check https://github.com/brudvik/PatternHawk for updates at start-up and offer
+"Update ready – restart". Another feed: build with `-UpdateFeed <url>` or set `PATTERNHAWK_UPDATE_URL`.
+When run from the IDE (not installed by Velopack) updating is off.
 
 ## Licences
 
