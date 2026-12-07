@@ -190,4 +190,18 @@
   <data name="Status.FoldersAdded" xml:space="preserve"><value>{0} new modules in the library</value></data>
   <data name="Status.FoldersRemoved" xml:space="preserve"><value>{0} modules gone from the library</value></data>
   <data name="Status.FoldersChanged" xml:space="preserve"><value>{0} new and {1} gone in the library</value></data>
+  <data name="Nav.TopRated" xml:space="preserve"><value>Top rated</value></data>
+  <data name="Rating.Tip" xml:space="preserve"><value>Your stars for this module (Ctrl+1–5, Ctrl+0 clears)</value></data>
+  <data name="Rating.Star1" xml:space="preserve"><value>1 star</value></data>
+  <data name="Rating.Star2" xml:space="preserve"><value>2 stars</value></data>
+  <data name="Rating.Star3" xml:space="preserve"><value>3 stars</value></data>
+  <data name="Rating.Star4" xml:space="preserve"><value>4 stars</value></data>
+  <data name="Rating.Star5" xml:space="preserve"><value>5 stars</value></data>
+  <data name="Rating.Set" xml:space="preserve"><value>{0} for {1}</value></data>
+  <data name="Rating.Cleared" xml:space="preserve"><value>Stars cleared</value></data>
+  <data name="Playlist.More" xml:space="preserve"><value>More</value></data>
+  <data name="Playlist.Open" xml:space="preserve"><value>Open playlist ...</value></data>
+  <data name="Playlist.Save" xml:space="preserve"><value>Save playlist as ...</value></data>
+  <data name="Dialog.PlaylistFiles" xml:space="preserve"><value>Playlists (M3U)</value></data>
+  <data name="Status.PlaylistSaved" xml:space="preserve"><value>{0} modules saved to {1}</value></data>
 </root>

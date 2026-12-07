@@ -301,6 +301,29 @@
                   <TextBlock Classes="mono" Text="{Binding FormatLabel}" FontSize="12" Foreground="{StaticResource CyanBrush}" />
                 </Border>
                 <TextBlock Classes="mono muted" Text="{Binding FileName}" FontSize="12" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center" IsVisible="{Binding HasModule}"
+                            ToolTip.Tip="{l:Tr Rating.Tip}">
+                  <Button Classes="flat star" Padding="1" MinHeight="22" Command="{Binding RateCurrentCommand}" CommandParameter="1"
+                          AutomationProperties.Name="{l:Tr Rating.Star1}">
+                    <PathIcon Classes="fav" Classes.on="{Binding IsStar1}" Data="{StaticResource IconStar}" Width="14" Height="14" />
+                  </Button>
+                  <Button Classes="flat star" Padding="1" MinHeight="22" Command="{Binding RateCurrentCommand}" CommandParameter="2"
+                          AutomationProperties.Name="{l:Tr Rating.Star2}">
+                    <PathIcon Classes="fav" Classes.on="{Binding IsStar2}" Data="{StaticResource IconStar}" Width="14" Height="14" />
+                  </Button>
+                  <Button Classes="flat star" Padding="1" MinHeight="22" Command="{Binding RateCurrentCommand}" CommandParameter="3"
+                          AutomationProperties.Name="{l:Tr Rating.Star3}">
+                    <PathIcon Classes="fav" Classes.on="{Binding IsStar3}" Data="{StaticResource IconStar}" Width="14" Height="14" />
+                  </Button>
+                  <Button Classes="flat star" Padding="1" MinHeight="22" Command="{Binding RateCurrentCommand}" CommandParameter="4"
+                          AutomationProperties.Name="{l:Tr Rating.Star4}">
+                    <PathIcon Classes="fav" Classes.on="{Binding IsStar4}" Data="{StaticResource IconStar}" Width="14" Height="14" />
+                  </Button>
+                  <Button Classes="flat star" Padding="1" MinHeight="22" Command="{Binding RateCurrentCommand}" CommandParameter="5"
+                          AutomationProperties.Name="{l:Tr Rating.Star5}">
+                    <PathIcon Classes="fav" Classes.on="{Binding IsStar5}" Data="{StaticResource IconStar}" Width="14" Height="14" />
+                  </Button>
+                </StackPanel>
               </StackPanel>
               <TextBlock Classes="mono muted" Text="{Binding PositionDetail}" FontSize="11" />
             </StackPanel>
@@ -360,10 +383,19 @@
           <TabControl SelectedIndex="{Binding SelectedTab}" Padding="0" Margin="8,4,8,0">
             <TabItem Header="{l:Tr Tab.Playlist}">
               <DockPanel>
-                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="6,6,6,4">
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="6,6,6,4">
                   <TextBlock Text="{Binding PlaylistSummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                   <Button Grid.Column="1" Classes="flat" MinHeight="28" FontSize="12" Content="{l:Tr Playlist.AddFolder}" Command="{Binding AddFolderToPlaylistCommand}" />
                   <Button Grid.Column="2" Classes="flat" MinHeight="28" FontSize="12" Content="{l:Tr Playlist.Clear}" Command="{Binding ClearPlaylistCommand}" />
+                  <Button Grid.Column="3" Classes="flat" MinHeight="28" FontSize="12" Content="···" Padding="8,0"
+                          ToolTip.Tip="{l:Tr Playlist.More}" AutomationProperties.Name="{l:Tr Playlist.More}">
+                    <Button.Flyout>
+                      <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Header="{l:Tr Playlist.Open}" Command="{Binding OpenPlaylistFileCommand}" />
+                        <MenuItem Header="{l:Tr Playlist.Save}" Command="{Binding SavePlaylistFileCommand}" />
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
                 </Grid>
                 <ListBox x:Name="PlaylistList" ItemsSource="{Binding Playlist}" SelectedItem="{Binding SelectedPlaylistItem}">
                   <ListBox.ItemTemplate>
@@ -434,7 +466,11 @@
                         </Grid.ContextMenu>
                         <TextBlock Classes="mono" Text="{Binding Format}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource CyanBrush}" />
                         <StackPanel Grid.Column="1">
-                          <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Stars}" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                          </DockPanel>
                           <TextBlock Text="{Binding Artist}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis"
                                      IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         </StackPanel>

@@ -64,6 +64,11 @@ public sealed class LibraryModule
 
     public bool IsFavourite { get; private set; }
 
+    /// <summary>The user's stars, 1–5; 0 is not rated.</summary>
+    public int Rating { get; private set; }
+
+    public const int MaxRating = 5;
+
     public void MarkPlayed(DateTimeOffset now)
     {
         LastPlayedUtc = now;
@@ -72,9 +77,12 @@ public sealed class LibraryModule
 
     public void SetFavourite(bool favourite) => IsFavourite = favourite;
 
+    public void SetRating(int rating) => Rating = Math.Clamp(rating, 0, MaxRating);
+
     /// <summary>Restores fields kept by the store (not for normal use).</summary>
-    public void Restore(long id, DateTimeOffset? lastPlayedUtc, int playCount, bool favourite)
+    public void Restore(long id, DateTimeOffset? lastPlayedUtc, int playCount, bool favourite, int rating = 0)
     {
+        Rating = Math.Clamp(rating, 0, MaxRating);
         Id = id;
         LastPlayedUtc = lastPlayedUtc;
         PlayCount = playCount;

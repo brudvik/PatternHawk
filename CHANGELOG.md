@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Watched folders: folders added to the library are followed. New modules join it by themselves, at start-up and
   while the app runs, and deleted ones leave it. The Folders button in the library tab lists them and stops
   watching one.
+- Stars: give the playing module 1–5 stars beside its name or with Ctrl+1–5 (Ctrl+0 clears). The library shows
+  them and has a Top rated view.
+- Playlists as M3U files: save the playlist and open one from the ··· menu in the playlist tab. .m3u and .m3u8
+  files can also be opened or dropped like modules.
 
 ### Changed
 

@@ -11,8 +11,34 @@ public sealed class DialogService(Window owner) : IDialogService
     private static readonly string[] ModulePatterns =
     [
         "*.mod", "*.s3m", "*.xm", "*.it", "*.mptm", "*.ahx", "*.hvl", "*.669", "*.mtm", "*.stm", "*.ult",
-        "*.med", "*.okt", "*.far", "*.dbm", "*.mo3", "*.umx", "*.zip", "mod.*", "ahx.*",
+        "*.med", "*.okt", "*.far", "*.dbm", "*.mo3", "*.umx", "*.zip", "mod.*", "ahx.*", "*.m3u", "*.m3u8",
     ];
+
+    private static readonly string[] PlaylistPatterns = ["*.m3u", "*.m3u8"];
+
+    public async Task<string?> PickPlaylistToOpenAsync()
+    {
+        var loc = Loc.Instance;
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = loc.Get("Playlist.Open"),
+            FileTypeFilter = [new FilePickerFileType(loc.Get("Dialog.PlaylistFiles")) { Patterns = PlaylistPatterns }],
+        });
+        return files.Select(f => f.TryGetLocalPath()).OfType<string>().FirstOrDefault();
+    }
+
+    public async Task<string?> PickPlaylistToSaveAsync()
+    {
+        var loc = Loc.Instance;
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = loc.Get("Playlist.Save"),
+            SuggestedFileName = "PatternHawk.m3u8",
+            DefaultExtension = "m3u8",
+            FileTypeChoices = [new FilePickerFileType(loc.Get("Dialog.PlaylistFiles")) { Patterns = PlaylistPatterns }],
+        });
+        return file?.TryGetLocalPath();
+    }
 
     public async Task<IReadOnlyList<string>> PickModuleFilesAsync()
     {

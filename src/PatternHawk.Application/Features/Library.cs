@@ -15,7 +15,12 @@ public sealed record ModuleSummary(
     TimeSpan Duration,
     bool IsFavourite,
     int PlayCount,
-    DateTimeOffset? LastPlayedUtc);
+    DateTimeOffset? LastPlayedUtc,
+    int Rating = 0)
+{
+    /// <summary>The stars as text ("★★★"), empty when not rated.</summary>
+    public string Stars => new('★', Rating);
+}
 
 public sealed record ImportProgress(int Scanned, int Added, string CurrentFile);
 
@@ -33,6 +38,12 @@ public sealed record LibraryChange(int Added, int Removed)
 public sealed record ImportFolder(string Path, IProgress<ImportProgress>? Progress = null) : ICommand<ImportResult>;
 
 public sealed record SetFavourite(string FilePath, bool Favourite) : ICommand<bool>;
+
+/// <summary>Gives a module 1–5 stars; 0 clears them.</summary>
+public sealed record SetRating(string FilePath, int Rating) : ICommand<bool>;
+
+/// <summary>A module's stars (0 when not rated or not in the library).</summary>
+public sealed record GetRating(string FilePath) : IQuery<int>;
 
 /// <summary>Brings the library up to date with the watched folders: new files in, files that are gone out.</summary>
 public sealed record SyncWatchedFolders : ICommand<LibraryChange>;
@@ -161,6 +172,18 @@ internal static class LibraryImport
     }
 }
 
+public sealed class SetRatingHandler(IModuleRepository repository) : ICommandHandler<SetRating, bool>
+{
+    public async ValueTask<bool> Handle(SetRating command, CancellationToken ct) =>
+        await repository.SetRatingAsync(command.FilePath, command.Rating, ct);
+}
+
+public sealed class GetRatingHandler(IModuleRepository repository) : IQueryHandler<GetRating, int>
+{
+    public async ValueTask<int> Handle(GetRating query, CancellationToken ct) =>
+        (await repository.GetByPathAsync(query.FilePath, ct))?.Rating ?? 0;
+}
+
 public sealed class SetFavouriteHandler(IModuleRepository repository) : ICommandHandler<SetFavourite, bool>
 {
     public async ValueTask<bool> Handle(SetFavourite command, CancellationToken ct) =>
@@ -179,7 +202,7 @@ public sealed class SearchLibraryHandler(IModuleRepository repository) : IQueryH
     {
         var modules = await repository.SearchAsync(query.Query, ct);
         return modules.Select(m => new ModuleSummary(m.Id, m.FilePath, m.Title, m.Artist, m.Format, m.Channels, m.Duration,
-            m.IsFavourite, m.PlayCount, m.LastPlayedUtc)).ToList();
+            m.IsFavourite, m.PlayCount, m.LastPlayedUtc, m.Rating)).ToList();
     }
 }
 

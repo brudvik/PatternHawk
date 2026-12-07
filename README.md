@@ -144,6 +144,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 | Ctrl+← / Ctrl+→ | Previous / next module |
 | 1–9 | Mute or unmute a channel |
 | Shift+1–9 · Shift-click | Solo a channel; again to hear all |
+| Ctrl+1–5 · Ctrl+0 | Give the playing module stars · clear them |
 | Ctrl+M | Mini player |
 | F11 | Demo mode |
 | ← → · P · T · Esc | In demo mode: change part · pattern on top · scroller text · leave |

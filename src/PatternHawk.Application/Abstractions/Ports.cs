@@ -10,6 +10,7 @@ public enum LibraryView
     Favourites,
     RecentlyPlayed,
     MostPlayed,
+    TopRated,
 }
 
 public sealed record LibraryQuery(string? Text = null, LibraryView View = LibraryView.All, string? Format = null, int Take = 500);
@@ -27,6 +28,9 @@ public interface IModuleRepository
     Task MarkPlayedAsync(string filePath, DateTimeOffset when, CancellationToken ct = default);
 
     Task<bool> SetFavouriteAsync(string filePath, bool favourite, CancellationToken ct = default);
+
+    /// <summary>Sets the stars (0–5, 0 clears them). False when the module is not in the library.</summary>
+    Task<bool> SetRatingAsync(string filePath, int rating, CancellationToken ct = default);
 
     Task<IReadOnlyList<LibraryModule>> SearchAsync(LibraryQuery query, CancellationToken ct = default);
 

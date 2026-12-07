@@ -190,4 +190,18 @@
   <data name="Status.FoldersAdded" xml:space="preserve"><value>{0} nye moduler i biblioteket</value></data>
   <data name="Status.FoldersRemoved" xml:space="preserve"><value>{0} moduler borte fra biblioteket</value></data>
   <data name="Status.FoldersChanged" xml:space="preserve"><value>{0} nye og {1} borte i biblioteket</value></data>
+  <data name="Nav.TopRated" xml:space="preserve"><value>Best vurdert</value></data>
+  <data name="Rating.Tip" xml:space="preserve"><value>Dine stjerner for denne modulen (Ctrl+1–5, Ctrl+0 fjerner)</value></data>
+  <data name="Rating.Star1" xml:space="preserve"><value>1 stjerne</value></data>
+  <data name="Rating.Star2" xml:space="preserve"><value>2 stjerner</value></data>
+  <data name="Rating.Star3" xml:space="preserve"><value>3 stjerner</value></data>
+  <data name="Rating.Star4" xml:space="preserve"><value>4 stjerner</value></data>
+  <data name="Rating.Star5" xml:space="preserve"><value>5 stjerner</value></data>
+  <data name="Rating.Set" xml:space="preserve"><value>{0} til {1}</value></data>
+  <data name="Rating.Cleared" xml:space="preserve"><value>Stjernene er fjernet</value></data>
+  <data name="Playlist.More" xml:space="preserve"><value>Mer</value></data>
+  <data name="Playlist.Open" xml:space="preserve"><value>Åpne spilleliste ...</value></data>
+  <data name="Playlist.Save" xml:space="preserve"><value>Lagre spillelisten som ...</value></data>
+  <data name="Dialog.PlaylistFiles" xml:space="preserve"><value>Spillelister (M3U)</value></data>
+  <data name="Status.PlaylistSaved" xml:space="preserve"><value>{0} moduler lagret i {1}</value></data>
 </root>

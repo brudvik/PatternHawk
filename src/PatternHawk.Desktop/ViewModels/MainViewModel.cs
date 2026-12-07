@@ -23,6 +23,10 @@ public interface IDialogService
 
     Task<string?> PickFolderAsync(string title);
 
+    Task<string?> PickPlaylistToOpenAsync();
+
+    Task<string?> PickPlaylistToSaveAsync();
+
     Task ShowAboutAsync();
 }
 
@@ -102,6 +106,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             new(LibraryView.Favourites, "Nav.Favourites"),
             new(LibraryView.RecentlyPlayed, "Nav.Recent"),
             new(LibraryView.MostPlayed, "Nav.MostPlayed"),
+            new(LibraryView.TopRated, "Nav.TopRated"),
         ];
         InterpolationOptions =
         [
@@ -538,6 +543,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var m = snap.Module;
         HasModule = m is not null;
         HasSubsongs = m is { Subsongs: > 1 };
+        _ = LoadCurrentRatingAsync(m is null ? null : snap.FilePath);
         SubsongText = m is null ? "" : $"{m.Subsong + 1} / {m.Subsongs}";
         ScrollText = BuildScrollText(m);
         if (m is null)
@@ -734,10 +740,80 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public async Task AddPathsAsync(IReadOnlyList<string> paths, bool play)
     {
         StatusMessage = _loc.Get("Status.Adding");
+        paths = await ExpandPlaylistFilesAsync(paths);
         var added = await Task.Run(async () => await _mediator.Send(new AddToPlaylist(paths, play)));
         StatusMessage = added == 0 && !play ? _loc.Get("Status.NothingNew") : null;
         await RefreshPlaylistAsync();
         await RefreshFormatsAsync();
+    }
+
+    /// <summary>Playlist files (.m3u) among the paths are replaced by the modules they list.</summary>
+    private async Task<IReadOnlyList<string>> ExpandPlaylistFilesAsync(IReadOnlyList<string> paths)
+    {
+        if (!paths.Any(M3u.IsPlaylist)) return paths;
+        var expanded = new List<string>();
+        foreach (var p in paths)
+        {
+            if (!M3u.IsPlaylist(p)) expanded.Add(p);
+            else if (File.Exists(p)) expanded.AddRange(await _mediator.Send(new ReadPlaylistFile(p)));
+        }
+        return expanded;
+    }
+
+    [RelayCommand]
+    private async Task OpenPlaylistFile()
+    {
+        if (Dialogs is null || await Dialogs.PickPlaylistToOpenAsync() is not { } file) return;
+        await _mediator.Send(new ClearPlaylist());
+        await AddPathsAsync([file], play: true);
+    }
+
+    [RelayCommand]
+    private async Task SavePlaylistFile()
+    {
+        if (Dialogs is null || await Dialogs.PickPlaylistToSaveAsync() is not { } file) return;
+        try
+        {
+            var count = await _mediator.Send(new SavePlaylistFile(file));
+            StatusMessage = _loc.Format("Status.PlaylistSaved", count, Path.GetFileName(file));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusMessage = _loc.Format("Error.ReadFailed", Path.GetFileName(file));
+        }
+    }
+
+    // ---------------- Rating ----------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStar1), nameof(IsStar2), nameof(IsStar3), nameof(IsStar4), nameof(IsStar5))]
+    private int _currentRating;
+
+    public bool IsStar1 => CurrentRating >= 1;
+
+    public bool IsStar2 => CurrentRating >= 2;
+
+    public bool IsStar3 => CurrentRating >= 3;
+
+    public bool IsStar4 => CurrentRating >= 4;
+
+    public bool IsStar5 => CurrentRating >= 5;
+
+    /// <summary>Stars for the module playing now; the same number again clears them.</summary>
+    [RelayCommand]
+    public async Task RateCurrent(string stars)
+    {
+        if (_shownPath is null || !int.TryParse(stars, out var n)) return;
+        var rating = n == CurrentRating ? 0 : Math.Clamp(n, 0, 5);
+        if (!await _mediator.Send(new SetRating(_shownPath, rating))) return;
+        CurrentRating = rating;
+        StatusMessage = rating == 0 ? _loc.Get("Rating.Cleared") : _loc.Format("Rating.Set", new string('★', rating), Title);
+        await RefreshLibraryAsync();
+    }
+
+    private async Task LoadCurrentRatingAsync(string? path)
+    {
+        CurrentRating = path is null ? 0 : await _mediator.Send(new GetRating(path));
     }
 
     [RelayCommand]

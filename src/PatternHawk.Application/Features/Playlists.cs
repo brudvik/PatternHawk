@@ -32,6 +32,12 @@ public sealed record SetRepeatMode(RepeatMode Mode) : ICommand;
 
 public sealed record SetShuffle(bool Shuffle) : ICommand;
 
+/// <summary>Writes the playlist to an M3U file (UTF-8). Returns how many entries were written.</summary>
+public sealed record SavePlaylistFile(string Path) : ICommand<int>;
+
+/// <summary>Reads an M3U file: the module paths in it that exist, in order.</summary>
+public sealed record ReadPlaylistFile(string Path) : IQuery<IReadOnlyList<string>>;
+
 /// <summary>Opens the entry that follows the current one and queues it in the engine, for a gapless change.</summary>
 public sealed record QueueNext : ICommand;
 
@@ -117,6 +123,31 @@ public sealed class PlayNextHandler(IPlaylistStore store, ModuleService modules)
             if (result.Success || command.FromTrackEnd && store.Playlist.Repeat == RepeatMode.One) return result;
         }
         return PlayResult.Nothing;
+    }
+}
+
+public sealed class SavePlaylistFileHandler(IPlaylistStore store) : ICommandHandler<SavePlaylistFile, int>
+{
+    public async ValueTask<int> Handle(SavePlaylistFile command, CancellationToken ct)
+    {
+        List<M3uEntry> entries;
+        lock (store.Gate)
+            entries = store.Playlist.Entries
+                .Select(e => new M3uEntry(e.FilePath, e.Duration, e.Artist.Length > 0 ? $"{e.Artist} - {e.Title}" : e.Title))
+                .ToList();
+        var folder = Path.GetDirectoryName(Path.GetFullPath(command.Path)) ?? "";
+        await File.WriteAllTextAsync(command.Path, M3u.Write(entries, folder), new System.Text.UTF8Encoding(false), ct);
+        return entries.Count;
+    }
+}
+
+public sealed class ReadPlaylistFileHandler : IQueryHandler<ReadPlaylistFile, IReadOnlyList<string>>
+{
+    public async ValueTask<IReadOnlyList<string>> Handle(ReadPlaylistFile query, CancellationToken ct)
+    {
+        var text = await File.ReadAllTextAsync(query.Path, ct);
+        var folder = Path.GetDirectoryName(Path.GetFullPath(query.Path)) ?? "";
+        return M3u.Parse(text, folder).Select(e => e.Path).Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
     }
 }
 

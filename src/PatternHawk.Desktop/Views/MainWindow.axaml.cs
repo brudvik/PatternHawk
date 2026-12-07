@@ -210,6 +210,10 @@ public partial class MainWindow : Window
                 _ = vm.ToggleChannelMute(e.Key - Key.D1);
                 e.Handled = true;
                 break;
+            case >= Key.D0 and <= Key.D5 when e.KeyModifiers == KeyModifiers.Control:
+                _ = vm.RateCurrent(e.Key == Key.D0 ? "0" : (e.Key - Key.D0).ToString());
+                e.Handled = true;
+                break;
             case >= Key.D1 and <= Key.D9 when e.KeyModifiers == KeyModifiers.Shift:
                 _ = vm.ToggleChannelSolo(e.Key - Key.D1);
                 e.Handled = true;

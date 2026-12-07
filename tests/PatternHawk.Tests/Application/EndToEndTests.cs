@@ -141,6 +141,30 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task The_playlist_is_saved_to_and_read_from_an_m3u_file()
+    {
+        await _mediator.Send(new AddToPlaylist([Music]));
+        var file = Path.Combine(_dir, "list.m3u8");
+        Assert.Equal(3, await _mediator.Send(new SavePlaylistFile(file)));
+        Assert.Contains("#EXTINF:", File.ReadAllText(file));
+
+        File.Delete(Path.Combine(Music, "first.mod"));
+        var paths = await _mediator.Send(new ReadPlaylistFile(file));
+        Assert.Equal(["mod.second", "third.zip"], paths.Select(Path.GetFileName)); // missing files are left out
+    }
+
+    [Fact]
+    public async Task Stars_are_given_and_read_back()
+    {
+        await _mediator.Send(new ImportFolder(Music));
+        var path = Path.Combine(Music, "first.mod");
+        Assert.True(await _mediator.Send(new SetRating(path, 4)));
+        Assert.Equal(4, await _mediator.Send(new GetRating(path)));
+        var top = await _mediator.Send(new SearchLibrary(new LibraryQuery(View: LibraryView.TopRated)));
+        Assert.Equal("★★★★", Assert.Single(top).Stars);
+    }
+
+    [Fact]
     public async Task Transport_commands_drive_the_engine()
     {
         var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));
