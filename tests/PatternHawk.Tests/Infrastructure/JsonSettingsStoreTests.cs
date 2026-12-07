@@ -1,0 +1,36 @@
+using PatternHawk.Application.Abstractions;
+using PatternHawk.Infrastructure.Storage;
+
+namespace PatternHawk.Tests.Infrastructure;
+
+public sealed class JsonSettingsStoreTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("ph-settings-").FullName;
+
+    [Fact]
+    public async Task A_file_with_only_some_fields_loads_with_defaults_for_the_rest()
+    {
+        var paths = new AppPaths(_dir);
+        await File.WriteAllTextAsync(paths.Settings, """{"Language":"nb"}""");
+
+        var store = new JsonSettingsStore(paths);
+        await store.LoadAsync();
+
+        Assert.Equal("nb", store.Current.Language);
+        Assert.Equal(AppSettings.Default.Render, store.Current.Render);
+        Assert.Empty(store.Current.WatchedFolders);
+    }
+
+    [Fact]
+    public async Task Language_survives_a_save_and_load()
+    {
+        var paths = new AppPaths(_dir);
+        await new JsonSettingsStore(paths).SaveAsync(AppSettings.Default with { Language = "en" });
+
+        var store = new JsonSettingsStore(paths);
+        await store.LoadAsync();
+        Assert.Equal("en", store.Current.Language);
+    }
+
+    public void Dispose() => Directory.Delete(_dir, recursive: true);
+}

@@ -29,6 +29,7 @@ internal static class Json
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true,
         Converters = { new JsonStringEnumConverter() },
     };
 
@@ -102,7 +103,13 @@ public sealed class JsonSettingsStore(AppPaths paths) : ISettingsStore
     public async Task LoadAsync(CancellationToken ct = default)
     {
         var stored = await Json.ReadAsync<AppSettings>(paths.Settings, ct);
-        if (stored is not null) Volatile.Write(ref _current, stored with { WatchedFolders = stored.WatchedFolders ?? [] });
+        // A hand-edited or older file may lack fields: fill them in rather than fail later.
+        if (stored is not null)
+            Volatile.Write(ref _current, stored with
+            {
+                Render = stored.Render ?? AppSettings.Default.Render,
+                WatchedFolders = stored.WatchedFolders ?? [],
+            });
     }
 
     public async Task SaveAsync(AppSettings settings, CancellationToken ct = default)

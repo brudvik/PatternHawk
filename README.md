@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/patternhawk-combined-dark-1024w.png">
+    <img alt="PatternHawk" src="assets/light/patternhawk-combined-light-1024w.png" width="420">
+  </picture>
+</p>
+
 # PatternHawk
 
 A modern player for tracker modules — MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT, AHX, HVL and
@@ -16,6 +23,8 @@ Design: https://claude.ai/artifact/Qoj3SJ4rXBDHWZL1ZLkTX8
 - Sample/instrument names and song message — where the scene hid its greetings
 - Resampling (none/linear/cubic/sinc), Amiga filter emulation, stereo separation, loop
 - Zip archives, Amiga-style names (`mod.songname`), drag and drop, mini mode (Ctrl+M)
+- Norwegian and English user interface, switched live from the menu (☰ → Language)
+- About dialog with the licence texts of every component the app ships
 - Self-updating releases with Velopack
 
 ## Architecture
@@ -85,8 +94,26 @@ Installed apps check https://github.com/brudvik/PatternHawk for updates at start
 "Update ready – restart". Another feed: build with `-UpdateFeed <url>` or set `PATTERNHAWK_UPDATE_URL`.
 When run from the IDE (not installed by Velopack) updating is off.
 
+## Languages
+
+All user interface text lives in `src/PatternHawk.Desktop/Localization`: `Strings.resx` (English) and
+`Strings.nb.resx` (Norwegian bokmål), with the same keys. XAML uses `{l:Tr Key}`; code uses
+`Loc.Instance.Get(key)` / `Format(key, …)`. The choice is saved in `settings.json` (`language`: `en` or `nb`);
+without one, Norwegian systems start in Norwegian and everything else in English. To add a language,
+add `Strings.<code>.resx`, list the code in `Loc.Languages`, `SetLanguageHandler.Supported` and
+`SatelliteResourceLanguages`, and add a menu item.
+
+## Brand
+
+The logo, mark and icons are in `assets/` (dark and light variants). `build/tools/import-brand.ps1`
+turns them into the app's `Assets/Brand.axaml` (vector logos), `.ico`, `.icns`, `.png` and installer splash.
+
 ## Licences
 
-PatternHawk's code: see LICENSE (to be chosen). Third party:
-libopenmpt (BSD-3, `native/licenses/libopenmpt`), HivelyTracker replayer (BSD-3, Pete Gordon,
-`src/PatternHawk.Decoding.Hively/THIRD-PARTY-LICENSE.txt`), SDL3 (zlib), Avalonia (MIT), Velopack (MIT).
+PatternHawk is © 2026 Kjell Arne Brudvik (kjell.arne@brudvik.org), released under the [MIT licence](LICENSE).
+
+The third-party licence texts are in `src/PatternHawk.Desktop/Licenses`. They are shown in the app's About
+dialog and shipped in the `licenses` folder next to the program: libopenmpt (BSD-3-Clause, with mpg123 LGPL-2.1,
+libogg, libvorbis and zlib in the Windows build), HivelyTracker replayer (BSD-3-Clause, Pete Gordon),
+SDL 3 (zlib), SDL3-CS, Avalonia, SkiaSharp, HarfBuzzSharp, .NET Community Toolkit, Mediator, Microsoft.Data.Sqlite,
+Velopack and .NET (MIT), SQLitePCLRaw (Apache-2.0), SQLite (public domain) and the Inter typeface (OFL-1.1).

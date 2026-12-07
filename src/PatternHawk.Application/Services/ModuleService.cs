@@ -25,9 +25,17 @@ public sealed class ModuleService(
             file = await reader.ReadAsync(path, registry.IsModuleName, ct);
             decoder = registry.Open(file);
         }
-        catch (Exception ex) when (ex is ModuleLoadException or IOException or UnauthorizedAccessException or InvalidDataException)
+        catch (FileNotFoundException ex)
         {
-            return PlayResult.Failed(ex.Message);
+            return PlayResult.Failed(PlayError.NotFound, path, ex.Message);
+        }
+        catch (ModuleLoadException ex)
+        {
+            return PlayResult.Failed(PlayError.Unsupported, path, ex.Message);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return PlayResult.Failed(PlayError.ReadFailed, path, ex.Message);
         }
 
         engine.Load(decoder, path, autoPlay: true);
@@ -80,11 +88,26 @@ public sealed class ModuleService(
     }
 }
 
-public sealed record PlayResult(bool Success, string? Error, ModuleInfo? Module)
+public enum PlayError
 {
-    public static PlayResult Ok(ModuleInfo info) => new(true, null, info);
+    None,
 
-    public static PlayResult Failed(string error) => new(false, error, null);
+    /// <summary>The playlist is empty or ended; not an error to show.</summary>
+    NothingToPlay,
+    NotFound,
+    Unsupported,
+    ReadFailed,
+}
 
-    public static PlayResult Nothing { get; } = new(false, "Nothing to play.", null);
+/// <summary>
+/// The outcome of a play command. The UI turns <see cref="Error"/> into text in the user's language;
+/// <see cref="Detail"/> is the technical reason (from the decoder or the file system).
+/// </summary>
+public sealed record PlayResult(bool Success, PlayError Error, string? FilePath, string? Detail, ModuleInfo? Module)
+{
+    public static PlayResult Ok(ModuleInfo info) => new(true, PlayError.None, null, null, info);
+
+    public static PlayResult Failed(PlayError error, string filePath, string? detail) => new(false, error, filePath, detail, null);
+
+    public static PlayResult Nothing { get; } = new(false, PlayError.NothingToPlay, null, null, null);
 }

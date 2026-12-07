@@ -57,7 +57,11 @@ if ($Rid -like 'osx-*') {
 }
 
 $exe = if ($Rid -like 'win-*') { 'PatternHawk.exe' } else { 'PatternHawk' }
-$icon = if ($Rid -like 'win-*') { 'src/PatternHawk.Desktop/Assets/patternhawk.ico' } else { 'src/PatternHawk.Desktop/Assets/patternhawk.png' }
+# Brand assets come from assets/ via build/tools/import-brand.ps1.
+$assets = 'src/PatternHawk.Desktop/Assets'
+$icon = if ($Rid -like 'win-*') { "$assets/patternhawk.ico" } elseif ($Rid -like 'osx-*') { "$assets/patternhawk.icns" } else { "$assets/patternhawk.png" }
+# The Windows installer shows the hawk while it installs.
+$extra = if ($Rid -like 'win-*') { @('--splashImage', "$assets/splash.png") } else { @() }
 
 dotnet tool restore | Out-Null
 dotnet vpk pack `
@@ -66,8 +70,9 @@ dotnet vpk pack `
     --packDir $publish `
     --mainExe $exe `
     --packTitle 'PatternHawk' `
-    --packAuthors 'PatternHawk contributors' `
+    --packAuthors 'Kjell Arne Brudvik' `
     --icon $icon `
-    --outputDir $releases
+    --outputDir $releases `
+    @extra
 if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed' }
 Write-Host "Release written to $releases"

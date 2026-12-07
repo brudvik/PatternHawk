@@ -32,6 +32,15 @@ public sealed class PatternView : Control
     public static readonly StyledProperty<int> ChannelOffsetProperty =
         AvaloniaProperty.Register<PatternView, int>(nameof(ChannelOffset));
 
+    public static readonly StyledProperty<string> EmptyTextProperty =
+        AvaloniaProperty.Register<PatternView, string>(nameof(EmptyText), "");
+
+    public static readonly StyledProperty<string> ChannelLabelProperty =
+        AvaloniaProperty.Register<PatternView, string>(nameof(ChannelLabel), "CH");
+
+    public static readonly StyledProperty<string> MutedLabelProperty =
+        AvaloniaProperty.Register<PatternView, string>(nameof(MutedLabel), "MUTED");
+
     private const double HeaderHeight = 58;
     private const double RowHeight = 21;
     private const double FontSize = 13;
@@ -43,7 +52,8 @@ public sealed class PatternView : Control
 
     static PatternView()
     {
-        AffectsRender<PatternView>(PatternProperty, CurrentRowProperty, LevelsProperty, FrameProperty, MutedChannelsProperty, ChannelOffsetProperty);
+        AffectsRender<PatternView>(PatternProperty, CurrentRowProperty, LevelsProperty, FrameProperty, MutedChannelsProperty, ChannelOffsetProperty,
+            EmptyTextProperty, ChannelLabelProperty, MutedLabelProperty);
     }
 
     public PatternView()
@@ -68,6 +78,14 @@ public sealed class PatternView : Control
 
     public int ChannelOffset { get => GetValue(ChannelOffsetProperty); set => SetValue(ChannelOffsetProperty, value); }
 
+    /// <summary>Shown when no module is loaded.</summary>
+    public string EmptyText { get => GetValue(EmptyTextProperty); set => SetValue(EmptyTextProperty, value); }
+
+    /// <summary>Prefix of the channel headers ("CH 1").</summary>
+    public string ChannelLabel { get => GetValue(ChannelLabelProperty); set => SetValue(ChannelLabelProperty, value); }
+
+    public string MutedLabel { get => GetValue(MutedLabelProperty); set => SetValue(MutedLabelProperty, value); }
+
     private double CharWidth => _charWidth > 0 ? _charWidth : _charWidth = Text("0", Palette.Text).Width;
 
     /// <summary>Note(3) inst(2) vol(3) fx(3) plus gaps.</summary>
@@ -86,8 +104,8 @@ public sealed class PatternView : Control
         var pattern = Pattern;
         if (pattern is null || pattern.Channels == 0)
         {
-            var hint = Text("Drop a module here, or open one from the library.", Palette.Muted, Palette.Sans);
-            ctx.DrawText(hint, new Point((bounds.Width - hint.Width) / 2, (bounds.Height - hint.Height) / 2));
+            var hint = Text(EmptyText, Palette.Muted, Palette.Sans);
+            ctx.DrawText(hint, new Point((bounds.Width - hint.Width) / 2, bounds.Height * 0.72));
             return;
         }
 
@@ -109,9 +127,12 @@ public sealed class PatternView : Control
             var x = x0 + i * colWidth;
             var isMuted = muted?.Contains(ch) == true;
             ctx.FillRectangle(Palette.Divider, new Rect(x, 8, 1, HeaderHeight - 16));
-            ctx.DrawText(Text($"CH {ch + 1}", isMuted ? Palette.Empty : Palette.Muted, Palette.Sans, 11), new Point(x + 10, 8));
+            ctx.DrawText(Text($"{ChannelLabel} {ch + 1}", isMuted ? Palette.Empty : Palette.Muted, Palette.Sans, 11), new Point(x + 10, 8));
             if (isMuted)
-                ctx.DrawText(Text("MUTED", Palette.Accent, Palette.Sans, 11), new Point(x + colWidth - 50, 8));
+            {
+                var label = Text(MutedLabel, Palette.Accent, Palette.Sans, 11);
+                ctx.DrawText(label, new Point(x + colWidth - label.Width - 10, 8));
+            }
 
             var meterWidth = colWidth - 20;
             var level = levels is not null && ch < levels.Length ? Math.Clamp(levels[ch], 0f, 1f) : 0f;

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PatternHawk user interface text (English). Keep the keys in Strings.resx and Strings.nb.resx identical. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App.Tagline" xml:space="preserve"><value>A modern player for tracker modules</value></data>
+  <data name="Header.Search" xml:space="preserve"><value>Search modules, artists, sample names…</value></data>
+  <data name="Header.OpenFiles" xml:space="preserve"><value>Open files…</value></data>
+  <data name="Header.AddLibraryFolder" xml:space="preserve"><value>Add folder to library…</value></data>
+  <data name="Header.MiniMode" xml:space="preserve"><value>Mini mode (Ctrl+M)</value></data>
+  <data name="Header.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Menu.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Menu.About" xml:space="preserve"><value>About PatternHawk…</value></data>
+  <data name="Lang.English" xml:space="preserve"><value>English</value></data>
+  <data name="Lang.Norwegian" xml:space="preserve"><value>Norsk</value></data>
+  <data name="Update.Ready" xml:space="preserve"><value>Update ready – restart</value></data>
+  <data name="Transport.Previous" xml:space="preserve"><value>Previous</value></data>
+  <data name="Transport.PlayPause" xml:space="preserve"><value>Play / pause (Space)</value></data>
+  <data name="Transport.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Transport.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Transport.Interpolation" xml:space="preserve"><value>Resampling quality</value></data>
+  <data name="Transport.AmigaFilter" xml:space="preserve"><value>Amiga filter</value></data>
+  <data name="Transport.AmigaFilterTip" xml:space="preserve"><value>Emulate the Amiga's output filter</value></data>
+  <data name="Transport.Stereo" xml:space="preserve"><value>Stereo</value></data>
+  <data name="Transport.StereoTip" xml:space="preserve"><value>Stereo separation</value></data>
+  <data name="Transport.Loop" xml:space="preserve"><value>Loop</value></data>
+  <data name="Transport.LoopTip" xml:space="preserve"><value>Loop the current module forever</value></data>
+  <data name="Transport.Shuffle" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="Transport.Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Repeat.All" xml:space="preserve"><value>Repeat all</value></data>
+  <data name="Repeat.One" xml:space="preserve"><value>Repeat one</value></data>
+  <data name="Repeat.Off" xml:space="preserve"><value>Repeat off</value></data>
+  <data name="Repeat.Tip" xml:space="preserve"><value>Playlist repeat</value></data>
+  <data name="Interpolation.None" xml:space="preserve"><value>No interpolation</value></data>
+  <data name="Interpolation.Linear" xml:space="preserve"><value>Linear</value></data>
+  <data name="Interpolation.Cubic" xml:space="preserve"><value>Cubic</value></data>
+  <data name="Interpolation.Sinc" xml:space="preserve"><value>Sinc</value></data>
+  <data name="Status.Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Status.Adding" xml:space="preserve"><value>Adding…</value></data>
+  <data name="Status.NothingNew" xml:space="preserve"><value>Nothing new to add: no playable modules, or they are already in the playlist.</value></data>
+  <data name="Status.Scanning" xml:space="preserve"><value>Scanning… {0} files, {1} modules</value></data>
+  <data name="Status.Imported" xml:space="preserve"><value>Library: {0} modules added from {1}.</value></data>
+  <data name="Status.ImportedFailed" xml:space="preserve"><value>{0} could not be read.</value></data>
+  <data name="Error.NotFound" xml:space="preserve"><value>“{0}” was not found.</value></data>
+  <data name="Error.Unsupported" xml:space="preserve"><value>“{0}” could not be played.</value></data>
+  <data name="Error.ReadFailed" xml:space="preserve"><value>“{0}” could not be read.</value></data>
+  <data name="Nav.Library" xml:space="preserve"><value>LIBRARY</value></data>
+  <data name="Nav.All" xml:space="preserve"><value>All modules</value></data>
+  <data name="Nav.Favourites" xml:space="preserve"><value>Favourites</value></data>
+  <data name="Nav.Recent" xml:space="preserve"><value>Recently played</value></data>
+  <data name="Nav.MostPlayed" xml:space="preserve"><value>Most played</value></data>
+  <data name="Nav.Formats" xml:space="preserve"><value>FORMATS</value></data>
+  <data name="Nav.AllFormats" xml:space="preserve"><value>All</value></data>
+  <data name="Nav.FormatsHint" xml:space="preserve"><value>MOD · S3M · XM · IT · MPTM · 669 · MTM · MED · OKT · AHX · HVL and many more.</value></data>
+  <data name="NowPlaying.Label" xml:space="preserve"><value>NOW PLAYING</value></data>
+  <data name="NowPlaying.Hint" xml:space="preserve"><value>Drop MOD, S3M, XM, IT, AHX or HVL files here</value></data>
+  <data name="Pattern.Empty" xml:space="preserve"><value>Drop a module here, or open one from the library.</value></data>
+  <data name="Pattern.Channel" xml:space="preserve"><value>CH</value></data>
+  <data name="Pattern.Muted" xml:space="preserve"><value>MUTED</value></data>
+  <data name="Position.Detail" xml:space="preserve"><value>ORD {0:X2}  PAT {1:X2}  ROW {2:X2}  SPD {3}  BPM {4:0}</value></data>
+  <data name="Orders.Label" xml:space="preserve"><value>ORDER LIST</value></data>
+  <data name="Tab.Playlist" xml:space="preserve"><value>Playlist</value></data>
+  <data name="Tab.Library" xml:space="preserve"><value>Library</value></data>
+  <data name="Tab.Samples" xml:space="preserve"><value>Samples</value></data>
+  <data name="Tab.Info" xml:space="preserve"><value>Info</value></data>
+  <data name="Playlist.AddFolder" xml:space="preserve"><value>Add folder</value></data>
+  <data name="Playlist.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Playlist.Empty" xml:space="preserve"><value>Empty — drop files here</value></data>
+  <data name="Playlist.Summary" xml:space="preserve"><value>{0} modules · {1}</value></data>
+  <data name="Menu.Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Menu.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Menu.PlayNow" xml:space="preserve"><value>Play now</value></data>
+  <data name="Menu.AddToPlaylist" xml:space="preserve"><value>Add to playlist</value></data>
+  <data name="Menu.ToggleFavourite" xml:space="preserve"><value>Toggle favourite</value></data>
+  <data name="Library.Favourite" xml:space="preserve"><value>Favourite</value></data>
+  <data name="Library.Empty" xml:space="preserve"><value>Nothing here yet — use “Add folder to library”.</value></data>
+  <data name="Library.NoMatches" xml:space="preserve"><value>No matches.</value></data>
+  <data name="Library.Summary" xml:space="preserve"><value>{0} modules</value></data>
+  <data name="Samples.Hint" xml:space="preserve"><value>Sample names often hide greetings and messages — shown exactly as stored.</value></data>
+  <data name="Samples.Message" xml:space="preserve"><value>SONG MESSAGE</value></data>
+  <data name="Info.Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Info.Tracker" xml:space="preserve"><value>Tracker</value></data>
+  <data name="Info.Channels" xml:space="preserve"><value>Channels</value></data>
+  <data name="Info.Orders" xml:space="preserve"><value>Orders</value></data>
+  <data name="Info.Patterns" xml:space="preserve"><value>Patterns</value></data>
+  <data name="Info.Instruments" xml:space="preserve"><value>Instruments</value></data>
+  <data name="Info.Length" xml:space="preserve"><value>Length</value></data>
+  <data name="Info.File" xml:space="preserve"><value>File</value></data>
+  <data name="Dialog.OpenModules" xml:space="preserve"><value>Open modules</value></data>
+  <data name="Dialog.ModuleFiles" xml:space="preserve"><value>Tracker modules</value></data>
+  <data name="Dialog.AllFiles" xml:space="preserve"><value>All files</value></data>
+  <data name="Dialog.AddPlaylistFolder" xml:space="preserve"><value>Add a folder to the playlist</value></data>
+  <data name="Dialog.AddLibraryFolder" xml:space="preserve"><value>Add a folder to the library</value></data>
+  <data name="Mini.Expand" xml:space="preserve"><value>Full view</value></data>
+  <data name="About.Title" xml:space="preserve"><value>About PatternHawk</value></data>
+  <data name="About.Version" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="About.Author" xml:space="preserve"><value>Made by</value></data>
+  <data name="About.Email" xml:space="preserve"><value>E-mail</value></data>
+  <data name="About.License" xml:space="preserve"><value>Licence</value></data>
+  <data name="About.LicenseValue" xml:space="preserve"><value>MIT — free to use, change and share.</value></data>
+  <data name="About.Website" xml:space="preserve"><value>Source code</value></data>
+  <data name="About.Thanks" xml:space="preserve"><value>Thanks to every scene musician who made these modules.</value></data>
+  <data name="About.ThirdParty" xml:space="preserve"><value>Third-party software</value></data>
+  <data name="About.ThirdPartyIntro" xml:space="preserve"><value>PatternHawk is built on these projects. Select one to read its licence.</value></data>
+  <data name="About.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="About.Copy" xml:space="preserve"><value>Copy licence text</value></data>
+  <data name="Third.PatternHawk" xml:space="preserve"><value>This program</value></data>
+  <data name="Third.libopenmpt" xml:space="preserve"><value>Plays MOD, S3M, XM, IT and many more formats</value></data>
+  <data name="Third.mpg123" xml:space="preserve"><value>MP3 decoding inside libopenmpt (Windows build)</value></data>
+  <data name="Third.libogg" xml:space="preserve"><value>Ogg container inside libopenmpt (Windows build)</value></data>
+  <data name="Third.libvorbis" xml:space="preserve"><value>Vorbis decoding inside libopenmpt (Windows build)</value></data>
+  <data name="Third.zlib" xml:space="preserve"><value>Compression inside libopenmpt (Windows build)</value></data>
+  <data name="Third.HivelyTracker" xml:space="preserve"><value>AHX and HVL replayer, ported to C#</value></data>
+  <data name="Third.SDL3" xml:space="preserve"><value>Sound output</value></data>
+  <data name="Third.SDL3-CS" xml:space="preserve"><value>Ships the SDL3 library</value></data>
+  <data name="Third.Avalonia" xml:space="preserve"><value>User interface</value></data>
+  <data name="Third.SkiaSharp" xml:space="preserve"><value>Graphics rendering</value></data>
+  <data name="Third.HarfBuzzSharp" xml:space="preserve"><value>Text shaping</value></data>
+  <data name="Third.Inter" xml:space="preserve"><value>Typeface</value></data>
+  <data name="Third.CommunityToolkit" xml:space="preserve"><value>MVVM helpers</value></data>
+  <data name="Third.Mediator" xml:space="preserve"><value>Commands and queries (CQRS)</value></data>
+  <data name="Third.Microsoft.Data.Sqlite" xml:space="preserve"><value>Library database access</value></data>
+  <data name="Third.SQLitePCLRaw" xml:space="preserve"><value>SQLite for .NET</value></data>
+  <data name="Third.SQLite" xml:space="preserve"><value>Library database</value></data>
+  <data name="Third.Velopack" xml:space="preserve"><value>Installer and updates</value></data>
+  <data name="Third.dotnet" xml:space="preserve"><value>.NET runtime</value></data>
+  <data name="Playlist.SummaryOne" xml:space="preserve"><value>1 module · {1}</value></data>
+  <data name="Library.SummaryOne" xml:space="preserve"><value>1 module</value></data>
+</root>

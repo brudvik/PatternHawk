@@ -59,7 +59,8 @@ public interface IPlaylistStore
     Task SaveAsync(CancellationToken ct = default);
 }
 
-public sealed record AppSettings(RenderOptions Render, float Volume, IReadOnlyList<string> WatchedFolders, bool MiniMode = false)
+/// <summary>Saved user settings. <paramref name="Language"/>: "en", "nb", or null for the system language.</summary>
+public sealed record AppSettings(RenderOptions Render, float Volume, IReadOnlyList<string> WatchedFolders, bool MiniMode = false, string? Language = null)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

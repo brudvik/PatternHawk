@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatternHawk.Desktop.ViewModels"
+        xmlns:l="using:PatternHawk.Desktop.Localization"
+        x:Class="PatternHawk.Desktop.Views.AboutWindow"
+        x:DataType="vm:AboutViewModel"
+        Title="{l:Tr About.Title}"
+        Icon="/Assets/patternhawk.ico"
+        Width="1000" Height="700" MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        CanMinimize="False">
+
+  <DockPanel Margin="28,24">
+    <!-- Who and what -->
+    <StackPanel DockPanel.Dock="Top" Spacing="14">
+      <Image Source="{StaticResource LogoCombined}" Height="56" HorizontalAlignment="Left" AutomationProperties.Name="PatternHawk" />
+      <StackPanel Spacing="2">
+        <TextBlock Text="{l:Tr App.Tagline}" FontSize="16" Foreground="{StaticResource TextDimBrush}" />
+        <TextBlock Classes="mono muted" Text="{Binding VersionText}" FontSize="12" />
+      </StackPanel>
+
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="18" RowSpacing="6">
+        <TextBlock Classes="label" Text="{l:Tr About.Author}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Author}" FontWeight="SemiBold" VerticalAlignment="Center" />
+
+        <TextBlock Grid.Row="1" Classes="label" Text="{l:Tr About.Email}" VerticalAlignment="Center" />
+        <Button Grid.Row="1" Grid.Column="1" Classes="link" Content="{Binding Email}" Click="OnEmailClick" HorizontalAlignment="Left" />
+
+        <TextBlock Grid.Row="2" Classes="label" Text="{l:Tr About.Website}" VerticalAlignment="Center" />
+        <Button Grid.Row="2" Grid.Column="1" Classes="link" Content="{Binding Source}" Click="OnSourceClick" HorizontalAlignment="Left" />
+
+        <TextBlock Grid.Row="3" Classes="label" Text="{l:Tr About.License}" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Text="{l:Tr About.LicenseValue}" VerticalAlignment="Center" />
+      </Grid>
+
+      <TextBlock Text="{l:Tr About.Thanks}" Foreground="{StaticResource AccentBrush}" />
+      <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4" />
+    </StackPanel>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,14,0,0">
+      <Button Grid.Column="1" Classes="chrome" Content="{l:Tr About.Copy}" Click="OnCopyClick" />
+      <Button Grid.Column="2" Classes="chrome" Content="{l:Tr About.Close}" Click="OnCloseClick" IsDefault="True" IsCancel="True" />
+    </Grid>
+
+    <!-- Third-party licences -->
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,4,0,10">
+        <TextBlock Text="{l:Tr About.ThirdParty}" FontWeight="Bold" FontSize="15" />
+        <TextBlock Text="{l:Tr About.ThirdPartyIntro}" FontSize="12" Foreground="{StaticResource MutedBrush}" />
+      </StackPanel>
+      <Grid ColumnDefinitions="290,*" ColumnSpacing="12">
+        <Border CornerRadius="8" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+          <ListBox ItemsSource="{Binding Components}" SelectedItem="{Binding Selected}" Margin="4">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:ThirdPartyComponent">
+                <StackPanel Spacing="1">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="mono" Text="{Binding License}" FontSize="11" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" Margin="8,0,0,0" />
+                  </Grid>
+                  <TextBlock Text="{Binding Purpose}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+        <TextBox Grid.Column="1" Text="{Binding SelectedText, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                 FontFamily="{StaticResource MonoFont}" FontSize="12" Padding="12" Background="{StaticResource SurfaceBrush}"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" AutomationProperties.Name="{l:Tr About.License}" />
+      </Grid>
+    </DockPanel>
+  </DockPanel>
+</Window>

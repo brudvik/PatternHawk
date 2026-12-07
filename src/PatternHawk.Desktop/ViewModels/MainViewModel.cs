@@ -9,8 +9,10 @@ using PatternHawk.Application.Features;
 using PatternHawk.Application.Playback;
 using PatternHawk.Application.Services;
 using PatternHawk.Audio;
+using PatternHawk.Desktop.Localization;
 using PatternHawk.Desktop.Services;
 using PatternHawk.Domain.Playlists;
+using DecoderAmigaFilter = PatternHawk.Application.Decoding.AmigaFilter;
 
 namespace PatternHawk.Desktop.ViewModels;
 
@@ -19,6 +21,8 @@ public interface IDialogService
     Task<IReadOnlyList<string>> PickModuleFilesAsync();
 
     Task<string?> PickFolderAsync(string title);
+
+    Task ShowAboutAsync();
 }
 
 public sealed partial class OrderChip(int order, int pattern) : ObservableObject
@@ -39,7 +43,27 @@ public sealed record FormatChip(string Format, int Count)
     public string Label => $"{Format.ToUpperInvariant()}  {Count}";
 }
 
-public sealed record LibraryNavItem(string Label, LibraryView View);
+/// <summary>Translated text that follows language changes (the non-generic part, for XAML templates).</summary>
+public abstract class LocalizedLabel : ObservableObject
+{
+    protected LocalizedLabel(string key)
+    {
+        Key = key;
+        Loc.Instance.LanguageChanged += (_, _) => OnPropertyChanged(nameof(Label));
+    }
+
+    public string Key { get; }
+
+    public string Label => Loc.Instance.Get(Key);
+
+    public override string ToString() => Label;
+}
+
+/// <summary>A choice shown with translated text.</summary>
+public sealed class LocalizedItem<T>(T value, string key) : LocalizedLabel(key)
+{
+    public T Value { get; } = value;
+}
 
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
@@ -50,12 +74,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly SpectrumAnalyzer _analyzer = new(2048, 32);
     private readonly float[] _scopeBuffer = new float[2048];
     private readonly HashSet<int> _muted = [];
+    private readonly Loc _loc = Loc.Instance;
     private ModuleInfo? _shownModule;
     private string? _shownPath;
     private int _shownPattern = -1;
     private int _shownOrder = -1;
     private int _shownSecond = -1;
     private CancellationTokenSource? _searchCts;
+    private bool _suppressFormatRefresh;
 
     public MainViewModel(IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates)
     {
@@ -63,16 +89,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _engine = engine;
         _updates = updates;
 
+        LibraryViews =
+        [
+            new(LibraryView.All, "Nav.All"),
+            new(LibraryView.Favourites, "Nav.Favourites"),
+            new(LibraryView.RecentlyPlayed, "Nav.Recent"),
+            new(LibraryView.MostPlayed, "Nav.MostPlayed"),
+        ];
+        InterpolationOptions =
+        [
+            new(InterpolationMode.None, "Interpolation.None"),
+            new(InterpolationMode.Linear, "Interpolation.Linear"),
+            new(InterpolationMode.Cubic, "Interpolation.Cubic"),
+            new(InterpolationMode.Sinc, "Interpolation.Sinc"),
+        ];
+
         var s = settings.Current;
         _volume = s.Volume * 100;
-        _interpolation = s.Render.Interpolation;
-        _amigaFilter = s.Render.AmigaFilter != PatternHawk.Application.Decoding.AmigaFilter.Off;
+        _selectedInterpolation = InterpolationOptions.First(o => o.Value == s.Render.Interpolation);
+        _amigaFilter = s.Render.AmigaFilter != DecoderAmigaFilter.Off;
         _stereoSeparation = s.Render.StereoSeparationPercent;
         _loopModule = s.Render.Loop;
+        _artist = _loc.Get("NowPlaying.Hint");
         engine.Volume = s.Volume;
         engine.Apply(s.Render);
 
         engine.TrackEnded += (_, _) => Dispatcher.UIThread.Post(async () => await OnTrackEnded());
+        _loc.LanguageChanged += (_, _) => OnLanguageChanged();
 
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => Tick());
         _timer.Start();
@@ -80,10 +123,41 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public IDialogService? Dialogs { get; set; }
 
+    // ---------------- Language ----------------
+
+    public bool IsEnglish => _loc.Language == Loc.English;
+
+    public bool IsNorwegian => _loc.Language == Loc.Norwegian;
+
+    [RelayCommand]
+    private async Task ChangeLanguage(string language)
+    {
+        _loc.SetLanguage(language);
+        await _mediator.Send(new SetLanguage(language));
+    }
+
+    private void OnLanguageChanged()
+    {
+        OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(IsNorwegian));
+        OnPropertyChanged(nameof(RepeatLabel));
+        if (_shownModule is null) Artist = _loc.Get("NowPlaying.Hint");
+        else BuildInfoRows(_shownModule);
+        StatusMessage = null;
+        _ = RefreshPlaylistAsync();
+        _ = RefreshLibraryAsync();
+    }
+
+    [RelayCommand]
+    private async Task ShowAbout()
+    {
+        if (Dialogs is not null) await Dialogs.ShowAboutAsync();
+    }
+
     // ---------------- Now playing ----------------
 
     [ObservableProperty] private string _title = "PatternHawk";
-    [ObservableProperty] private string _artist = "Drop MOD, S3M, XM, IT, AHX or HVL files here";
+    [ObservableProperty] private string _artist;
     [ObservableProperty] private string _formatLabel = "";
     [ObservableProperty] private string _fileName = "";
     [ObservableProperty] private bool _hasModule;
@@ -114,24 +188,27 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // ---------------- Options ----------------
 
-    public IReadOnlyList<InterpolationMode> InterpolationModes { get; } = Enum.GetValues<InterpolationMode>();
+    public IReadOnlyList<LocalizedItem<InterpolationMode>> InterpolationOptions { get; }
 
-    [ObservableProperty] private InterpolationMode _interpolation;
+    [ObservableProperty] private LocalizedItem<InterpolationMode> _selectedInterpolation;
     [ObservableProperty] private bool _amigaFilter;
     [ObservableProperty] private int _stereoSeparation;
     [ObservableProperty] private bool _loopModule;
     [ObservableProperty] private double _volume;
     [ObservableProperty] private bool _isMiniMode;
 
-    partial void OnInterpolationChanged(InterpolationMode value) => _ = ApplyRenderAsync();
+    partial void OnSelectedInterpolationChanged(LocalizedItem<InterpolationMode> value) => _ = ApplyRenderAsync();
     partial void OnAmigaFilterChanged(bool value) => _ = ApplyRenderAsync();
     partial void OnStereoSeparationChanged(int value) => _ = ApplyRenderAsync();
     partial void OnLoopModuleChanged(bool value) => _ = ApplyRenderAsync();
     partial void OnVolumeChanged(double value) => _ = _mediator.Send(new SetVolume((float)(value / 100))).AsTask();
 
     private async Task ApplyRenderAsync() =>
-        await _mediator.Send(new ApplyRenderOptions(new RenderOptions(Interpolation, StereoSeparation,
-            AmigaFilter ? PatternHawk.Application.Decoding.AmigaFilter.Auto : PatternHawk.Application.Decoding.AmigaFilter.Off, LoopModule)));
+        await _mediator.Send(new ApplyRenderOptions(new RenderOptions(
+            SelectedInterpolation?.Value ?? InterpolationMode.Sinc,
+            StereoSeparation,
+            AmigaFilter ? DecoderAmigaFilter.Auto : DecoderAmigaFilter.Off,
+            LoopModule)));
 
     // ---------------- Playlist ----------------
 
@@ -139,34 +216,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty] private PlaylistItemView? _selectedPlaylistItem;
     [ObservableProperty] private string _playlistSummary = "";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(RepeatLabel))]
     private RepeatMode _repeat = RepeatMode.All;
 
     [ObservableProperty] private bool _shuffle;
 
-    public string RepeatLabel => Repeat switch
+    public string RepeatLabel => _loc.Get(Repeat switch
     {
-        RepeatMode.All => "Repeat all",
-        RepeatMode.One => "Repeat one",
-        _ => "Repeat off",
-    };
+        RepeatMode.All => "Repeat.All",
+        RepeatMode.One => "Repeat.One",
+        _ => "Repeat.Off",
+    });
 
     // ---------------- Library ----------------
 
-    public IReadOnlyList<LibraryNavItem> LibraryViews { get; } =
-    [
-        new("All modules", LibraryView.All),
-        new("Favourites", LibraryView.Favourites),
-        new("Recently played", LibraryView.RecentlyPlayed),
-        new("Most played", LibraryView.MostPlayed),
-    ];
+    public IReadOnlyList<LocalizedItem<LibraryView>> LibraryViews { get; }
 
     public ObservableCollection<ModuleSummary> LibraryItems { get; } = [];
 
     public ObservableCollection<FormatChip> Formats { get; } = [];
 
-    [ObservableProperty] private LibraryNavItem? _selectedLibraryView;
+    [ObservableProperty] private LocalizedItem<LibraryView>? _selectedLibraryView;
     [ObservableProperty] private FormatChip? _selectedFormat;
     [ObservableProperty] private string _searchText = "";
     [ObservableProperty] private ModuleSummary? _selectedLibraryItem;
@@ -175,13 +247,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     partial void OnSearchTextChanged(string value) => _ = RefreshLibraryAsync(debounce: true);
 
-    partial void OnSelectedLibraryViewChanged(LibraryNavItem? value)
+    partial void OnSelectedLibraryViewChanged(LocalizedItem<LibraryView>? value)
     {
         SelectedTab = 1;
         _ = RefreshLibraryAsync();
     }
-
-    private bool _suppressFormatRefresh;
 
     partial void OnSelectedFormatChanged(FormatChip? value)
     {
@@ -232,7 +302,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         var duration = snap.Module.Duration.TotalSeconds;
         Progress = duration > 0 ? Math.Clamp(pos.Time.TotalSeconds / duration, 0, 1) : 0;
-        PositionDetail = $"ORD {pos.Order:X2}  PAT {pos.Pattern:X2}  ROW {pos.Row:X2}  SPD {pos.Speed}  BPM {pos.Tempo:0}";
+        PositionDetail = _loc.Format("Position.Detail", pos.Order, pos.Pattern, pos.Row, pos.Speed, pos.Tempo);
 
         var n = _engine.ReadScope(_scopeBuffer);
         if (n < _scopeBuffer.Length) Array.Clear(_scopeBuffer, n, _scopeBuffer.Length - n);
@@ -251,13 +321,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _muted.Clear();
         MutedChannels = new HashSet<int>();
         Orders.Clear();
-        InfoRows.Clear();
         Samples.Clear();
 
         var m = snap.Module;
         HasModule = m is not null;
         if (m is null)
         {
+            InfoRows.Clear();
             Pattern = null;
             return;
         }
@@ -269,21 +339,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DurationText = Format(m.Duration);
         SongMessage = m.Message;
 
-        for (var o = 0; o < m.Orders; o++)
-        {
-            var p = _engine.GetOrderPattern(o);
-            Orders.Add(new OrderChip(o, p));
-            if (Orders.Count >= 256) break;
-        }
+        for (var o = 0; o < m.Orders && o < 256; o++)
+            Orders.Add(new OrderChip(o, _engine.GetOrderPattern(o)));
 
-        InfoRows.Add(new("Format", m.FormatName.Length > 0 ? m.FormatName : m.FormatId.ToUpperInvariant()));
-        InfoRows.Add(new("Tracker", m.Tracker.Length > 0 ? m.Tracker : "—"));
-        InfoRows.Add(new("Channels", m.Channels.ToString()));
-        InfoRows.Add(new("Orders", m.Orders.ToString()));
-        InfoRows.Add(new("Patterns", m.Patterns.ToString()));
-        InfoRows.Add(new("Instruments", m.Instruments.ToString()));
-        InfoRows.Add(new("Length", Format(m.Duration)));
-        InfoRows.Add(new("File", FileName));
+        BuildInfoRows(m);
 
         var names = m.InstrumentNames.Count > 0 ? m.InstrumentNames : m.SampleNames;
         for (var i = 0; i < names.Count; i++)
@@ -295,14 +354,25 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ = RefreshPlaylistAsync();
     }
 
+    private void BuildInfoRows(ModuleInfo m)
+    {
+        InfoRows.Clear();
+        InfoRows.Add(new(_loc.Get("Info.Format"), m.FormatName.Length > 0 ? m.FormatName : m.FormatId.ToUpperInvariant()));
+        InfoRows.Add(new(_loc.Get("Info.Tracker"), m.Tracker.Length > 0 ? m.Tracker : "—"));
+        InfoRows.Add(new(_loc.Get("Info.Channels"), m.Channels.ToString(_loc.Culture)));
+        InfoRows.Add(new(_loc.Get("Info.Orders"), m.Orders.ToString(_loc.Culture)));
+        InfoRows.Add(new(_loc.Get("Info.Patterns"), m.Patterns.ToString(_loc.Culture)));
+        InfoRows.Add(new(_loc.Get("Info.Instruments"), m.Instruments.ToString(_loc.Culture)));
+        InfoRows.Add(new(_loc.Get("Info.Length"), Format(m.Duration)));
+        InfoRows.Add(new(_loc.Get("Info.File"), FileName));
+    }
+
     private static string Format(TimeSpan t) =>
         t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : $"{(int)t.TotalMinutes}:{t.Seconds:00}";
 
     private async Task OnTrackEnded()
     {
-        var result = await _mediator.Send(new PlayNext(FromTrackEnd: true));
-        if (!result.Success && result != PlayResult.Nothing) StatusMessage = result.Error;
-        await RefreshPlaylistAsync();
+        Report(await _mediator.Send(new PlayNext(FromTrackEnd: true)));
     }
 
     // ---------------- Transport ----------------
@@ -388,16 +458,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task AddFolderToPlaylist()
     {
-        if (Dialogs?.PickFolderAsync("Add a folder to the playlist") is not { } pick) return;
-        var folder = await pick;
+        if (Dialogs is null) return;
+        var folder = await Dialogs.PickFolderAsync(_loc.Get("Dialog.AddPlaylistFolder"));
         if (folder is not null) await AddPathsAsync([folder], play: Playlist.Count == 0);
     }
 
     public async Task AddPathsAsync(IReadOnlyList<string> paths, bool play)
     {
-        StatusMessage = "Adding…";
+        StatusMessage = _loc.Get("Status.Adding");
         var added = await Task.Run(async () => await _mediator.Send(new AddToPlaylist(paths, play)));
-        StatusMessage = added == 0 && !play ? "Nothing new to add: no playable modules, or they are already in the playlist." : null;
+        StatusMessage = added == 0 && !play ? _loc.Get("Status.NothingNew") : null;
         await RefreshPlaylistAsync();
         await RefreshFormatsAsync();
     }
@@ -407,7 +477,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (item is null) return;
         Report(await _mediator.Send(new PlayPlaylistEntry(item.Index)));
-        await RefreshPlaylistAsync();
     }
 
     [RelayCommand]
@@ -434,7 +503,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         SelectedPlaylistItem = Playlist.FirstOrDefault(p => p.Id == selectedId);
         Repeat = view.Repeat;
         Shuffle = view.Shuffle;
-        PlaylistSummary = view.Items.Count == 0 ? "Empty — drop files or folders here" : $"{view.Items.Count} modules · {Format(view.TotalDuration)}";
+        PlaylistSummary = view.Items.Count == 0
+            ? _loc.Get("Playlist.Empty")
+            : _loc.Format(view.Items.Count == 1 ? "Playlist.SummaryOne" : "Playlist.Summary", view.Items.Count, Format(view.TotalDuration));
     }
 
     // ---------------- Library ----------------
@@ -442,12 +513,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ImportFolder()
     {
-        if (Dialogs?.PickFolderAsync("Add a folder to the library") is not { } pick) return;
-        var folder = await pick;
+        if (Dialogs is null) return;
+        var folder = await Dialogs.PickFolderAsync(_loc.Get("Dialog.AddLibraryFolder"));
         if (folder is null) return;
-        var progress = new Progress<ImportProgress>(p => StatusMessage = $"Scanning… {p.Scanned} files, {p.Added} modules");
+        var progress = new Progress<ImportProgress>(p => StatusMessage = _loc.Format("Status.Scanning", p.Scanned, p.Added));
         var result = await Task.Run(async () => await _mediator.Send(new ImportFolder(folder, progress)));
-        StatusMessage = $"Library: {result.Added} modules added from {Path.GetFileName(folder)}" + (result.Failed > 0 ? $", {result.Failed} could not be read." : ".");
+        var message = _loc.Format("Status.Imported", result.Added, Path.GetFileName(folder));
+        if (result.Failed > 0) message += " " + _loc.Format("Status.ImportedFailed", result.Failed);
+        StatusMessage = message;
         await RefreshFormatsAsync();
         SelectedTab = 1;
         await RefreshLibraryAsync();
@@ -483,9 +556,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         var counts = await _mediator.Send(new GetFormatCounts());
         var selected = SelectedFormat?.Format;
+        _suppressFormatRefresh = true;
         Formats.Clear();
         foreach (var c in counts) Formats.Add(new FormatChip(c.Format, c.Count));
-        _suppressFormatRefresh = true;
         SelectedFormat = Formats.FirstOrDefault(f => f.Format == selected);
         _suppressFormatRefresh = false;
     }
@@ -497,14 +570,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             if (debounce) await Task.Delay(180, cts.Token);
-            var query = new LibraryQuery(SearchText, SelectedLibraryView?.View ?? LibraryView.All, SelectedFormat?.Format, 2000);
+            var query = new LibraryQuery(SearchText, SelectedLibraryView?.Value ?? LibraryView.All, SelectedFormat?.Format, 2000);
             var items = await _mediator.Send(new SearchLibrary(query), cts.Token);
             if (cts.IsCancellationRequested) return;
             LibraryItems.Clear();
             foreach (var i in items) LibraryItems.Add(i);
             LibrarySummary = items.Count == 0
-                ? (string.IsNullOrWhiteSpace(SearchText) ? "Nothing here yet — use “Add folder to library”." : "No matches.")
-                : $"{items.Count} modules";
+                ? _loc.Get(string.IsNullOrWhiteSpace(SearchText) ? "Library.Empty" : "Library.NoMatches")
+                : _loc.Format(items.Count == 1 ? "Library.SummaryOne" : "Library.Summary", items.Count);
             if (debounce && SelectedTab != 1) SelectedTab = 1;
         }
         catch (OperationCanceledException)
@@ -512,9 +585,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Shows a play failure in the user's language; a finished playlist is not a failure.</summary>
     private void Report(PlayResult result)
     {
-        if (!result.Success && result != PlayResult.Nothing) StatusMessage = result.Error;
+        if (!result.Success && result.Error != PlayError.NothingToPlay)
+        {
+            var key = result.Error switch
+            {
+                PlayError.NotFound => "Error.NotFound",
+                PlayError.ReadFailed => "Error.ReadFailed",
+                _ => "Error.Unsupported",
+            };
+            StatusMessage = _loc.Format(key, Path.GetFileName(result.FilePath ?? ""));
+        }
         _ = RefreshPlaylistAsync();
     }
 

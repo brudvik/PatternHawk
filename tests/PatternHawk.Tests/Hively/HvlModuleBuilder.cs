@@ -40,7 +40,7 @@ internal sealed class HvlModuleBuilder
     public int Channels;
     public int SpeedMultiplier = 1;
     public int TrackLength = 16;
-    public int Restart;
+    public int Restart { get; set; }
     public bool BlankTrackZero;
     public int MixGainPercent = 100; // HVL only
     public int DefStereo = 2;        // HVL only

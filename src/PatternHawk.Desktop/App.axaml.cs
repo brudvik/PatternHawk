@@ -10,6 +10,7 @@ using PatternHawk.Audio;
 using PatternHawk.Audio.Sdl;
 using PatternHawk.Decoding.Hively;
 using PatternHawk.Decoding.OpenMpt;
+using PatternHawk.Desktop.Localization;
 using PatternHawk.Desktop.Services;
 using PatternHawk.Desktop.ViewModels;
 using PatternHawk.Desktop.Views;
@@ -37,6 +38,8 @@ public sealed class App : Avalonia.Application
                 await settings.LoadAsync();
                 await playlist.LoadAsync();
             }).GetAwaiter().GetResult();
+
+            Loc.Instance.SetLanguage(settings.Current.Language);
 
             var vm = _services.GetRequiredService<MainViewModel>();
             var window = new MainWindow { DataContext = vm };

@@ -6,6 +6,7 @@ using PatternHawk.Application.Abstractions;
 using PatternHawk.Application.Decoding;
 using PatternHawk.Application.Features;
 using PatternHawk.Application.Playback;
+using PatternHawk.Application.Services;
 using PatternHawk.Audio;
 using PatternHawk.Decoding.OpenMpt;
 using PatternHawk.Domain.Playlists;
@@ -74,7 +75,7 @@ public class EndToEndTests : IDisposable
         await ended.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         var next = await _mediator.Send(new PlayNext(FromTrackEnd: true));
-        Assert.True(next.Success, next.Error);
+        Assert.True(next.Success, next.Detail);
         var view = await _mediator.Send(new GetPlaylist());
         Assert.Equal(1, view.CurrentIndex);
         Assert.Equal(RepeatMode.All, view.Repeat);
@@ -87,7 +88,7 @@ public class EndToEndTests : IDisposable
     public async Task Transport_commands_drive_the_engine()
     {
         var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));
-        Assert.True(play.Success, play.Error);
+        Assert.True(play.Success, play.Detail);
         Assert.Equal("Third Song", play.Module!.Title);
 
         Assert.Equal(PlaybackState.Paused, await _mediator.Send(new TogglePlayPause()));
@@ -120,7 +121,21 @@ public class EndToEndTests : IDisposable
         File.WriteAllBytes(path, new byte[50]);
         var result = await _mediator.Send(new PlayFile(path));
         Assert.False(result.Success);
-        Assert.NotNull(result.Error);
+        Assert.Equal(PlayError.Unsupported, result.Error);
+        Assert.Equal(path, result.FilePath);
+
+        var missing = await _mediator.Send(new PlayFile(Path.Combine(_dir, "nope.mod")));
+        Assert.Equal(PlayError.NotFound, missing.Error);
+    }
+
+    [Fact]
+    public async Task Language_is_saved_and_unknown_languages_fall_back_to_the_system()
+    {
+        var settings = _sp.GetRequiredService<ISettingsStore>();
+        await _mediator.Send(new SetLanguage("nb"));
+        Assert.Equal("nb", settings.Current.Language);
+        await _mediator.Send(new SetLanguage("xx"));
+        Assert.Null(settings.Current.Language);
     }
 
     public void Dispose()

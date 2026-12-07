@@ -10,8 +10,20 @@
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <Authors>Kjell Arne Brudvik</Authors>
+    <Company>Kjell Arne Brudvik</Company>
+    <Copyright>Copyright © 2026 Kjell Arne Brudvik. MIT licence.</Copyright>
+    <Description>A modern player for tracker modules.</Description>
+    <NeutralLanguage>en</NeutralLanguage>
+    <SatelliteResourceLanguages>en;nb</SatelliteResourceLanguages>
+  </PropertyGroup>
+
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\**\*.axaml" />
+    <!-- Licence texts: shown in the About dialog and shipped next to the app. -->
+    <AvaloniaResource Include="Licenses\*.txt" />
+    <None Include="Licenses\*.txt" Link="licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Velopack update feed: GitHub releases of this repository. Override with -p:PatternHawkUpdateFeed=<url>

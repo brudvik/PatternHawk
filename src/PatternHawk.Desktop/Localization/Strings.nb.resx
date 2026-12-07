@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PatternHawk user interface text (Norsk bokmål). Keep the keys in Strings.resx and Strings.nb.resx identical. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App.Tagline" xml:space="preserve"><value>En moderne spiller for trackermoduler</value></data>
+  <data name="Header.Search" xml:space="preserve"><value>Søk i moduler, artister, sample-navn …</value></data>
+  <data name="Header.OpenFiles" xml:space="preserve"><value>Åpne filer …</value></data>
+  <data name="Header.AddLibraryFolder" xml:space="preserve"><value>Legg mappe til biblioteket …</value></data>
+  <data name="Header.MiniMode" xml:space="preserve"><value>Minimodus (Ctrl+M)</value></data>
+  <data name="Header.Menu" xml:space="preserve"><value>Meny</value></data>
+  <data name="Menu.Language" xml:space="preserve"><value>Språk</value></data>
+  <data name="Menu.About" xml:space="preserve"><value>Om PatternHawk …</value></data>
+  <data name="Lang.English" xml:space="preserve"><value>English</value></data>
+  <data name="Lang.Norwegian" xml:space="preserve"><value>Norsk</value></data>
+  <data name="Update.Ready" xml:space="preserve"><value>Oppdatering klar – start på nytt</value></data>
+  <data name="Transport.Previous" xml:space="preserve"><value>Forrige</value></data>
+  <data name="Transport.PlayPause" xml:space="preserve"><value>Spill / pause (mellomrom)</value></data>
+  <data name="Transport.Stop" xml:space="preserve"><value>Stopp</value></data>
+  <data name="Transport.Next" xml:space="preserve"><value>Neste</value></data>
+  <data name="Transport.Interpolation" xml:space="preserve"><value>Resamplingskvalitet</value></data>
+  <data name="Transport.AmigaFilter" xml:space="preserve"><value>Amiga-filter</value></data>
+  <data name="Transport.AmigaFilterTip" xml:space="preserve"><value>Etterlign Amigaens utgangsfilter</value></data>
+  <data name="Transport.Stereo" xml:space="preserve"><value>Stereo</value></data>
+  <data name="Transport.StereoTip" xml:space="preserve"><value>Stereoseparasjon</value></data>
+  <data name="Transport.Loop" xml:space="preserve"><value>Løkke</value></data>
+  <data name="Transport.LoopTip" xml:space="preserve"><value>Spill gjeldende modul i løkke</value></data>
+  <data name="Transport.Shuffle" xml:space="preserve"><value>Tilfeldig</value></data>
+  <data name="Transport.Volume" xml:space="preserve"><value>Volum</value></data>
+  <data name="Repeat.All" xml:space="preserve"><value>Gjenta alle</value></data>
+  <data name="Repeat.One" xml:space="preserve"><value>Gjenta én</value></data>
+  <data name="Repeat.Off" xml:space="preserve"><value>Ikke gjenta</value></data>
+  <data name="Repeat.Tip" xml:space="preserve"><value>Gjentakelse i spillelisten</value></data>
+  <data name="Interpolation.None" xml:space="preserve"><value>Ingen interpolasjon</value></data>
+  <data name="Interpolation.Linear" xml:space="preserve"><value>Lineær</value></data>
+  <data name="Interpolation.Cubic" xml:space="preserve"><value>Kubisk</value></data>
+  <data name="Interpolation.Sinc" xml:space="preserve"><value>Sinc</value></data>
+  <data name="Status.Dismiss" xml:space="preserve"><value>Lukk</value></data>
+  <data name="Status.Adding" xml:space="preserve"><value>Legger til …</value></data>
+  <data name="Status.NothingNew" xml:space="preserve"><value>Ingenting nytt å legge til: ingen spillbare moduler, eller de står allerede i spillelisten.</value></data>
+  <data name="Status.Scanning" xml:space="preserve"><value>Skanner … {0} filer, {1} moduler</value></data>
+  <data name="Status.Imported" xml:space="preserve"><value>Bibliotek: {0} moduler lagt til fra {1}.</value></data>
+  <data name="Status.ImportedFailed" xml:space="preserve"><value>{0} kunne ikke leses.</value></data>
+  <data name="Error.NotFound" xml:space="preserve"><value>Fant ikke «{0}».</value></data>
+  <data name="Error.Unsupported" xml:space="preserve"><value>«{0}» kunne ikke spilles.</value></data>
+  <data name="Error.ReadFailed" xml:space="preserve"><value>«{0}» kunne ikke leses.</value></data>
+  <data name="Nav.Library" xml:space="preserve"><value>BIBLIOTEK</value></data>
+  <data name="Nav.All" xml:space="preserve"><value>Alle moduler</value></data>
+  <data name="Nav.Favourites" xml:space="preserve"><value>Favoritter</value></data>
+  <data name="Nav.Recent" xml:space="preserve"><value>Nylig spilt</value></data>
+  <data name="Nav.MostPlayed" xml:space="preserve"><value>Mest spilt</value></data>
+  <data name="Nav.Formats" xml:space="preserve"><value>FORMATER</value></data>
+  <data name="Nav.AllFormats" xml:space="preserve"><value>Alle</value></data>
+  <data name="Nav.FormatsHint" xml:space="preserve"><value>MOD · S3M · XM · IT · MPTM · 669 · MTM · MED · OKT · AHX · HVL og mange flere.</value></data>
+  <data name="NowPlaying.Label" xml:space="preserve"><value>SPILLES NÅ</value></data>
+  <data name="NowPlaying.Hint" xml:space="preserve"><value>Slipp MOD-, S3M-, XM-, IT-, AHX- eller HVL-filer her</value></data>
+  <data name="Pattern.Empty" xml:space="preserve"><value>Slipp en modul her, eller åpne en fra biblioteket.</value></data>
+  <data name="Pattern.Channel" xml:space="preserve"><value>KAN</value></data>
+  <data name="Pattern.Muted" xml:space="preserve"><value>DEMPET</value></data>
+  <data name="Position.Detail" xml:space="preserve"><value>ORD {0:X2}  PAT {1:X2}  RAD {2:X2}  FART {3}  BPM {4:0}</value></data>
+  <data name="Orders.Label" xml:space="preserve"><value>ORDRELISTE</value></data>
+  <data name="Tab.Playlist" xml:space="preserve"><value>Spilleliste</value></data>
+  <data name="Tab.Library" xml:space="preserve"><value>Bibliotek</value></data>
+  <data name="Tab.Samples" xml:space="preserve"><value>Samples</value></data>
+  <data name="Tab.Info" xml:space="preserve"><value>Info</value></data>
+  <data name="Playlist.AddFolder" xml:space="preserve"><value>Legg til mappe</value></data>
+  <data name="Playlist.Clear" xml:space="preserve"><value>Tøm</value></data>
+  <data name="Playlist.Empty" xml:space="preserve"><value>Tom — slipp filer her</value></data>
+  <data name="Playlist.Summary" xml:space="preserve"><value>{0} moduler · {1}</value></data>
+  <data name="Menu.Play" xml:space="preserve"><value>Spill</value></data>
+  <data name="Menu.Remove" xml:space="preserve"><value>Fjern</value></data>
+  <data name="Menu.PlayNow" xml:space="preserve"><value>Spill nå</value></data>
+  <data name="Menu.AddToPlaylist" xml:space="preserve"><value>Legg til i spillelisten</value></data>
+  <data name="Menu.ToggleFavourite" xml:space="preserve"><value>Favoritt av/på</value></data>
+  <data name="Library.Favourite" xml:space="preserve"><value>Favoritt</value></data>
+  <data name="Library.Empty" xml:space="preserve"><value>Ingenting her ennå — bruk «Legg mappe til biblioteket».</value></data>
+  <data name="Library.NoMatches" xml:space="preserve"><value>Ingen treff.</value></data>
+  <data name="Library.Summary" xml:space="preserve"><value>{0} moduler</value></data>
+  <data name="Samples.Hint" xml:space="preserve"><value>Sample-navn skjuler ofte hilsener og beskjeder — vist nøyaktig slik de er lagret.</value></data>
+  <data name="Samples.Message" xml:space="preserve"><value>SANGMELDING</value></data>
+  <data name="Info.Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Info.Tracker" xml:space="preserve"><value>Tracker</value></data>
+  <data name="Info.Channels" xml:space="preserve"><value>Kanaler</value></data>
+  <data name="Info.Orders" xml:space="preserve"><value>Ordrer</value></data>
+  <data name="Info.Patterns" xml:space="preserve"><value>Patterns</value></data>
+  <data name="Info.Instruments" xml:space="preserve"><value>Instrumenter</value></data>
+  <data name="Info.Length" xml:space="preserve"><value>Lengde</value></data>
+  <data name="Info.File" xml:space="preserve"><value>Fil</value></data>
+  <data name="Dialog.OpenModules" xml:space="preserve"><value>Åpne moduler</value></data>
+  <data name="Dialog.ModuleFiles" xml:space="preserve"><value>Trackermoduler</value></data>
+  <data name="Dialog.AllFiles" xml:space="preserve"><value>Alle filer</value></data>
+  <data name="Dialog.AddPlaylistFolder" xml:space="preserve"><value>Legg en mappe til spillelisten</value></data>
+  <data name="Dialog.AddLibraryFolder" xml:space="preserve"><value>Legg en mappe til biblioteket</value></data>
+  <data name="Mini.Expand" xml:space="preserve"><value>Full visning</value></data>
+  <data name="About.Title" xml:space="preserve"><value>Om PatternHawk</value></data>
+  <data name="About.Version" xml:space="preserve"><value>Versjon {0}</value></data>
+  <data name="About.Author" xml:space="preserve"><value>Laget av</value></data>
+  <data name="About.Email" xml:space="preserve"><value>E-post</value></data>
+  <data name="About.License" xml:space="preserve"><value>Lisens</value></data>
+  <data name="About.LicenseValue" xml:space="preserve"><value>MIT — fritt å bruke, endre og dele.</value></data>
+  <data name="About.Website" xml:space="preserve"><value>Kildekode</value></data>
+  <data name="About.Thanks" xml:space="preserve"><value>Takk til alle scenemusikerne som laget disse modulene.</value></data>
+  <data name="About.ThirdParty" xml:space="preserve"><value>Tredjepartsprogramvare</value></data>
+  <data name="About.ThirdPartyIntro" xml:space="preserve"><value>PatternHawk bygger på disse prosjektene. Velg ett for å lese lisensen.</value></data>
+  <data name="About.Close" xml:space="preserve"><value>Lukk</value></data>
+  <data name="About.Copy" xml:space="preserve"><value>Kopier lisensteksten</value></data>
+  <data name="Third.PatternHawk" xml:space="preserve"><value>Dette programmet</value></data>
+  <data name="Third.libopenmpt" xml:space="preserve"><value>Spiller MOD, S3M, XM, IT og mange flere formater</value></data>
+  <data name="Third.mpg123" xml:space="preserve"><value>MP3-dekoding i libopenmpt (Windows-utgaven)</value></data>
+  <data name="Third.libogg" xml:space="preserve"><value>Ogg-container i libopenmpt (Windows-utgaven)</value></data>
+  <data name="Third.libvorbis" xml:space="preserve"><value>Vorbis-dekoding i libopenmpt (Windows-utgaven)</value></data>
+  <data name="Third.zlib" xml:space="preserve"><value>Komprimering i libopenmpt (Windows-utgaven)</value></data>
+  <data name="Third.HivelyTracker" xml:space="preserve"><value>Avspiller for AHX og HVL, portert til C#</value></data>
+  <data name="Third.SDL3" xml:space="preserve"><value>Lydutgang</value></data>
+  <data name="Third.SDL3-CS" xml:space="preserve"><value>Leverer SDL3-biblioteket</value></data>
+  <data name="Third.Avalonia" xml:space="preserve"><value>Brukergrensesnitt</value></data>
+  <data name="Third.SkiaSharp" xml:space="preserve"><value>Grafikk</value></data>
+  <data name="Third.HarfBuzzSharp" xml:space="preserve"><value>Tekstforming</value></data>
+  <data name="Third.Inter" xml:space="preserve"><value>Skrifttype</value></data>
+  <data name="Third.CommunityToolkit" xml:space="preserve"><value>MVVM-hjelpere</value></data>
+  <data name="Third.Mediator" xml:space="preserve"><value>Kommandoer og spørringer (CQRS)</value></data>
+  <data name="Third.Microsoft.Data.Sqlite" xml:space="preserve"><value>Tilgang til bibliotekdatabasen</value></data>
+  <data name="Third.SQLitePCLRaw" xml:space="preserve"><value>SQLite for .NET</value></data>
+  <data name="Third.SQLite" xml:space="preserve"><value>Bibliotekdatabase</value></data>
+  <data name="Third.Velopack" xml:space="preserve"><value>Installasjon og oppdateringer</value></data>
+  <data name="Third.dotnet" xml:space="preserve"><value>.NET-kjøretid</value></data>
+  <data name="Playlist.SummaryOne" xml:space="preserve"><value>1 modul · {1}</value></data>
+  <data name="Library.SummaryOne" xml:space="preserve"><value>1 modul</value></data>
+</root>
