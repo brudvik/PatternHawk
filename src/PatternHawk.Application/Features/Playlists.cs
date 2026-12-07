@@ -1,5 +1,6 @@
 using Mediator;
 using PatternHawk.Application.Abstractions;
+using PatternHawk.Application.Playback;
 using PatternHawk.Application.Services;
 using PatternHawk.Domain.Playlists;
 
@@ -30,6 +31,12 @@ public sealed record ClearPlaylist : ICommand;
 public sealed record SetRepeatMode(RepeatMode Mode) : ICommand;
 
 public sealed record SetShuffle(bool Shuffle) : ICommand;
+
+/// <summary>Opens the entry that follows the current one and queues it in the engine, for a gapless change.</summary>
+public sealed record QueueNext : ICommand;
+
+/// <summary>The engine went on to the queued module (<paramref name="Path"/>): the playlist follows.</summary>
+public sealed record ConfirmAdvance(string Path) : ICommand;
 
 // ---------- Queries ----------
 
@@ -110,6 +117,44 @@ public sealed class PlayNextHandler(IPlaylistStore store, ModuleService modules)
             if (result.Success || command.FromTrackEnd && store.Playlist.Repeat == RepeatMode.One) return result;
         }
         return PlayResult.Nothing;
+    }
+}
+
+public sealed class QueueNextHandler(IPlaylistStore store, ModuleService modules, IPlaybackEngine engine) : ICommandHandler<QueueNext>
+{
+    public async ValueTask<Unit> Handle(QueueNext command, CancellationToken ct)
+    {
+        string? path;
+        lock (store.Gate) path = engine.Snapshot.Module is null ? null : store.Playlist.PlanAdvance()?.FilePath;
+        if (path is null)
+        {
+            engine.Queue(null, null);
+            return Unit.Value;
+        }
+        if (string.Equals(engine.QueuedPath, path, StringComparison.OrdinalIgnoreCase)) return Unit.Value;
+        var decoder = await modules.OpenAsync(path, ct);
+        engine.Queue(decoder, decoder is null ? null : path); // a file that fails is left to PlayNext when the track ends
+        return Unit.Value;
+    }
+}
+
+public sealed class ConfirmAdvanceHandler(IPlaylistStore store, ModuleService modules) : ICommandHandler<ConfirmAdvance>
+{
+    public async ValueTask<Unit> Handle(ConfirmAdvance command, CancellationToken ct)
+    {
+        lock (store.Gate)
+        {
+            var entry = store.Playlist.Advance();
+            if (entry is null || !string.Equals(entry.FilePath, command.Path, StringComparison.OrdinalIgnoreCase))
+            {
+                // The list changed meanwhile: point at what is actually playing.
+                var index = store.Playlist.Entries.ToList().FindIndex(e => string.Equals(e.FilePath, command.Path, StringComparison.OrdinalIgnoreCase));
+                if (index >= 0) store.Playlist.Select(index);
+            }
+        }
+        await modules.MarkPlayedAsync(command.Path, ct);
+        await store.SaveAsync(ct);
+        return Unit.Value;
     }
 }
 

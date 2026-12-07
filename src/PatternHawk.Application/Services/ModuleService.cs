@@ -15,6 +15,24 @@ public sealed class ModuleService(
 {
     public bool IsSupported(string path) => registry.IsModuleName(path) || reader.IsArchive(path);
 
+    /// <summary>Opens a decoder for a file without playing it (to queue it), or null if it cannot be played.</summary>
+    public async Task<IModuleDecoder?> OpenAsync(string path, CancellationToken ct)
+    {
+        try
+        {
+            var file = await reader.ReadAsync(path, registry.IsModuleName, ct);
+            return registry.Open(file);
+        }
+        catch (Exception ex) when (ex is ModuleLoadException or IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Records that a queued module started playing by itself.</summary>
+    public async Task MarkPlayedAsync(string path, CancellationToken ct) =>
+        await repository.MarkPlayedAsync(path, time.GetUtcNow(), ct);
+
     /// <summary>Loads a file into the engine and records the play.</summary>
     public async Task<PlayResult> PlayAsync(string path, CancellationToken ct)
     {

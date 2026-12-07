@@ -8,6 +8,11 @@ namespace PatternHawk.Audio;
 /// Positions and channel levels are recorded per rendered chunk and published when that chunk
 /// is actually heard, so the pattern view and meters stay in sync with the sound.
 /// </summary>
+/// <remarks>
+/// A decoder can be queued (<see cref="Queue"/>): when the current one ends the engine goes straight on with it,
+/// without draining the sound card, so there is no gap. With <see cref="Crossfade"/> set, the queued module starts
+/// that long before the current one ends and the two are blended (equal power).
+/// </remarks>
 public sealed class PlaybackEngine : IPlaybackEngine
 {
     private const int ChunkFrames = 512;
@@ -21,16 +26,23 @@ public sealed class PlaybackEngine : IPlaybackEngine
     private readonly int _targetQueuedFrames;
 
     private readonly float[] _buffer = new float[ChunkFrames * 2];
+    private readonly float[] _nextBuffer = new float[ChunkFrames * 2];
     private readonly float[] _scope = new float[ScopeSize];
     private long _scopeWritten; // total mono samples written to the scope ring
 
-    private readonly (long EndFrame, PlaybackPosition Position, float[] Levels)[] _history =
-        new (long, PlaybackPosition, float[])[HistorySize];
+    private readonly (long EndFrame, PlaybackPosition Position, float[] Levels, ModuleInfo Info, string? Path)[] _history =
+        new (long, PlaybackPosition, float[], ModuleInfo, string?)[HistorySize];
     private int _historyCount;
     private int _historyHead;
 
     private IModuleDecoder? _decoder;
     private string? _filePath;
+    private (IModuleDecoder Decoder, string Path)? _next;
+    private (IModuleDecoder Decoder, string? Path)? _retired; // still heard for a moment after a gapless change
+    private bool _fading;
+    private long _fadeDone;
+    private long _fadeTotal;
+    private TimeSpan _crossfade;
     private readonly HashSet<int> _muted = [];
     private volatile PlaybackState _state = PlaybackState.Empty;
     private volatile bool _ending;
@@ -49,6 +61,41 @@ public sealed class PlaybackEngine : IPlaybackEngine
 
     public event EventHandler? TrackEnded;
 
+    public event EventHandler<string>? TrackAdvanced;
+
+    public string? QueuedPath
+    {
+        get
+        {
+            lock (_decoderLock) return _next?.Path;
+        }
+    }
+
+    public TimeSpan Crossfade
+    {
+        get
+        {
+            lock (_decoderLock) return _crossfade;
+        }
+        set
+        {
+            lock (_decoderLock) _crossfade = value < TimeSpan.Zero ? TimeSpan.Zero : value;
+        }
+    }
+
+    public void Queue(IModuleDecoder? decoder, string? filePath)
+    {
+        IModuleDecoder? dropped;
+        lock (_decoderLock)
+        {
+            dropped = _next?.Decoder;
+            _next = decoder is not null && filePath is not null ? (decoder, filePath) : null;
+            _fading = false;
+            decoder?.Apply(Options);
+        }
+        if (!ReferenceEquals(dropped, decoder)) dropped?.Dispose();
+    }
+
     public PlaybackSnapshot Snapshot => Volatile.Read(ref _snapshot);
 
     public RenderOptions Options { get; private set; } = RenderOptions.Default;
@@ -66,6 +113,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
         IModuleDecoder? old;
         lock (_decoderLock)
         {
+            DropQueue();
             old = _decoder;
             _decoder = decoder;
             _filePath = filePath;
@@ -117,6 +165,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
             if (_decoder is null) return;
             _sink.Pause();
             _decoder.Seek(TimeSpan.Zero);
+            CancelFade();
             ResetTimeline();
             _ending = false;
             _state = PlaybackState.Stopped;
@@ -130,6 +179,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
         {
             if (_decoder is null) return;
             _decoder.Seek(position);
+            CancelFade();
             ResetTimeline();
             _ending = false;
             PublishImmediate(_decoder.Position);
@@ -143,6 +193,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
         {
             Options = options;
             _decoder?.Apply(options);
+            _next?.Decoder.Apply(options);
         }
     }
 
@@ -163,13 +214,17 @@ public sealed class PlaybackEngine : IPlaybackEngine
 
     public PatternData? GetPattern(int pattern)
     {
-        lock (_decoderLock) return _decoder?.GetPattern(pattern);
+        lock (_decoderLock) return Heard()?.GetPattern(pattern);
     }
 
     public int GetOrderPattern(int order)
     {
-        lock (_decoderLock) return _decoder?.GetOrderPattern(order) ?? -1;
+        lock (_decoderLock) return Heard()?.GetOrderPattern(order) ?? -1;
     }
+
+    /// <summary>The decoder whose sound is heard now: the previous one for a moment after a gapless change.</summary>
+    private IModuleDecoder? Heard() =>
+        _retired is { } r && ReferenceEquals(_snapshot.Module, r.Decoder.Info) ? r.Decoder : _decoder;
 
     public int ReadScope(Span<float> destination)
     {
@@ -221,10 +276,53 @@ public sealed class PlaybackEngine : IPlaybackEngine
             }
 
             int frames;
+            string? advanced = null;
             lock (_decoderLock)
             {
                 if (_decoder is null || _state != PlaybackState.Playing) continue;
-                frames = _decoder.Render(_buffer, _sink.SampleRate);
+                var rate = _sink.SampleRate;
+                frames = _decoder.Render(_buffer, rate);
+
+                if (_next is { } next)
+                {
+                    if (!_fading && frames > 0 && _crossfade > TimeSpan.Zero && _decoder.Info.Duration > TimeSpan.Zero)
+                    {
+                        var remaining = (long)((_decoder.Info.Duration - _decoder.Position.Time).TotalSeconds * rate);
+                        if (remaining <= (long)(_crossfade.TotalSeconds * rate))
+                        {
+                            _fading = true;
+                            _fadeDone = 0;
+                            _fadeTotal = Math.Max(ChunkFrames, remaining + frames);
+                        }
+                    }
+                    if (_fading)
+                    {
+                        // Blend the two: the current one fades out as the next fades in.
+                        Array.Clear(_buffer, frames * 2, _buffer.Length - frames * 2);
+                        var incoming = next.Decoder.Render(_nextBuffer, rate);
+                        Array.Clear(_nextBuffer, incoming * 2, _nextBuffer.Length - incoming * 2);
+                        var length = Math.Max(frames, incoming);
+                        for (var i = 0; i < length; i++)
+                        {
+                            var p = Math.Min(1.0, (_fadeDone + i) / (double)_fadeTotal) * Math.PI / 2;
+                            var outGain = (float)Math.Cos(p);
+                            var inGain = (float)Math.Sin(p);
+                            _buffer[i * 2] = _buffer[i * 2] * outGain + _nextBuffer[i * 2] * inGain;
+                            _buffer[i * 2 + 1] = _buffer[i * 2 + 1] * outGain + _nextBuffer[i * 2 + 1] * inGain;
+                        }
+                        var ended = frames == 0;
+                        _fadeDone += length;
+                        frames = length;
+                        if (ended || _fadeDone >= _fadeTotal) advanced = SwitchToNext();
+                    }
+                    else if (frames == 0)
+                    {
+                        // Gapless: straight on with the next module.
+                        advanced = SwitchToNext();
+                        frames = _decoder.Render(_buffer, rate);
+                    }
+                }
+
                 if (frames > 0)
                 {
                     var channels = Math.Min(levels.Length, _decoder.Info.Channels);
@@ -250,8 +348,39 @@ public sealed class PlaybackEngine : IPlaybackEngine
                 _sink.Write(span);
                 _framesWritten += frames;
             }
+            if (advanced is not null) TrackAdvanced?.Invoke(this, advanced);
             PublishPlayed();
         }
+    }
+
+    /// <summary>Makes the queued decoder the current one; the old one stays until its sound has been heard.</summary>
+    private string SwitchToNext()
+    {
+        var (decoder, path) = _next!.Value;
+        _retired?.Decoder.Dispose();
+        _retired = (_decoder!, _filePath);
+        _decoder = decoder;
+        _filePath = path;
+        _next = null;
+        _fading = false;
+        _muted.Clear();
+        return path;
+    }
+
+    private void CancelFade()
+    {
+        if (!_fading) return;
+        _fading = false;
+        _next?.Decoder.Seek(TimeSpan.Zero);
+    }
+
+    private void DropQueue()
+    {
+        _next?.Decoder.Dispose();
+        _next = null;
+        _fading = false;
+        _retired?.Decoder.Dispose();
+        _retired = null;
     }
 
     private void Record(long endFrame, PlaybackPosition position, ReadOnlySpan<float> levels)
@@ -266,7 +395,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
         {
             _historyCount++;
         }
-        _history[index] = (endFrame, position, levels.ToArray());
+        _history[index] = (endFrame, position, levels.ToArray(), _decoder!.Info, _filePath);
     }
 
     /// <summary>Publishes the most recent recorded state whose audio has reached the speakers.</summary>
@@ -292,7 +421,12 @@ public sealed class PlaybackEngine : IPlaybackEngine
             var entry = _history[chosen];
             _historyHead = (_historyHead + drop) % HistorySize;
             _historyCount -= drop;
-            Volatile.Write(ref _snapshot, new PlaybackSnapshot(_state, _decoder.Info, _filePath, entry.Position, entry.Levels));
+            Volatile.Write(ref _snapshot, new PlaybackSnapshot(_state, entry.Info, entry.Path, entry.Position, entry.Levels));
+            if (_retired is { } r && !ReferenceEquals(entry.Info, r.Decoder.Info))
+            {
+                r.Decoder.Dispose();
+                _retired = null;
+            }
         }
     }
 
@@ -320,6 +454,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
         _thread.Join(TimeSpan.FromSeconds(1));
         lock (_decoderLock)
         {
+            DropQueue();
             _decoder?.Dispose();
             _decoder = null;
         }

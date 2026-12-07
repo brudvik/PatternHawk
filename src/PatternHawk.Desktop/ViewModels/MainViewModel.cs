@@ -116,12 +116,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _loopModule = s.Render.Loop;
         _effects = s.Effects;
         _scroller = s.Scroller;
+        _crossfadeSeconds = s.CrossfadeSeconds;
+        engine.Crossfade = TimeSpan.FromSeconds(s.CrossfadeSeconds);
         _artist = _loc.Get("NowPlaying.Hint");
         _scrollText = BuildScrollText(null);
         engine.Volume = s.Volume;
         engine.Apply(s.Render);
 
         engine.TrackEnded += (_, _) => Dispatcher.UIThread.Post(async () => await OnTrackEnded());
+        engine.TrackAdvanced += (_, path) => Dispatcher.UIThread.Post(async () => await OnTrackAdvanced(path));
         _loc.LanguageChanged += (_, _) => OnLanguageChanged();
 
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => Tick());
@@ -530,6 +533,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Report(await _mediator.Send(new PlayNext(FromTrackEnd: true)));
     }
 
+    /// <summary>The engine went straight on to the queued module: the playlist follows, and the one after is queued.</summary>
+    private async Task OnTrackAdvanced(string path)
+    {
+        await _mediator.Send(new ConfirmAdvance(path));
+        await RefreshPlaylistAsync();
+    }
+
+    // ---------------- Transition ----------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsGapless), nameof(IsCrossfadeShort), nameof(IsCrossfadeLong))]
+    private int _crossfadeSeconds;
+
+    public bool IsGapless => CrossfadeSeconds == 0;
+
+    public bool IsCrossfadeShort => CrossfadeSeconds is > 0 and <= 4;
+
+    public bool IsCrossfadeLong => CrossfadeSeconds > 4;
+
+    [RelayCommand]
+    private async Task ChangeCrossfade(string seconds)
+    {
+        if (!int.TryParse(seconds, out var value)) return;
+        CrossfadeSeconds = value;
+        await _mediator.Send(new SetCrossfade(value));
+    }
+
     // ---------------- Transport ----------------
 
     [RelayCommand]
@@ -582,6 +612,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var next = Repeat switch { RepeatMode.All => RepeatMode.One, RepeatMode.One => RepeatMode.Off, _ => RepeatMode.All };
         await _mediator.Send(new SetRepeatMode(next));
         Repeat = next;
+        await _mediator.Send(new QueueNext());
     }
 
     [RelayCommand]
@@ -589,6 +620,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         await _mediator.Send(new SetShuffle(!Shuffle));
         Shuffle = !Shuffle;
+        await _mediator.Send(new QueueNext());
     }
 
     [RelayCommand]
@@ -661,6 +693,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         PlaylistSummary = view.Items.Count == 0
             ? _loc.Get("Playlist.Empty")
             : _loc.Format(view.Items.Count == 1 ? "Playlist.SummaryOne" : "Playlist.Summary", view.Items.Count, Format(view.TotalDuration));
+        // Every change to what plays or to the list lands here: line up the next module for a gapless change.
+        await _mediator.Send(new QueueNext());
     }
 
     // ---------------- Library ----------------

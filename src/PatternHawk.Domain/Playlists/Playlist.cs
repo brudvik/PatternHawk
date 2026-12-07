@@ -19,6 +19,9 @@ public sealed class Playlist
     private readonly List<PlaylistEntry> _entries = [];
     private readonly Random _random;
     private readonly List<int> _history = [];
+    private int _planned = -1;
+    private RepeatMode _repeat = RepeatMode.All;
+    private bool _shuffle;
 
     public Playlist(Random? random = null) => _random = random ?? Random.Shared;
 
@@ -29,12 +32,29 @@ public sealed class Playlist
 
     public PlaylistEntry? Current => CurrentIndex >= 0 && CurrentIndex < _entries.Count ? _entries[CurrentIndex] : null;
 
-    public RepeatMode Repeat { get; set; } = RepeatMode.All;
+    public RepeatMode Repeat
+    {
+        get => _repeat;
+        set
+        {
+            _repeat = value;
+            _planned = -1;
+        }
+    }
 
-    public bool Shuffle { get; set; }
+    public bool Shuffle
+    {
+        get => _shuffle;
+        set
+        {
+            _shuffle = value;
+            _planned = -1;
+        }
+    }
 
     public int Add(PlaylistEntry entry)
     {
+        _planned = -1;
         _entries.Add(entry);
         return _entries.Count - 1;
     }
@@ -43,12 +63,14 @@ public sealed class Playlist
     {
         _entries.Clear();
         _history.Clear();
+        _planned = -1;
         CurrentIndex = -1;
     }
 
     public void RemoveAt(int index)
     {
         if (index < 0 || index >= _entries.Count) return;
+        _planned = -1;
         _entries.RemoveAt(index);
         _history.Clear();
         if (index < CurrentIndex) CurrentIndex--;
@@ -62,6 +84,7 @@ public sealed class Playlist
         _entries.RemoveAt(from);
         _entries.Insert(to, item);
         _history.Clear();
+        _planned = -1;
         if (CurrentIndex == from) CurrentIndex = to;
         else if (from < CurrentIndex && to >= CurrentIndex) CurrentIndex--;
         else if (from > CurrentIndex && to <= CurrentIndex) CurrentIndex++;
@@ -70,43 +93,65 @@ public sealed class Playlist
     public PlaylistEntry? Select(int index)
     {
         if (index < 0 || index >= _entries.Count) return null;
+        _planned = -1;
         if (CurrentIndex >= 0) _history.Add(CurrentIndex);
         CurrentIndex = index;
         return _entries[index];
     }
 
+    /// <summary>
+    /// The entry that will follow when the current one finishes on its own, decided now so it can be loaded ahead
+    /// (gapless playback). <see cref="Advance"/> then moves to exactly this entry, shuffle or not. Any change to the
+    /// list or its modes makes a new plan. Null when nothing follows.
+    /// </summary>
+    public PlaylistEntry? PlanAdvance()
+    {
+        if (_planned < 0 || _planned >= _entries.Count) _planned = AdvanceIndex();
+        return _planned >= 0 ? _entries[_planned] : null;
+    }
+
     /// <summary>The entry to play after the current one finished on its own (honours <see cref="Repeat"/>).</summary>
     public PlaylistEntry? Advance()
     {
-        if (_entries.Count == 0) return null;
-        if (Repeat == RepeatMode.One && Current is not null) return Current;
-        return Next(wrap: Repeat == RepeatMode.All);
+        var index = _planned >= 0 && _planned < _entries.Count ? _planned : AdvanceIndex();
+        _planned = -1;
+        if (index < 0) return null;
+        if (Repeat == RepeatMode.One && index == CurrentIndex) return Current;
+        return Select(index);
     }
 
     /// <summary>The next entry when the user asks for it; wraps around unless <paramref name="wrap"/> is false.</summary>
     public PlaylistEntry? Next(bool wrap = true)
     {
-        if (_entries.Count == 0) return null;
-        int next;
+        var index = NextIndex(wrap);
+        return index < 0 ? null : Select(index);
+    }
+
+    private int AdvanceIndex()
+    {
+        if (_entries.Count == 0) return -1;
+        if (Repeat == RepeatMode.One && Current is not null) return CurrentIndex;
+        return NextIndex(wrap: Repeat == RepeatMode.All);
+    }
+
+    private int NextIndex(bool wrap)
+    {
+        if (_entries.Count == 0) return -1;
         if (Shuffle && _entries.Count > 1)
         {
+            int next;
             do next = _random.Next(_entries.Count); while (next == CurrentIndex);
+            return next;
         }
-        else
-        {
-            next = CurrentIndex + 1;
-            if (next >= _entries.Count)
-            {
-                if (!wrap) return null;
-                next = 0;
-            }
-        }
-        return Select(next);
+        var following = CurrentIndex + 1;
+        if (following < _entries.Count) return following;
+        return wrap ? 0 : -1;
     }
 
     public PlaylistEntry? Previous()
     {
         if (_entries.Count == 0) return null;
+        _planned = -1;
         if (Shuffle && _history.Count > 0)
         {
             var last = _history[^1];

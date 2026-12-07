@@ -65,6 +65,21 @@ public interface IPlaybackEngine : IDisposable
     /// <summary>The pattern played at an order position of the current module, or -1.</summary>
     int GetOrderPattern(int order);
 
-    /// <summary>Raised on the audio thread when the module has finished (not looping).</summary>
+    /// <summary>Raised on the audio thread when the module has finished (not looping) and nothing was queued.</summary>
     event EventHandler? TrackEnded;
+
+    /// <summary>
+    /// Queues the module to play when the current one ends, without a gap (or blended, see <see cref="Crossfade"/>).
+    /// Takes ownership of <paramref name="decoder"/>; null clears the queue. <see cref="Load"/> clears it too.
+    /// </summary>
+    void Queue(IModuleDecoder? decoder, string? filePath);
+
+    /// <summary>The file queued to play next, or null.</summary>
+    string? QueuedPath { get; }
+
+    /// <summary>How long the queued module overlaps the end of the current one; zero for a plain gapless change.</summary>
+    TimeSpan Crossfade { get; set; }
+
+    /// <summary>Raised on the audio thread when the engine moved on to the queued module; the argument is its path.</summary>
+    event EventHandler<string>? TrackAdvanced;
 }

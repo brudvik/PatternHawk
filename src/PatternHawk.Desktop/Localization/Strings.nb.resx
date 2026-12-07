@@ -171,4 +171,9 @@
   <data name="Scroller.Everything" xml:space="preserve"><value>Alt</value></data>
   <data name="Scroller.SmartTip" xml:space="preserve"><value>Viser meldingen og samplenavnene når de sier noe, og bare tittel og fakta når det bare er instrumentnavn</value></data>
   <data name="Scroller.Facts" xml:space="preserve"><value>{0}  ·  {1} KANALER  ·  {2}</value></data>
+  <data name="Menu.TransitionHeader" xml:space="preserve"><value>OVERGANG</value></data>
+  <data name="Transition.Gapless" xml:space="preserve"><value>Sømløs</value></data>
+  <data name="Transition.Short" xml:space="preserve"><value>Tone 3 s</value></data>
+  <data name="Transition.Long" xml:space="preserve"><value>Tone 8 s</value></data>
+  <data name="Transition.GaplessTip" xml:space="preserve"><value>Modulene følger hverandre uten pause. Toning lar den neste starte mens den forrige slutter.</value></data>
 </root>

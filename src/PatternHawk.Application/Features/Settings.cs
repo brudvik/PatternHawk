@@ -30,6 +30,20 @@ public sealed class SetSceneEffectsHandler(ISettingsStore settings) : ICommandHa
     }
 }
 
+/// <summary>How one module goes over into the next: 0 is gapless, otherwise the seconds they overlap.</summary>
+public sealed record SetCrossfade(int Seconds) : ICommand;
+
+public sealed class SetCrossfadeHandler(ISettingsStore settings, Playback.IPlaybackEngine engine) : ICommandHandler<SetCrossfade>
+{
+    public async ValueTask<Unit> Handle(SetCrossfade command, CancellationToken ct)
+    {
+        var seconds = Math.Clamp(command.Seconds, 0, 30);
+        engine.Crossfade = TimeSpan.FromSeconds(seconds);
+        await settings.SaveAsync(settings.Current with { CrossfadeSeconds = seconds }, ct);
+        return Unit.Value;
+    }
+}
+
 /// <summary>Saves what the sine scroller shows.</summary>
 public sealed record SetScrollerMode(ScrollerMode Mode) : ICommand;
 

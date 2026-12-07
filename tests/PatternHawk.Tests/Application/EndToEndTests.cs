@@ -85,6 +85,25 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task The_next_entry_is_queued_and_played_without_a_gap()
+    {
+        await _mediator.Send(new AddToPlaylist([Music], PlayFirstAdded: true));
+        await _mediator.Send(new QueueNext());
+        Assert.EndsWith("mod.second", _engine.QueuedPath);
+
+        var advanced = new TaskCompletionSource<string>();
+        _engine.TrackAdvanced += (_, path) => advanced.TrySetResult(path);
+        await _mediator.Send(new SeekPlayback(TimeSpan.FromSeconds(7.5)));
+        var path = await advanced.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(PlaybackState.Playing, _engine.Snapshot.State);
+
+        await _mediator.Send(new ConfirmAdvance(path));
+        Assert.Equal(1, (await _mediator.Send(new GetPlaylist())).CurrentIndex);
+        await _mediator.Send(new QueueNext());
+        Assert.EndsWith("third.zip", _engine.QueuedPath);
+    }
+
+    [Fact]
     public async Task Transport_commands_drive_the_engine()
     {
         var play = await _mediator.Send(new PlayFile(Path.Combine(Music, "third.zip")));

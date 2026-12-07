@@ -99,7 +99,8 @@ public sealed record AppSettings(
     bool MiniMode = false,
     string? Language = null,
     SceneEffects Effects = SceneEffects.Subtle,
-    ScrollerMode Scroller = ScrollerMode.Smart)
+    ScrollerMode Scroller = ScrollerMode.Smart,
+    int CrossfadeSeconds = 0)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

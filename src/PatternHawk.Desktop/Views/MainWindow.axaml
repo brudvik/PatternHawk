@@ -145,6 +145,21 @@
                                 Command="{Binding ChangeScrollerCommand}" CommandParameter="Everything" />
                       </UniformGrid>
                     </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                      <PathIcon Data="{StaticResource IconFade}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
+                      <TextBlock Classes="label" Text="{l:Tr Menu.TransitionHeader}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="segments">
+                      <UniformGrid Columns="3">
+                        <Button Classes="segment" Classes.selected="{Binding IsGapless}" Content="{l:Tr Transition.Gapless}"
+                                Command="{Binding ChangeCrossfadeCommand}" CommandParameter="0"
+                                ToolTip.Tip="{l:Tr Transition.GaplessTip}" />
+                        <Button Classes="segment" Classes.selected="{Binding IsCrossfadeShort}" Content="{l:Tr Transition.Short}"
+                                Command="{Binding ChangeCrossfadeCommand}" CommandParameter="3" />
+                        <Button Classes="segment" Classes.selected="{Binding IsCrossfadeLong}" Content="{l:Tr Transition.Long}"
+                                Command="{Binding ChangeCrossfadeCommand}" CommandParameter="8" />
+                      </UniformGrid>
+                    </Border>
                     <Border Height="1" Background="{StaticResource BorderBrush}" Margin="-14,4" />
                     <Button Classes="menuitem" Click="OnDemoClick" AutomationProperties.Name="{l:Tr Menu.DemoMode}">
                       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">

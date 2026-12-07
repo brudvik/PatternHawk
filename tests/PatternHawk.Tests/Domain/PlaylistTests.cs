@@ -69,4 +69,30 @@ public class PlaylistTests
             Assert.NotEqual(before, p.CurrentIndex);
         }
     }
+
+    [Fact]
+    public void The_planned_entry_is_the_one_advanced_to_even_on_shuffle()
+    {
+        var p = WithThree();
+        p.Shuffle = true;
+        p.Select(0);
+        var planned = p.PlanAdvance();
+        Assert.Same(planned, p.PlanAdvance()); // decided once
+        Assert.Same(planned, p.Advance());
+    }
+
+    [Fact]
+    public void Changing_the_list_makes_a_new_plan()
+    {
+        var p = WithThree();
+        p.Select(0);
+        Assert.Equal("b", p.PlanAdvance()!.Title);
+        p.Move(2, 1);
+        Assert.Equal("c", p.PlanAdvance()!.Title);
+        p.Repeat = RepeatMode.One;
+        Assert.Equal("a", p.PlanAdvance()!.Title);
+        p.Repeat = RepeatMode.Off;
+        p.Select(2);
+        Assert.Null(p.PlanAdvance());
+    }
 }
