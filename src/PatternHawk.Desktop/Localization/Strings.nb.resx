@@ -128,4 +128,40 @@
   <data name="Third.dotnet" xml:space="preserve"><value>.NET-kjøretid</value></data>
   <data name="Playlist.SummaryOne" xml:space="preserve"><value>1 modul · {1}</value></data>
   <data name="Library.SummaryOne" xml:space="preserve"><value>1 modul</value></data>
+  <data name="Caption.Minimize" xml:space="preserve"><value>Minimer</value></data>
+  <data name="Caption.Maximize" xml:space="preserve"><value>Maksimer</value></data>
+  <data name="Caption.Restore" xml:space="preserve"><value>Gjenopprett</value></data>
+  <data name="Caption.Close" xml:space="preserve"><value>Lukk</value></data>
+  <data name="Menu.LanguageHeader" xml:space="preserve"><value>SPRÅK</value></data>
+  <data name="Menu.EffectsHeader" xml:space="preserve"><value>SCENEEFFEKTER</value></data>
+  <data name="Effects.Off" xml:space="preserve"><value>Av</value></data>
+  <data name="Effects.Subtle" xml:space="preserve"><value>Diskret</value></data>
+  <data name="Effects.Strong" xml:space="preserve"><value>Kraftig</value></data>
+  <data name="Menu.DemoMode" xml:space="preserve"><value>Demomodus</value></data>
+  <data name="Menu.DemoModeKey" xml:space="preserve"><value>F11</value></data>
+  <data name="Demo.Plasma" xml:space="preserve"><value>Plasma</value></data>
+  <data name="Demo.Tunnel" xml:space="preserve"><value>Warp-tunnel</value></data>
+  <data name="Demo.Rotozoom" xml:space="preserve"><value>Rotozoomer</value></data>
+  <data name="Demo.Copper" xml:space="preserve"><value>Copper-barer</value></data>
+  <data name="Demo.Hint" xml:space="preserve"><value>Esc  avslutt   ·   ← →  effekt   ·   P  pattern   ·   Mellomrom  spill/pause</value></data>
+  <data name="Scroller.Idle" xml:space="preserve"><value>PATTERNHAWK ER KLAR TIL Å ROCKE   ***   SLIPP EN MODUL PÅ MEG, SÅ FESTER VI SOM I 1993</value></data>
+  <data name="Scroller.Presents" xml:space="preserve"><value>PATTERNHAWK PRESENTERER STOLT</value></data>
+  <data name="Scroller.TitleBy" xml:space="preserve"><value>{0}  AV  {1}</value></data>
+  <data name="Scroller.Greetings" xml:space="preserve"><value>HILSENER TIL ALLE SCENERE SOM NOEN GANG HAR TRACKET EN LÅT, SPREDD EN DISKETT ELLER VÆRT VÅKEN HELE NATTA PÅ ET PARTY   ***   HOLD SCENEN I LIVE!</value></data>
+  <data name="Demo.Twister" xml:space="preserve"><value>Twister</value></data>
+  <data name="Demo.Interference" xml:space="preserve"><value>Interferensringer</value></data>
+  <data name="Demo.Metaballs" xml:space="preserve"><value>Metaballs</value></data>
+  <data name="Demo.Fire" xml:space="preserve"><value>Ild</value></data>
+  <data name="Demo.Kaleidoscope" xml:space="preserve"><value>Kalejdoskop</value></data>
+  <data name="Demo.VectorBalls" xml:space="preserve"><value>Vektorballer</value></data>
+  <data name="Palette.PatternHawk" xml:space="preserve"><value>PatternHawk</value></data>
+  <data name="Palette.Sunset" xml:space="preserve"><value>Solnedgang</value></data>
+  <data name="Palette.Ocean" xml:space="preserve"><value>Hav</value></data>
+  <data name="Palette.Complement" xml:space="preserve"><value>Komplement</value></data>
+  <data name="Palette.Triad" xml:space="preserve"><value>Triade</value></data>
+  <data name="Palette.IceFire" xml:space="preserve"><value>Is og ild</value></data>
+  <data name="Palette.Chrome" xml:space="preserve"><value>Krom</value></data>
+  <data name="Demo.HawkSwarm" xml:space="preserve"><value>Haukesverm</value></data>
+  <data name="Demo.SpectrumTerrain" xml:space="preserve"><value>Spekterlandskap</value></data>
+  <data name="Demo.LiquidChrome" xml:space="preserve"><value>Flytende krom</value></data>
 </root>

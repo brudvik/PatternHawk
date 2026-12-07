@@ -17,3 +17,15 @@ public sealed class SetLanguageHandler(ISettingsStore settings) : ICommandHandle
         return Unit.Value;
     }
 }
+
+/// <summary>Saves how much demoscene is shown behind the pattern view.</summary>
+public sealed record SetSceneEffects(SceneEffects Effects) : ICommand;
+
+public sealed class SetSceneEffectsHandler(ISettingsStore settings) : ICommandHandler<SetSceneEffects>
+{
+    public async ValueTask<Unit> Handle(SetSceneEffects command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with { Effects = command.Effects }, ct);
+        return Unit.Value;
+    }
+}

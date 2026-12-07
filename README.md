@@ -5,27 +5,144 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/brudvik/PatternHawk/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/brudvik/PatternHawk?sort=semver"></a>
+  <a href="https://github.com/brudvik/PatternHawk/actions/workflows/release.yml"><img alt="Release build" src="https://github.com/brudvik/PatternHawk/actions/workflows/release.yml/badge.svg"></a>
+  <a href="https://github.com/brudvik/PatternHawk/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/brudvik/PatternHawk/total"></a>
+  <a href="LICENSE"><img alt="Licence" src="https://img.shields.io/github/license/brudvik/PatternHawk"></a>
+  <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4">
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-blue">
+</p>
+
+<p align="center">
+  <b>A modern player for tracker music.</b><br>
+  MOD, S3M, XM, IT, MPTM, AHX, HVL and everything else libopenmpt understands, with a live pattern view,
+  instant library search, a mini player — and a demoscene that plays along.<br>
+  Think Winamp, rebuilt for the pattern view generation.
+</p>
+
+<p align="center">
+  <img alt="PatternHawk playing a module, with the scene behind the pattern view" src="docs/screenshots/player.png" width="860">
+</p>
+
 # PatternHawk
 
-A modern player for tracker modules — MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT, AHX, HVL and
-everything else libopenmpt understands — for Windows, Linux and macOS. Think Winamp, rebuilt for the
-pattern view generation.
+PatternHawk plays the music of the Amiga and PC demoscene the way it was written: you see every note, effect and
+channel as it plays, centred on the playing row. Your modules go into a library you can search by title, artist,
+file name, sample names and song message. And when you want the full experience, press F11: demo mode turns the
+screen into a demo, with thirteen effects that follow the music.
 
-Design: https://claude.ai/artifact/Qoj3SJ4rXBDHWZL1ZLkTX8
+Runs on Windows, Linux and macOS, and updates itself. Download it from
+[Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
 ## Features
 
-- Live pattern view (playing row centred), per-channel level meters, oscilloscope and spectrum
-- Click a channel header (or press 1–9) to mute it
-- Playlist with repeat (all/one/off) and shuffle, saved between runs
-- Library with folder import and instant search (FTS5) over title, artist, file name, sample names and song message;
-  views for favourites, recently and most played; filter by format
-- Sample/instrument names and song message — where the scene hid its greetings
-- Resampling (none/linear/cubic/sinc), Amiga filter emulation, stereo separation, loop
-- Zip archives, Amiga-style names (`mod.songname`), drag and drop, mini mode (Ctrl+M)
-- Norwegian and English user interface, switched live from the menu (☰ → Language)
-- About dialog with the licence texts of every component the app ships
-- Self-updating releases with Velopack
+### Pattern view, scopes and the scene behind it
+
+<table>
+  <tr>
+    <td width="55%">
+      <ul>
+        <li>Live pattern view with the playing row centred, per-channel level meters, oscilloscope and spectrum</li>
+        <li>Click a channel header (or press 1–9) to mute it</li>
+        <li>A demoscene layer behind the pattern view — 3D starfield, a sine scroller with the module's sample names
+            and song message, and the playing row lit like an Amiga copper bar — all following the music</li>
+        <li>Off, subtle or strong, from the menu</li>
+      </ul>
+    </td>
+    <td width="45%"><img alt="Menu with language, scene effects, demo mode and About" src="docs/screenshots/menu.png" width="300"></td>
+  </tr>
+</table>
+
+### Demo mode (F11)
+
+<p align="center">
+  <img alt="Demo mode: the hawk swarm has gathered into the PatternHawk hawk" src="docs/screenshots/demo-hawk-swarm.jpg" width="860">
+</p>
+
+Full screen, thirteen parts, each with its own colour palette. It opens with the **hawk swarm**: three thousand
+glowing particles riding a flow field, which fly together into the PatternHawk hawk, shimmer on the beat, and burst
+apart again. ← → change part, P shows the pattern on top, Space pauses, Esc leaves.
+
+<table>
+  <tr>
+    <td align="center"><img alt="Spectrum terrain" src="docs/screenshots/demo-spectrum-terrain.jpg" width="200"><br><sub>Spectrum terrain</sub></td>
+    <td align="center"><img alt="Liquid chrome" src="docs/screenshots/demo-liquid-chrome.jpg" width="200"><br><sub>Liquid chrome</sub></td>
+    <td align="center"><img alt="Warp tunnel" src="docs/screenshots/demo-warp-tunnel.jpg" width="200"><br><sub>Warp tunnel</sub></td>
+    <td align="center"><img alt="Vector balls" src="docs/screenshots/demo-vector-balls.jpg" width="200"><br><sub>Vector balls</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img alt="Twister" src="docs/screenshots/demo-twister.jpg" width="200"><br><sub>Twister</sub></td>
+    <td align="center"><img alt="Rotozoomer" src="docs/screenshots/demo-rotozoomer.jpg" width="200"><br><sub>Rotozoomer</sub></td>
+    <td align="center"><img alt="Metaballs" src="docs/screenshots/demo-metaballs.jpg" width="200"><br><sub>Metaballs</sub></td>
+    <td align="center"><img alt="Interference rings" src="docs/screenshots/demo-interference.jpg" width="200"><br><sub>Interference rings</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img alt="Plasma" src="docs/screenshots/demo-plasma.jpg" width="200"><br><sub>Plasma</sub></td>
+    <td align="center"><img alt="Copper bars" src="docs/screenshots/demo-copper-bars.jpg" width="200"><br><sub>Copper bars</sub></td>
+    <td align="center"><img alt="Fire" src="docs/screenshots/demo-fire.jpg" width="200"><br><sub>Fire</sub></td>
+    <td align="center"><img alt="Kaleidoscope" src="docs/screenshots/demo-kaleidoscope.jpg" width="200"><br><sub>Kaleidoscope</sub></td>
+  </tr>
+</table>
+
+- The **spectrum terrain** is a synthwave landscape made of the music's spectrum over the last few seconds;
+  **liquid chrome** is ray marched drops of mirror metal. Both are PatternHawk originals.
+- 90s looks, drawn the way today's machines can: full resolution and high DPI, shaders sampled several times per
+  pixel for smooth edges, bloom, dithered gradients. Without a GPU it draws at a lower resolution.
+- Seven colour palettes, all worked out from the PatternHawk amber and cyan, fading into each other.
+- The sine scroller draws its letters from a font sheet, the way the old scrollers did — and you can paint your own
+  (see [Demo mode: font and palettes](#demo-mode-font-and-palettes)).
+
+### Library, playlist and mini player
+
+<table>
+  <tr>
+    <td width="55%">
+      <ul>
+        <li>Library with folder import and instant search (FTS5) over title, artist, file name, sample names and
+            song message; views for favourites, recently and most played; filter by format</li>
+        <li>Playlist with repeat (all/one/off) and shuffle, saved between runs</li>
+        <li>Sample and instrument names and the song message — where the scene hid its greetings</li>
+        <li>Zip archives, Amiga-style names (<code>mod.songname</code>), drag and drop</li>
+        <li>Mini player (Ctrl+M) that stays out of the way</li>
+      </ul>
+    </td>
+    <td width="45%"><img alt="Mini player" src="docs/screenshots/mini-player.png" width="340"></td>
+  </tr>
+</table>
+
+### Sound
+
+- Resampling: none, linear, cubic or sinc; Amiga filter emulation; stereo separation; loop
+- libopenmpt for MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and about sixty more formats
+- AHX and HVL played by PatternHawk's own C# port of the HivelyTracker replayer, bit-exact with the original
+
+### And also
+
+<table>
+  <tr>
+    <td width="55%">
+      <ul>
+        <li>English and Norwegian user interface, switched live from the menu</li>
+        <li>Its own title bar, drawn to match the rest of the design</li>
+        <li>About dialog with the licence text of every component the app ships</li>
+        <li>Self-updating releases with Velopack</li>
+      </ul>
+    </td>
+    <td width="45%"><img alt="About PatternHawk, with third-party licences" src="docs/screenshots/about.png" width="380"></td>
+  </tr>
+</table>
+
+### Keyboard
+
+| Key | Action |
+| --- | --- |
+| Space | Play / pause |
+| Ctrl+← / Ctrl+→ | Previous / next module |
+| 1–9 | Mute or unmute a channel |
+| Ctrl+M | Mini player |
+| F11 | Demo mode |
+| ← → · P · Esc | In demo mode: change part · pattern on top · leave |
 
 ## Architecture
 
@@ -94,6 +211,22 @@ Installed apps check https://github.com/brudvik/PatternHawk for updates at start
 "Update ready – restart". Another feed: build with `-UpdateFeed <url>` or set `PATTERNHAWK_UPDATE_URL`.
 When run from the IDE (not installed by Velopack) updating is off.
 
+## Demo mode: font and palettes
+
+The scroller font is `src/PatternHawk.Desktop/Assets/Scroller/font.png`, a grid of letters, with its layout in
+`font.json` beside it: cell size, columns, baseline, cap height and the characters in the order they appear. Each
+letter is as wide as its pixels. Lower case falls back to the capitals, and accented letters to the plain ones.
+
+- Paint the sheet in grey and PatternHawk colours it with the current palette (`"colorize": true`), or paint it in
+  your own colours and set `"colorize": false`.
+- A small pixel font (say 16 × 16 cells) is scaled up sharp; a large sheet is scaled smoothly.
+- The built-in sheet is made from Inter Bold. To make it again:
+  `$env:PATTERNHAWK_EXPORT_FONT = (Get-Location); dotnet test --filter Export_scroller_font`.
+
+The palettes are in `Scene/ScenePalette.cs`, worked out from the brand amber and cyan in HSL (analogous,
+complementary, triad and more). The shader effects are SkSL in `Scene/Shaders.cs`; the hawk swarm, spectrum
+terrain and vector balls are drawn with SkiaSharp on the CPU.
+
 ## Languages
 
 All user interface text lives in `src/PatternHawk.Desktop/Localization`: `Strings.resx` (English) and
@@ -107,6 +240,8 @@ add `Strings.<code>.resx`, list the code in `Loc.Languages`, `SetLanguageHandler
 
 The logo, mark and icons are in `assets/` (dark and light variants). `build/tools/import-brand.ps1`
 turns them into the app's `Assets/Brand.axaml` (vector logos), `.ico`, `.icns`, `.png` and installer splash.
+
+Design: https://claude.ai/artifact/Qoj3SJ4rXBDHWZL1ZLkTX8
 
 ## Licences
 

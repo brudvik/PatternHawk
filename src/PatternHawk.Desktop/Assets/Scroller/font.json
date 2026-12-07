@@ -1,0 +1,10 @@
+{
+  "cellWidth": 96,
+  "cellHeight": 96,
+  "columns": 16,
+  "baseline": 77,
+  "characters": " !\u0022#$%\u0026\u0027()*\u002B,-./0123456789:;\u003C=\u003E?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_\u00C6\u00D8\u00C5\u00C4\u00D6\u00DC\u00C9",
+  "colorize": true,
+  "capHeight": 52,
+  "cap": 52
+}

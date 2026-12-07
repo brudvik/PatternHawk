@@ -10,6 +10,7 @@ using PatternHawk.Application.Playback;
 using PatternHawk.Application.Services;
 using PatternHawk.Audio;
 using PatternHawk.Desktop.Localization;
+using PatternHawk.Desktop.Scene;
 using PatternHawk.Desktop.Services;
 using PatternHawk.Domain.Playlists;
 using DecoderAmigaFilter = PatternHawk.Application.Decoding.AmigaFilter;
@@ -71,6 +72,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly IPlaybackEngine _engine;
     private readonly UpdateService _updates;
     private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _demoTimer;
+    private readonly DispatcherTimer _paletteTimer;
     private readonly SpectrumAnalyzer _analyzer = new(2048, 32);
     private readonly float[] _scopeBuffer = new float[2048];
     private readonly HashSet<int> _muted = [];
@@ -110,7 +113,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _amigaFilter = s.Render.AmigaFilter != DecoderAmigaFilter.Off;
         _stereoSeparation = s.Render.StereoSeparationPercent;
         _loopModule = s.Render.Loop;
+        _effects = s.Effects;
         _artist = _loc.Get("NowPlaying.Hint");
+        _scrollText = BuildScrollText(null);
         engine.Volume = s.Volume;
         engine.Apply(s.Render);
 
@@ -119,6 +124,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(16), DispatcherPriority.Render, (_, _) => Tick());
         _timer.Start();
+        _demoTimer = new DispatcherTimer(TimeSpan.FromSeconds(24), DispatcherPriority.Background, (_, _) => NextDemoEffect());
+        // Behind the pattern view the colours change now and then, slowly.
+        _paletteTimer = new DispatcherTimer(TimeSpan.FromSeconds(90), DispatcherPriority.Background, (_, _) =>
+        {
+            if (!IsDemoMode) PaletteIndex = (PaletteIndex + 1) % ScenePalette.All.Count;
+        });
+        _paletteTimer.Start();
     }
 
     public IDialogService? Dialogs { get; set; }
@@ -143,9 +155,136 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(RepeatLabel));
         if (_shownModule is null) Artist = _loc.Get("NowPlaying.Hint");
         else BuildInfoRows(_shownModule);
+        ScrollText = BuildScrollText(_shownModule);
+        OnPropertyChanged(nameof(DemoEffectName));
         StatusMessage = null;
         _ = RefreshPlaylistAsync();
         _ = RefreshLibraryAsync();
+    }
+
+    // ---------------- Demoscene ----------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SceneMode), nameof(SceneBehind), nameof(IsEffectsOff), nameof(IsEffectsSubtle), nameof(IsEffectsStrong))]
+    private SceneEffects _effects;
+
+    [ObservableProperty] private string _scrollText;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowFullView))]
+    private bool _isDemoMode;
+    [ObservableProperty] private bool _showDemoPattern;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DemoEffectName))]
+    private DemoEffect _demoEffect;
+
+    /// <summary>What the layer behind the pattern view shows.</summary>
+    public SceneMode SceneMode => Effects switch
+    {
+        SceneEffects.Subtle => SceneMode.Subtle,
+        SceneEffects.Strong => SceneMode.Strong,
+        _ => SceneMode.Off,
+    };
+
+    public bool SceneBehind => Effects != SceneEffects.Off;
+
+    public bool IsEffectsOff => Effects == SceneEffects.Off;
+
+    public bool IsEffectsSubtle => Effects == SceneEffects.Subtle;
+
+    public bool IsEffectsStrong => Effects == SceneEffects.Strong;
+
+    public string DemoEffectName => _loc.Get("Demo." + DemoEffect) + "  ·  " + _loc.Get("Palette." + ScenePalette.All[PaletteIndex].Key);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DemoEffectName))]
+    private int _paletteIndex;
+
+    [RelayCommand]
+    private async Task ChangeEffects(string level)
+    {
+        if (!Enum.TryParse<SceneEffects>(level, out var effects)) return;
+        Effects = effects;
+        await _mediator.Send(new SetSceneEffects(effects));
+    }
+
+    [RelayCommand]
+    private void ToggleDemoMode()
+    {
+        if (!IsDemoMode && IsMiniMode) IsMiniMode = false;
+        IsDemoMode = !IsDemoMode;
+    }
+
+    partial void OnIsDemoModeChanged(bool value)
+    {
+        if (value)
+        {
+            // Every show opens with the hawk swarm in the PatternHawk colours.
+            DemoEffect = default;
+            PaletteIndex = 0;
+            _demoTimer.Start();
+        }
+        else
+        {
+            _demoTimer.Stop();
+        }
+    }
+
+    [RelayCommand]
+    private void NextDemoEffect() => StepDemoEffect(1);
+
+    [RelayCommand]
+    private void PreviousDemoEffect() => StepDemoEffect(-1);
+
+    private void StepDemoEffect(int step)
+    {
+        var all = Enum.GetValues<DemoEffect>();
+        DemoEffect = all[(Array.IndexOf(all, DemoEffect) + step + all.Length) % all.Length];
+        // Every part gets new colours; seven palettes over ten effects, so the pairs keep changing.
+        PaletteIndex = (PaletteIndex + (step > 0 ? 1 : ScenePalette.All.Count - 1)) % ScenePalette.All.Count;
+        if (IsDemoMode)
+        {
+            _demoTimer.Stop();
+            _demoTimer.Start();
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleDemoPattern() => ShowDemoPattern = !ShowDemoPattern;
+
+    /// <summary>
+    /// The scroller text, the way demos did it: who presents what, then the sample names and song message,
+    /// where the musicians hid their greetings, then our own greetings.
+    /// </summary>
+    private string BuildScrollText(ModuleInfo? m)
+    {
+        const string sep = "   ***   ";
+        var parts = new List<string>();
+        if (m is null)
+        {
+            parts.Add(_loc.Get("Scroller.Idle"));
+        }
+        else
+        {
+            parts.Add(_loc.Get("Scroller.Presents"));
+            var title = m.Title.Trim().Length > 0 ? m.Title.Trim() : Path.GetFileNameWithoutExtension(_shownPath ?? "");
+            var by = m.Artist.Trim();
+            parts.Add(by.Length > 0 ? _loc.Format("Scroller.TitleBy", title, by) : title);
+            var names = m.InstrumentNames.Concat(m.SampleNames)
+                .Select(Clean).Where(n => n.Length > 1).Distinct().ToList();
+            if (names.Count > 0) parts.Add(string.Join("  ·  ", names));
+            var message = Clean(m.Message);
+            if (message.Length > 0) parts.Add(message);
+        }
+        parts.Add(_loc.Get("Scroller.Greetings"));
+        var text = string.Join(sep, parts) + sep;
+        return text.Length > 6000 ? text[..6000] + sep : text;
+
+        static string Clean(string s)
+        {
+            var chars = s.Select(c => char.IsControl(c) ? ' ' : c).ToArray();
+            return string.Join(' ', new string(chars).Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        }
     }
 
     [RelayCommand]
@@ -195,7 +334,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private int _stereoSeparation;
     [ObservableProperty] private bool _loopModule;
     [ObservableProperty] private double _volume;
-    [ObservableProperty] private bool _isMiniMode;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowFullView))]
+    private bool _isMiniMode;
+
+    /// <summary>The normal window: not shrunk to the mini player and not hidden behind demo mode.</summary>
+    public bool ShowFullView => !IsMiniMode && !IsDemoMode;
 
     partial void OnSelectedInterpolationChanged(LocalizedItem<InterpolationMode> value) => _ = ApplyRenderAsync();
     partial void OnAmigaFilterChanged(bool value) => _ = ApplyRenderAsync();
@@ -325,6 +469,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         var m = snap.Module;
         HasModule = m is not null;
+        ScrollText = BuildScrollText(m);
         if (m is null)
         {
             InfoRows.Clear();
@@ -604,6 +749,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _timer.Stop();
+        _demoTimer.Stop();
+        _paletteTimer.Stop();
         _searchCts?.Cancel();
     }
 }

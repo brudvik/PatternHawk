@@ -1,20 +1,46 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using PatternHawk.Desktop.Controls;
+using PatternHawk.Desktop.Localization;
+using PatternHawk.Desktop.Scene;
 using PatternHawk.Desktop.ViewModels;
 
 namespace PatternHawk.Desktop.Views;
 
 public partial class MainWindow : Window
 {
+    private readonly TranslateTransform _logoMove = new();
+    private readonly ScaleTransform _logoScale = new();
+    private WindowState _stateBeforeDemo = WindowState.Normal;
     private Size _fullSize = new(1280, 860);
     private PixelPoint? _fullPosition;
 
     public MainWindow()
     {
         InitializeComponent();
+
+        // macOS keeps its own traffic-light buttons in the extended title bar; elsewhere we draw ours.
+        if (OperatingSystem.IsMacOS()) Classes.Add("mac");
+        Loc.Instance.LanguageChanged += (_, _) => UpdateMaximizeButton();
+
+        // The logo in demo mode bobs on a sine and jumps on the beat.
+        if (this.FindControl<Image>("DemoLogo") is { } logo)
+        {
+            logo.RenderTransform = new TransformGroup { Children = { _logoScale, _logoMove } };
+            this.FindControl<SceneView>("DemoScene")!.Animated += (_, a) =>
+            {
+                _logoMove.Y = Math.Sin(a.Time * 1.7) * 12;
+                _logoMove.X = Math.Sin(a.Time * 0.9) * 18;
+                _logoScale.ScaleX = _logoScale.ScaleY = 1 + a.Kick * 0.07;
+            };
+        }
+        this.FindControl<Panel>("DemoLayer")!.DoubleTapped += (_, _) => Vm?.ToggleDemoModeCommand.Execute(null);
 
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -28,6 +54,71 @@ public partial class MainWindow : Window
 
     private MainViewModel? Vm => DataContext as MainViewModel;
 
+    // ---------------- Our own title bar ----------------
+
+    private void OnMinimizeClick(object? sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void OnMaximizeClick(object? sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
+
+    private void OnDemoClick(object? sender, RoutedEventArgs e)
+    {
+        this.FindControl<Button>("MenuButton")?.Flyout?.Hide();
+        Vm?.ToggleDemoModeCommand.Execute(null);
+    }
+
+    private void ApplyDemoMode(bool demo)
+    {
+        var layer = this.FindControl<Panel>("DemoLayer")!;
+        var hint = this.FindControl<TextBlock>("DemoHint")!;
+        if (demo)
+        {
+            _stateBeforeDemo = WindowState;
+            WindowState = WindowState.FullScreen;
+            layer.Focus();
+            hint.Opacity = 1;
+            DispatcherTimer.RunOnce(() => hint.Opacity = 0, TimeSpan.FromSeconds(5));
+        }
+        else
+        {
+            WindowState = _stateBeforeDemo == WindowState.FullScreen ? WindowState.Normal : _stateBeforeDemo;
+            Focus();
+        }
+    }
+
+    private void OnAboutClick(object? sender, RoutedEventArgs e)
+    {
+        this.FindControl<Button>("MenuButton")?.Flyout?.Hide();
+        Vm?.ShowAboutCommand.Execute(null);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty || change.Property == OffScreenMarginProperty)
+        {
+            // A maximised window reaches past the screen edges by the frame width; keep the content on screen.
+            if (this.FindControl<Panel>("Root") is { } root)
+                root.Margin = WindowState == WindowState.Maximized ? OffScreenMargin : default;
+            UpdateMaximizeButton();
+        }
+    }
+
+    private void UpdateMaximizeButton()
+    {
+        if (this.FindControl<PathIcon>("MaximizeIcon") is not { } icon) return;
+        var maximized = WindowState == WindowState.Maximized;
+        icon.Data = (Geometry?)this.FindResource(maximized ? "CaptionRestore" : "CaptionMaximize");
+        if (icon.Parent is Button button)
+        {
+            var tip = Loc.Instance.Get(maximized ? "Caption.Restore" : "Caption.Maximize");
+            ToolTip.SetTip(button, tip);
+            AutomationProperties.SetName(button, tip);
+        }
+    }
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
@@ -36,6 +127,7 @@ public partial class MainWindow : Window
             vm.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(MainViewModel.IsMiniMode)) ApplyMiniMode(vm.IsMiniMode);
+                if (args.PropertyName == nameof(MainViewModel.IsDemoMode)) ApplyDemoMode(vm.IsDemoMode);
             };
         }
     }
@@ -48,7 +140,7 @@ public partial class MainWindow : Window
             _fullPosition = Position;
             WindowState = WindowState.Normal;
             Width = 480;
-            Height = 210;
+            Height = 214;
             CanResize = false;
             Topmost = true;
         }
@@ -65,7 +157,30 @@ public partial class MainWindow : Window
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Handled || Vm is not { } vm || e.Source is TextBox) return;
+        if (e.Handled || Vm is not { } vm) return;
+
+        if (e.Key == Key.F11)
+        {
+            vm.ToggleDemoModeCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+        if (vm.IsDemoMode)
+        {
+            switch (e.Key)
+            {
+                case Key.Escape: vm.ToggleDemoModeCommand.Execute(null); break;
+                case Key.Right: vm.NextDemoEffectCommand.Execute(null); break;
+                case Key.Left: vm.PreviousDemoEffectCommand.Execute(null); break;
+                case Key.P: vm.ToggleDemoPatternCommand.Execute(null); break;
+                case Key.Space: vm.PlayPauseCommand.Execute(null); break;
+                default: return;
+            }
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Source is TextBox) return;
         switch (e.Key)
         {
             case Key.Space:

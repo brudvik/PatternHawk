@@ -41,6 +41,13 @@ public sealed class PatternView : Control
     public static readonly StyledProperty<string> MutedLabelProperty =
         AvaloniaProperty.Register<PatternView, string>(nameof(MutedLabel), "MUTED");
 
+    public static readonly StyledProperty<bool> SceneBehindProperty =
+        AvaloniaProperty.Register<PatternView, bool>(nameof(SceneBehind));
+
+    private static readonly IBrush HeaderGlass = new SolidColorBrush(Color.Parse("#0E1219"), 0.88);
+    private static readonly IBrush BeatGlass = new SolidColorBrush(Color.Parse("#131924"), 0.55);
+    private static readonly IBrush RowGlass = new SolidColorBrush(Color.Parse("#0B0E13"), 0.35);
+
     private const double HeaderHeight = 58;
     private const double RowHeight = 21;
     private const double FontSize = 13;
@@ -53,7 +60,7 @@ public sealed class PatternView : Control
     static PatternView()
     {
         AffectsRender<PatternView>(PatternProperty, CurrentRowProperty, LevelsProperty, FrameProperty, MutedChannelsProperty, ChannelOffsetProperty,
-            EmptyTextProperty, ChannelLabelProperty, MutedLabelProperty);
+            EmptyTextProperty, ChannelLabelProperty, MutedLabelProperty, SceneBehindProperty);
     }
 
     public PatternView()
@@ -86,6 +93,11 @@ public sealed class PatternView : Control
 
     public string MutedLabel { get => GetValue(MutedLabelProperty); set => SetValue(MutedLabelProperty, value); }
 
+    /// <summary>
+    /// A demoscene layer is drawn behind: leave the background see-through and draw the playing row as a copper bar.
+    /// </summary>
+    public bool SceneBehind { get => GetValue(SceneBehindProperty); set => SetValue(SceneBehindProperty, value); }
+
     private double CharWidth => _charWidth > 0 ? _charWidth : _charWidth = Text("0", Palette.Text).Width;
 
     /// <summary>Note(3) inst(2) vol(3) fx(3) plus gaps.</summary>
@@ -97,8 +109,9 @@ public sealed class PatternView : Control
     public override void Render(DrawingContext ctx)
     {
         var bounds = new Rect(Bounds.Size);
-        ctx.FillRectangle(Palette.Surface, bounds);
-        ctx.FillRectangle(Palette.Panel, new Rect(0, 0, bounds.Width, HeaderHeight));
+        var scene = SceneBehind;
+        if (!scene) ctx.FillRectangle(Palette.Surface, bounds);
+        ctx.FillRectangle(scene ? HeaderGlass : Palette.Panel, new Rect(0, 0, bounds.Width, HeaderHeight));
         ctx.FillRectangle(Palette.Border, new Rect(0, HeaderHeight - 1, bounds.Width, 1));
 
         var pattern = Pattern;
@@ -115,9 +128,18 @@ public sealed class PatternView : Control
         var x0 = Pad + RowNumberWidth;
 
         // Header: pattern number, then per channel a label, mute state and level meter.
-        ctx.DrawText(Text($"P{pattern.Index:X2}", Palette.Muted), new Point(Pad, 12));
+        ctx.DrawText(Text($"P{pattern.Index:X2}", Palette.Muted), new Point(Pad, 8));
+
+        // More channels than fit: a thin scroll track under the headers shows which ones are in view.
         if (pattern.Channels > visible)
-            ctx.DrawText(Text($"{offset + 1}-{offset + visible}/{pattern.Channels}", Palette.Muted), new Point(Pad, 32));
+        {
+            var trackX = x0 + 10;
+            var trackWidth = bounds.Width - Pad - 10 - trackX;
+            var track = new Rect(trackX, HeaderHeight - 9, trackWidth, 3);
+            ctx.FillRectangle(Palette.Border, track, 1.5f);
+            ctx.FillRectangle(Palette.Muted,
+                new Rect(trackX + trackWidth * offset / pattern.Channels, track.Y, trackWidth * visible / pattern.Channels, 3), 1.5f);
+        }
 
         var levels = Levels;
         var muted = MutedChannels;
@@ -149,6 +171,9 @@ public sealed class PatternView : Control
         var centreY = HeaderHeight + (area - RowHeight) / 2;
         var current = Math.Clamp(CurrentRow, 0, pattern.Rows - 1);
 
+        // Rows scroll under the header, never over it.
+        using var clip = ctx.PushClip(new Rect(0, HeaderHeight, bounds.Width, Math.Max(0, area)));
+
         for (var k = -middle - 1; k <= middle + 1; k++)
         {
             var row = current + k;
@@ -156,8 +181,14 @@ public sealed class PatternView : Control
             var y = centreY + k * RowHeight;
             if (y + RowHeight < HeaderHeight || y > bounds.Height) continue;
 
-            if (k == 0) ctx.FillRectangle(Palette.CurrentRow, new Rect(0, y, bounds.Width, RowHeight));
-            else if (row % 4 == 0) ctx.FillRectangle(Palette.BeatRow, new Rect(0, y, bounds.Width, RowHeight));
+            var rowRect = new Rect(0, y, bounds.Width, RowHeight);
+            if (k == 0)
+            {
+                if (scene) DrawCopperRow(ctx, rowRect);
+                else ctx.FillRectangle(Palette.CurrentRow, rowRect);
+            }
+            else if (row % 4 == 0) ctx.FillRectangle(scene ? BeatGlass : Palette.BeatRow, rowRect);
+            else if (scene) ctx.FillRectangle(RowGlass, rowRect);
 
             var ty = y + (RowHeight - FontSize * 1.3) / 2;
             var numBrush = k == 0 ? Palette.Accent : row % 4 == 0 ? Palette.TextDim : Palette.RowNumber;
@@ -177,6 +208,47 @@ public sealed class PatternView : Control
                 Field(ctx, cell.Effect, 3, cx, ty, dim ? Palette.RowNumber : Palette.Accent);
             }
         }
+    }
+
+    /// <summary>
+    /// The playing row as an Amiga copper bar: dark–bright–dark amber from top to bottom, with a glint sweeping
+    /// across, pulsing with the music. Kept translucent so the notes on it stay readable.
+    /// </summary>
+    private void DrawCopperRow(DrawingContext ctx, Rect row)
+    {
+        var levels = Levels;
+        float peak = 0;
+        if (levels is not null) foreach (var l in levels) peak = Math.Max(peak, l);
+        var glow = 0.15 + 0.1 * Math.Clamp(peak, 0, 1);
+        var bar = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb((byte)(255 * glow * 0.6), 0x5A, 0x32, 0x0C), 0),
+                new GradientStop(Color.FromArgb((byte)(255 * glow), 0xF2, 0xA9, 0x3B), 0.42),
+                new GradientStop(Color.FromArgb((byte)(255 * glow), 0xFF, 0xE2, 0xA8), 0.5),
+                new GradientStop(Color.FromArgb((byte)(255 * glow), 0xF2, 0xA9, 0x3B), 0.58),
+                new GradientStop(Color.FromArgb((byte)(255 * glow * 0.6), 0x5A, 0x32, 0x0C), 1),
+            },
+        };
+        ctx.FillRectangle(bar, row);
+
+        var t = Environment.TickCount64 / 1000.0;
+        var x = (t * 0.35 % 1.4 - 0.2) * row.Width;
+        var glint = new LinearGradientBrush
+        {
+            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+            EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+            GradientStops =
+            {
+                new GradientStop(Color.FromArgb(0, 255, 255, 255), 0),
+                new GradientStop(Color.FromArgb(18, 255, 255, 255), 0.5),
+                new GradientStop(Color.FromArgb(0, 255, 255, 255), 1),
+            },
+        };
+        ctx.FillRectangle(glint, new Rect(row.X + x - 120, row.Y, 240, row.Height));
     }
 
     private double Field(DrawingContext ctx, string value, int width, double x, double y, IBrush brush)

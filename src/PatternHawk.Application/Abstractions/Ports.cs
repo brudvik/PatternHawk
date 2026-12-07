@@ -59,8 +59,29 @@ public interface IPlaylistStore
     Task SaveAsync(CancellationToken ct = default);
 }
 
-/// <summary>Saved user settings. <paramref name="Language"/>: "en", "nb", or null for the system language.</summary>
-public sealed record AppSettings(RenderOptions Render, float Volume, IReadOnlyList<string> WatchedFolders, bool MiniMode = false, string? Language = null)
+/// <summary>How much demoscene the player shows behind the pattern view.</summary>
+public enum SceneEffects
+{
+    Off,
+
+    /// <summary>Starfield, scroller and copper bar, kept dim so the notes stay easy to read.</summary>
+    Subtle,
+
+    /// <summary>As Subtle, brighter and with plasma.</summary>
+    Strong,
+}
+
+/// <summary>
+/// Saved user settings. <paramref name="Language"/>: "en", "nb", or null for the system language.
+/// <paramref name="Effects"/>: the demoscene effects behind the pattern view.
+/// </summary>
+public sealed record AppSettings(
+    RenderOptions Render,
+    float Volume,
+    IReadOnlyList<string> WatchedFolders,
+    bool MiniMode = false,
+    string? Language = null,
+    SceneEffects Effects = SceneEffects.Subtle)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

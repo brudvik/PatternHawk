@@ -19,6 +19,18 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal("nb", store.Current.Language);
         Assert.Equal(AppSettings.Default.Render, store.Current.Render);
         Assert.Empty(store.Current.WatchedFolders);
+        Assert.Equal(SceneEffects.Subtle, store.Current.Effects);
+    }
+
+    [Fact]
+    public async Task Scene_effects_survive_a_save_and_load()
+    {
+        var paths = new AppPaths(_dir);
+        await new JsonSettingsStore(paths).SaveAsync(AppSettings.Default with { Effects = SceneEffects.Strong });
+
+        var store = new JsonSettingsStore(paths);
+        await store.LoadAsync();
+        Assert.Equal(SceneEffects.Strong, store.Current.Effects);
     }
 
     [Fact]
