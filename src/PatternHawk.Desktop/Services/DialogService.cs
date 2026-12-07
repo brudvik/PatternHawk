@@ -63,4 +63,6 @@ public sealed class DialogService(Window owner) : IDialogService
     }
 
     public Task ShowAboutAsync() => new AboutWindow().ShowDialog(owner);
+
+    public Task ShowStatisticsAsync(StatisticsViewModel statistics) => new StatisticsWindow(statistics).ShowDialog(owner);
 }

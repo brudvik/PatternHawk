@@ -173,6 +173,12 @@
                         </Border>
                       </Grid>
                     </Button>
+                    <Button Classes="menuitem" Click="OnStatisticsClick" AutomationProperties.Name="{l:Tr Menu.Statistics}">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <PathIcon Data="{StaticResource IconChart}" Width="16" Height="16" Foreground="{StaticResource CyanBrush}" />
+                        <TextBlock Text="{l:Tr Menu.Statistics}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
                     <Button Classes="menuitem" Click="OnAboutClick" AutomationProperties.Name="{l:Tr Menu.About}">
                       <StackPanel Orientation="Horizontal" Spacing="10">
                         <PathIcon Data="{StaticResource IconInfo}" Width="16" Height="16" Foreground="{StaticResource CyanBrush}" />

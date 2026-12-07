@@ -51,6 +51,8 @@ public sealed record PrepareDuplicates(IProgress<int>? Progress = null) : IComma
 /// <summary>Takes a module out of the library; the file stays where it is.</summary>
 public sealed record RemoveFromLibrary(string FilePath) : ICommand<bool>;
 
+public sealed record GetStatistics(int Top = 10) : IQuery<LibraryStatistics>;
+
 /// <summary>A module's stars (0 when not rated or not in the library).</summary>
 public sealed record GetRating(string FilePath) : IQuery<int>;
 
@@ -207,6 +209,12 @@ public sealed class RemoveFromLibraryHandler(IModuleRepository repository) : ICo
 {
     public async ValueTask<bool> Handle(RemoveFromLibrary command, CancellationToken ct) =>
         await repository.RemoveAsync(command.FilePath, ct);
+}
+
+public sealed class GetStatisticsHandler(IModuleRepository repository) : IQueryHandler<GetStatistics, LibraryStatistics>
+{
+    public async ValueTask<LibraryStatistics> Handle(GetStatistics query, CancellationToken ct) =>
+        await repository.GetStatisticsAsync(Math.Clamp(query.Top, 1, 100), ct);
 }
 
 public sealed class GetRatingHandler(IModuleRepository repository) : IQueryHandler<GetRating, int>

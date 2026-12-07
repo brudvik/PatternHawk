@@ -20,6 +20,25 @@ public sealed record LibraryQuery(string? Text = null, LibraryView View = Librar
 
 public sealed record FormatCount(string Format, int Count);
 
+/// <summary>One line of a ranking: a name, how often it was played and for how long (plays × length).</summary>
+public sealed record StatItem(string Name, int Plays, TimeSpan Time);
+
+/// <summary>
+/// What the library holds and how it has been listened to. Listening time is estimated as plays × module length:
+/// a module skipped halfway counts in full.
+/// </summary>
+public sealed record LibraryStatistics(
+    int Modules,
+    int Artists,
+    TimeSpan LibraryDuration,
+    long LibraryBytes,
+    int Plays,
+    int ModulesPlayed,
+    TimeSpan ListeningTime,
+    IReadOnlyList<StatItem> TopArtists,
+    IReadOnlyList<StatItem> TopFormats,
+    IReadOnlyList<StatItem> TopModules);
+
 /// <summary>The module library (write side and read models).</summary>
 public interface IModuleRepository
 {
@@ -40,6 +59,8 @@ public interface IModuleRepository
     Task<IReadOnlyList<FormatCount>> GetFormatCountsAsync(CancellationToken ct = default);
 
     Task<int> RemoveMissingAsync(Func<string, bool> exists, CancellationToken ct = default);
+
+    Task<LibraryStatistics> GetStatisticsAsync(int top = 10, CancellationToken ct = default);
 
     /// <summary>The path of every module in the library.</summary>
     Task<IReadOnlyList<string>> GetPathsAsync(CancellationToken ct = default);

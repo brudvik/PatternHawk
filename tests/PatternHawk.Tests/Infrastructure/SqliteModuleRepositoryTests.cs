@@ -74,6 +74,30 @@ public class SqliteModuleRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task Statistics_rank_artists_formats_and_modules_by_plays()
+    {
+        await _repo.UpsertAsync(Module("/m/a.mod", "Alpha", "Skaven", "mod"));
+        await _repo.UpsertAsync(Module("/m/b.xm", "Beta", "skaven", "xm"));
+        await _repo.UpsertAsync(Module("/m/c.xm", "Gamma", "Purple Motion", "xm"));
+        await _repo.UpsertAsync(Module("/m/d.it", "Delta", "", "it"));
+        foreach (var path in new[] { "/m/a.mod", "/m/a.mod", "/m/b.xm", "/m/c.xm", "/m/c.xm", "/m/d.it" })
+            await _repo.MarkPlayedAsync(path, DateTimeOffset.UtcNow);
+
+        var s = await _repo.GetStatisticsAsync(top: 2);
+        Assert.Equal(4, s.Modules);
+        Assert.Equal(2, s.Artists); // the same name in other case is one artist; no name is none
+        Assert.Equal(6, s.Plays);
+        Assert.Equal(4, s.ModulesPlayed);
+        Assert.Equal(TimeSpan.FromMinutes(18), s.ListeningTime); // 6 plays of 3 minutes
+        Assert.Equal(TimeSpan.FromMinutes(12), s.LibraryDuration);
+        Assert.Equal(("Skaven", 3), (s.TopArtists[0].Name, s.TopArtists[0].Plays));
+        Assert.Equal(2, s.TopArtists.Count);
+        Assert.Equal(["XM", "MOD"], s.TopFormats.Select(f => f.Name)); // 3 plays, 2 plays
+        Assert.Equal(2, s.TopModules[0].Plays);
+        Assert.Equal(TimeSpan.FromMinutes(6), s.TopModules[0].Time);
+    }
+
+    [Fact]
     public async Task Searches_title_artist_and_sample_names_by_prefix()
     {
         await _repo.UpsertAsync(Module("/m/space_debris.mod", "Space Debris", "Captain", "mod"));

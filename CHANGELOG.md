@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   files can also be opened or dropped like modules.
 - Duplicate finder: the Duplicates view in the library lists modules found in more than one file, also inside zip
   archives, with their paths. Library items can be shown in their folder or taken out of the library.
+- Statistics (in the menu): modules, artists, plays and listening time, and the most played artists, modules and
+  formats.
 
 ### Changed
 

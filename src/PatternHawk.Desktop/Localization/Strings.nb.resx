@@ -211,4 +211,22 @@
   <data name="Status.FindingDuplicatesCount" xml:space="preserve"><value>Leter etter duplikater ... {0} filer lest</value></data>
   <data name="Status.NoDuplicates" xml:space="preserve"><value>Ingen moduler ligger to ganger i biblioteket</value></data>
   <data name="Status.RemovedFromLibrary" xml:space="preserve"><value>{0} er tatt ut av biblioteket (filen ligger der fortsatt)</value></data>
+  <data name="Menu.Statistics" xml:space="preserve"><value>Statistikk ...</value></data>
+  <data name="Stats.Title" xml:space="preserve"><value>Statistikk</value></data>
+  <data name="Stats.Modules" xml:space="preserve"><value>MODULER</value></data>
+  <data name="Stats.ModulesDetail" xml:space="preserve"><value>{0} musikk · {1}</value></data>
+  <data name="Stats.Artists" xml:space="preserve"><value>ARTISTER</value></data>
+  <data name="Stats.ArtistsDetail" xml:space="preserve"><value>med navn i modulene sine</value></data>
+  <data name="Stats.Plays" xml:space="preserve"><value>AVSPILLINGER</value></data>
+  <data name="Stats.PlaysDetail" xml:space="preserve"><value>{0} ulike moduler spilt</value></data>
+  <data name="Stats.Listening" xml:space="preserve"><value>LYTTETID</value></data>
+  <data name="Stats.ListeningDetail" xml:space="preserve"><value>beregnet: avspillinger × lengde</value></data>
+  <data name="Stats.TopArtists" xml:space="preserve"><value>MEST SPILTE ARTISTER</value></data>
+  <data name="Stats.TopModules" xml:space="preserve"><value>MEST SPILTE MODULER</value></data>
+  <data name="Stats.TopFormats" xml:space="preserve"><value>MEST SPILTE FORMATER</value></data>
+  <data name="Stats.PlayOne" xml:space="preserve"><value>{0} gang</value></data>
+  <data name="Stats.PlayMany" xml:space="preserve"><value>{0} ganger</value></data>
+  <data name="Stats.NoPlays" xml:space="preserve"><value>Ingenting er spilt ennå: listene fylles opp etter hvert som du lytter.</value></data>
+  <data name="Stats.Note" xml:space="preserve"><value>Stolpene viser avspillinger; tiden under er avspillinger × modulens lengde.</value></data>
+  <data name="Stats.NoArtists" xml:space="preserve"><value>Ingen av modulene som er spilt, oppgir artist.</value></data>
 </root>

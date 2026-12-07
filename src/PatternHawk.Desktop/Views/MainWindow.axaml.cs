@@ -94,6 +94,12 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnStatisticsClick(object? sender, RoutedEventArgs e)
+    {
+        this.FindControl<Button>("MenuButton")?.Flyout?.Hide();
+        Vm?.ShowStatisticsCommand.Execute(null);
+    }
+
     private void OnAboutClick(object? sender, RoutedEventArgs e)
     {
         this.FindControl<Button>("MenuButton")?.Flyout?.Hide();

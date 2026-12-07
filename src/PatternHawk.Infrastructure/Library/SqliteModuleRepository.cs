@@ -273,6 +273,52 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
         finally { _gate.Release(); }
     }
 
+    public async Task<LibraryStatistics> GetStatisticsAsync(int top = 10, CancellationToken ct = default)
+    {
+        await _gate.WaitAsync(ct);
+        try
+        {
+            using var totals = _db.CreateCommand();
+            totals.CommandText = """
+                SELECT COUNT(*), COUNT(DISTINCT CASE WHEN artist <> '' THEN lower(artist) END), COALESCE(SUM(duration_ms), 0),
+                       COALESCE(SUM(size), 0), COALESCE(SUM(play_count), 0), COUNT(CASE WHEN play_count > 0 THEN 1 END),
+                       COALESCE(SUM(play_count * duration_ms), 0)
+                FROM modules
+                """;
+            int modules, artists, plays, played;
+            long durationMs, bytes, listenMs;
+            using (var r = await totals.ExecuteReaderAsync(ct))
+            {
+                await r.ReadAsync(ct);
+                (modules, artists, durationMs, bytes, plays, played, listenMs) =
+                    (r.GetInt32(0), r.GetInt32(1), r.GetInt64(2), r.GetInt64(3), r.GetInt32(4), r.GetInt32(5), r.GetInt64(6));
+            }
+
+            async Task<IReadOnlyList<StatItem>> Rank(string name, string groupBy)
+            {
+                using var cmd = _db.CreateCommand();
+                cmd.CommandText = $"""
+                    SELECT {name}, SUM(play_count), SUM(play_count * duration_ms) FROM modules
+                    WHERE play_count > 0 {(groupBy.Length > 0 ? $"AND {groupBy} <> ''" : "")}
+                    GROUP BY {(groupBy.Length > 0 ? $"lower({groupBy})" : "id")}
+                    ORDER BY SUM(play_count) DESC, SUM(play_count * duration_ms) DESC LIMIT $top
+                    """;
+                cmd.Parameters.AddWithValue("$top", top);
+                var list = new List<StatItem>();
+                using var r = await cmd.ExecuteReaderAsync(ct);
+                while (await r.ReadAsync(ct)) list.Add(new StatItem(r.GetString(0), r.GetInt32(1), TimeSpan.FromMilliseconds(r.GetInt64(2))));
+                return list;
+            }
+
+            return new LibraryStatistics(modules, artists, TimeSpan.FromMilliseconds(durationMs), bytes, plays, played,
+                TimeSpan.FromMilliseconds(listenMs),
+                await Rank("MIN(artist)", "artist"), // of "Skaven" and "skaven", the capitalised
+                await Rank("upper(format)", "format"),
+                await Rank("title", ""));
+        }
+        finally { _gate.Release(); }
+    }
+
     public Task<IReadOnlyList<string>> GetPathsAsync(CancellationToken ct = default) => QueryPathsAsync("SELECT path FROM modules", ct);
 
     public Task<IReadOnlyList<string>> GetPathsWithoutHashAsync(CancellationToken ct = default) =>

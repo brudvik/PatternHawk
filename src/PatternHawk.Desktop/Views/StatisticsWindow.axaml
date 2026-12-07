@@ -1,0 +1,115 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatternHawk.Desktop.ViewModels"
+        xmlns:l="using:PatternHawk.Desktop.Localization"
+        x:Class="PatternHawk.Desktop.Views.StatisticsWindow"
+        x:DataType="vm:StatisticsViewModel"
+        Title="{l:Tr Stats.Title}"
+        Icon="/Assets/patternhawk.ico"
+        Width="1000" Height="680" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        CanMinimize="False">
+
+  <DockPanel Margin="28,24">
+    <StackPanel DockPanel.Dock="Top" Spacing="16">
+      <TextBlock Text="{l:Tr Stats.Title}" FontSize="22" FontWeight="Bold" />
+      <ItemsControl ItemsSource="{Binding Tiles}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:StatTile">
+            <Border Margin="0,0,12,0" Padding="16,14" CornerRadius="8" Background="{StaticResource PanelBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding Label}" />
+                <TextBlock Text="{Binding Value}" FontSize="28" FontWeight="Bold" />
+                <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Border Height="1" Background="{StaticResource BorderBrush}" />
+    </StackPanel>
+
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,14,0,0">
+      <TextBlock Text="{l:Tr Stats.Note}" FontSize="11" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button Grid.Column="1" Classes="chrome" Content="{l:Tr About.Close}" Click="OnCloseClick" IsDefault="True" IsCancel="True" />
+    </Grid>
+
+    <Panel>
+      <TextBlock Text="{l:Tr Stats.NoPlays}" IsVisible="{Binding HasNoPlays}" Foreground="{StaticResource MutedBrush}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <ScrollViewer IsVisible="{Binding HasPlays}" Margin="0,18,0,0">
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="28">
+        <StackPanel Grid.Column="0" Spacing="8">
+          <TextBlock Classes="label" Text="{l:Tr Stats.TopArtists}" />
+          <TextBlock Text="{l:Tr Stats.NoArtists}" IsVisible="{Binding HasNoArtists}" FontSize="12" TextWrapping="Wrap"
+                     Foreground="{StaticResource MutedBrush}" />
+          <ItemsControl ItemsSource="{Binding TopArtists}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RankRow">
+                <Grid ColumnDefinitions="22,*" RowDefinitions="Auto,Auto" Margin="0,0,0,10" ToolTip.Tip="{Binding Name}">
+                  <TextBlock Classes="mono muted" Text="{Binding Rank}" FontSize="12" />
+                  <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Classes="mono muted" Text="{Binding Plays}" FontSize="12" VerticalAlignment="Center" />
+                  </Grid>
+                  <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                    <Border Width="{Binding BarWidth}" Height="6" CornerRadius="3" Background="{StaticResource AccentBrush}"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <TextBlock Classes="mono muted" Text="{Binding Time}" FontSize="11" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="8">
+          <TextBlock Classes="label" Text="{l:Tr Stats.TopModules}" />
+          <ItemsControl ItemsSource="{Binding TopModules}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RankRow">
+                <Grid ColumnDefinitions="22,*" RowDefinitions="Auto,Auto" Margin="0,0,0,10" ToolTip.Tip="{Binding Name}">
+                  <TextBlock Classes="mono muted" Text="{Binding Rank}" FontSize="12" />
+                  <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Classes="mono muted" Text="{Binding Plays}" FontSize="12" VerticalAlignment="Center" />
+                  </Grid>
+                  <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                    <Border Width="{Binding BarWidth}" Height="6" CornerRadius="3" Background="{StaticResource AccentBrush}"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <TextBlock Classes="mono muted" Text="{Binding Time}" FontSize="11" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Spacing="8">
+          <TextBlock Classes="label" Text="{l:Tr Stats.TopFormats}" />
+          <ItemsControl ItemsSource="{Binding TopFormats}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RankRow">
+                <Grid ColumnDefinitions="22,*" RowDefinitions="Auto,Auto" Margin="0,0,0,10" ToolTip.Tip="{Binding Name}">
+                  <TextBlock Classes="mono muted" Text="{Binding Rank}" FontSize="12" />
+                  <Grid Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Classes="mono muted" Text="{Binding Plays}" FontSize="12" VerticalAlignment="Center" />
+                  </Grid>
+                  <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                    <Border Width="{Binding BarWidth}" Height="6" CornerRadius="3" Background="{StaticResource AccentBrush}"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    <TextBlock Classes="mono muted" Text="{Binding Time}" FontSize="11" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Grid>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</Window>

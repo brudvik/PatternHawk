@@ -28,6 +28,8 @@ public interface IDialogService
     Task<string?> PickPlaylistToSaveAsync();
 
     Task ShowAboutAsync();
+
+    Task ShowStatisticsAsync(StatisticsViewModel statistics);
 }
 
 public sealed partial class OrderChip(int order, int pattern) : ObservableObject
@@ -307,6 +309,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         DemoNotice = _loc.Format("Scroller.Notice", _loc.Get("Scroller." + next));
         _noticeTimer.Stop();
         _noticeTimer.Start();
+    }
+
+    [RelayCommand]
+    private async Task ShowStatistics()
+    {
+        if (Dialogs is null) return;
+        var stats = await _mediator.Send(new GetStatistics());
+        await Dialogs.ShowStatisticsAsync(new StatisticsViewModel(stats, _loc));
     }
 
     [RelayCommand]

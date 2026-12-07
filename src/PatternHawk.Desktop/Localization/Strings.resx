@@ -211,4 +211,22 @@
   <data name="Status.FindingDuplicatesCount" xml:space="preserve"><value>Looking for duplicates ... {0} files read</value></data>
   <data name="Status.NoDuplicates" xml:space="preserve"><value>No module is in the library twice</value></data>
   <data name="Status.RemovedFromLibrary" xml:space="preserve"><value>{0} taken out of the library (the file is still there)</value></data>
+  <data name="Menu.Statistics" xml:space="preserve"><value>Statistics ...</value></data>
+  <data name="Stats.Title" xml:space="preserve"><value>Statistics</value></data>
+  <data name="Stats.Modules" xml:space="preserve"><value>MODULES</value></data>
+  <data name="Stats.ModulesDetail" xml:space="preserve"><value>{0} of music · {1}</value></data>
+  <data name="Stats.Artists" xml:space="preserve"><value>ARTISTS</value></data>
+  <data name="Stats.ArtistsDetail" xml:space="preserve"><value>with a name in their modules</value></data>
+  <data name="Stats.Plays" xml:space="preserve"><value>PLAYS</value></data>
+  <data name="Stats.PlaysDetail" xml:space="preserve"><value>{0} different modules played</value></data>
+  <data name="Stats.Listening" xml:space="preserve"><value>LISTENING</value></data>
+  <data name="Stats.ListeningDetail" xml:space="preserve"><value>estimated: plays × length</value></data>
+  <data name="Stats.TopArtists" xml:space="preserve"><value>MOST PLAYED ARTISTS</value></data>
+  <data name="Stats.TopModules" xml:space="preserve"><value>MOST PLAYED MODULES</value></data>
+  <data name="Stats.TopFormats" xml:space="preserve"><value>MOST PLAYED FORMATS</value></data>
+  <data name="Stats.PlayOne" xml:space="preserve"><value>{0} play</value></data>
+  <data name="Stats.PlayMany" xml:space="preserve"><value>{0} plays</value></data>
+  <data name="Stats.NoPlays" xml:space="preserve"><value>Nothing played yet: the rankings fill up as you listen.</value></data>
+  <data name="Stats.Note" xml:space="preserve"><value>Bars show plays; the time under each is plays × module length.</value></data>
+  <data name="Stats.NoArtists" xml:space="preserve"><value>None of the modules played names its artist.</value></data>
 </root>
