@@ -94,6 +94,9 @@ public interface IModuleDecoder : IDisposable
 
     void Seek(TimeSpan position);
 
+    /// <summary>Jumps to the start of an order position (the pattern list); ignored when it does not exist.</summary>
+    void SeekOrder(int order);
+
     void Apply(RenderOptions options);
 
     /// <summary>Fills one level (0..1) per channel, up to the span's length.</summary>

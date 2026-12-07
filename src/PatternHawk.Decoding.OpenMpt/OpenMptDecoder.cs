@@ -81,6 +81,13 @@ public sealed unsafe class OpenMptDecoder : IModuleDecoder
         openmpt_module_set_position_seconds(_mod, Math.Max(0, position.TotalSeconds));
     }
 
+    public void SeekOrder(int order)
+    {
+        ThrowIfDisposed();
+        if (order < 0 || order >= Info.Orders) return;
+        openmpt_module_set_position_order_row(_mod, order, 0);
+    }
+
     public void Apply(RenderOptions options)
     {
         ThrowIfDisposed();

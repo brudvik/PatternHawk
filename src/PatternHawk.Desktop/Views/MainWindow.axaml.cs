@@ -63,6 +63,11 @@ public partial class MainWindow : Window
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
 
+    private async void OnOrderTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is Control { DataContext: OrderChip chip } && Vm is { } vm) await vm.JumpToOrder(chip.Order);
+    }
+
     private void OnDemoClick(object? sender, RoutedEventArgs e)
     {
         this.FindControl<Button>("MenuButton")?.Flyout?.Hide();

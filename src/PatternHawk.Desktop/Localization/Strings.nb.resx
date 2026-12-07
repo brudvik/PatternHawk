@@ -176,4 +176,5 @@
   <data name="Transition.Short" xml:space="preserve"><value>Tone 3 s</value></data>
   <data name="Transition.Long" xml:space="preserve"><value>Tone 8 s</value></data>
   <data name="Transition.GaplessTip" xml:space="preserve"><value>Modulene følger hverandre uten pause. Toning lar den neste starte mens den forrige slutter.</value></data>
+  <data name="Orders.JumpTip" xml:space="preserve"><value>Klikk for å hoppe hit</value></data>
 </root>

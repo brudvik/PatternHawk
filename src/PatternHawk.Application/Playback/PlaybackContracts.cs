@@ -50,6 +50,9 @@ public interface IPlaybackEngine : IDisposable
 
     void Seek(TimeSpan position);
 
+    /// <summary>Jumps to the start of an order position of the current module.</summary>
+    void SeekOrder(int order);
+
     void Apply(RenderOptions options);
 
     void SetChannelMuted(int channel, bool muted);

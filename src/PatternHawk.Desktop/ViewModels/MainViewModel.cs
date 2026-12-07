@@ -316,6 +316,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool _isPlaying;
     [ObservableProperty] private string _positionText = "0:00";
     [ObservableProperty] private string _durationText = "0:00";
+
+    [ObservableProperty] private TimeSpan _duration;
     [ObservableProperty] private double _progress;
     [ObservableProperty] private string _positionDetail = "";
     [ObservableProperty] private PatternData? _pattern;
@@ -495,6 +497,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         FormatLabel = m.FormatId.ToUpperInvariant();
         FileName = Path.GetFileName(snap.FilePath ?? "");
         DurationText = Format(m.Duration);
+        Duration = m.Duration;
         SongMessage = m.Message;
 
         for (var o = 0; o < m.Orders && o < 256; o++)
@@ -590,6 +593,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         Report(await _mediator.Send(new PlayPrevious()));
     }
+
+    public async Task JumpToOrder(int order) => await _mediator.Send(new JumpToOrder(order));
 
     public async Task SeekToFraction(double fraction)
     {

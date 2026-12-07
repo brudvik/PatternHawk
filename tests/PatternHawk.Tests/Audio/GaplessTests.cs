@@ -27,6 +27,8 @@ public sealed class GaplessTests
 
         public void Seek(TimeSpan position) => _done = (int)(position.TotalSeconds * 48000);
 
+        public void SeekOrder(int order) => _done = 0;
+
         public void Apply(RenderOptions options)
         {
         }

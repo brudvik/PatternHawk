@@ -17,6 +17,9 @@ public sealed record StopPlayback : ICommand;
 
 public sealed record SeekPlayback(TimeSpan Position) : ICommand;
 
+/// <summary>Jump to an order position (a click in the pattern list).</summary>
+public sealed record JumpToOrder(int Order) : ICommand;
+
 public sealed record SetVolume(float Volume) : ICommand;
 
 public sealed record ApplyRenderOptions(RenderOptions Options) : ICommand;
@@ -55,6 +58,15 @@ public sealed class SeekPlaybackHandler(IPlaybackEngine engine) : ICommandHandle
     public ValueTask<Unit> Handle(SeekPlayback command, CancellationToken ct)
     {
         engine.Seek(command.Position < TimeSpan.Zero ? TimeSpan.Zero : command.Position);
+        return Unit.ValueTask;
+    }
+}
+
+public sealed class JumpToOrderHandler(IPlaybackEngine engine) : ICommandHandler<JumpToOrder>
+{
+    public ValueTask<Unit> Handle(JumpToOrder command, CancellationToken ct)
+    {
+        engine.SeekOrder(command.Order);
         return Unit.ValueTask;
     }
 }

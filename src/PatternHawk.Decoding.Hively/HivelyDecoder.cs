@@ -144,6 +144,31 @@ public sealed class HivelyDecoder : IModuleDecoder
         Restart(position);
     }
 
+    /// <summary>
+    /// Plays (without mixing) from the start until the song reaches <paramref name="order"/>, so the time and the
+    /// replayer state are right. A position the song never reaches is jumped to directly.
+    /// </summary>
+    public void SeekOrder(int order)
+    {
+        if (order < 0 || order >= _tune.PositionNr) return;
+        _tune = CreateTune(_sampleRate);
+        _tickFrames = _tickPos = 0;
+        long ticks = 0;
+        long maxTicks = (long)(MaxDurationSeconds * TicksPerSecond);
+        while (_tune.PosNr != order && _tune.SongEndReached == 0 && ticks < maxTicks)
+        {
+            _tune.PlayIrq();
+            ticks++;
+        }
+        if (_tune.PosNr != order)
+        {
+            _tune = CreateTune(_sampleRate);
+            _tune.PosNr = (short)order;
+            ticks = 0;
+        }
+        _renderedFrames = ticks * _tune.SamplesPerTick;
+    }
+
     /// <summary>Reloads the tune at the current sample rate and fast-forwards (without mixing) to <paramref name="position"/>.</summary>
     private void Restart(TimeSpan position)
     {

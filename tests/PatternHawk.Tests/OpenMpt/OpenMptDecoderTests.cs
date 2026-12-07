@@ -105,4 +105,18 @@ public class OpenMptDecoderTests
     {
         Assert.Throws<ModuleLoadException>(() => new OpenMptDecoderFactory().Open(new byte[100], "junk.mod"));
     }
+
+    [Fact]
+    public void Jumps_to_an_order_position()
+    {
+        var data = new ModBuilder("orders").AddSquareSample()
+            .AddPattern((0, 0, 428, 1)).AddPattern((0, 1, 340, 1)).Orders(0, 1, 0, 1).Build();
+        using var d = new OpenMptDecoderFactory().Open(data, "orders.mod");
+        d.SeekOrder(2);
+        Assert.Equal(2, d.Position.Order);
+        Assert.Equal(0, d.Position.Row);
+        Assert.InRange(d.Position.Time.TotalSeconds, 15.2, 15.5); // two patterns of 64 rows at 0.12 s
+        d.SeekOrder(99); // out of range: ignored
+        Assert.Equal(2, d.Position.Order);
+    }
 }

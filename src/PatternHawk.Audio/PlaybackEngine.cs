@@ -187,6 +187,20 @@ public sealed class PlaybackEngine : IPlaybackEngine
         _wake.Set();
     }
 
+    public void SeekOrder(int order)
+    {
+        lock (_decoderLock)
+        {
+            if (_decoder is null) return;
+            _decoder.SeekOrder(order);
+            CancelFade();
+            ResetTimeline();
+            _ending = false;
+            PublishImmediate(_decoder.Position);
+        }
+        _wake.Set();
+    }
+
     public void Apply(RenderOptions options)
     {
         lock (_decoderLock)

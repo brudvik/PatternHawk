@@ -176,4 +176,5 @@
   <data name="Transition.Short" xml:space="preserve"><value>Fade 3 s</value></data>
   <data name="Transition.Long" xml:space="preserve"><value>Fade 8 s</value></data>
   <data name="Transition.GaplessTip" xml:space="preserve"><value>Modules follow each other with no pause. Fade lets the next one start while the current one ends.</value></data>
+  <data name="Orders.JumpTip" xml:space="preserve"><value>Click to jump here</value></data>
 </root>

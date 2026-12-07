@@ -47,6 +47,7 @@ internal static unsafe partial class OpenMptNative
     [LibraryImport(Lib)] internal static partial double openmpt_module_get_duration_seconds(nint mod);
     [LibraryImport(Lib)] internal static partial double openmpt_module_set_position_seconds(nint mod, double seconds);
     [LibraryImport(Lib)] internal static partial double openmpt_module_get_position_seconds(nint mod);
+    [LibraryImport(Lib)] internal static partial double openmpt_module_set_position_order_row(nint mod, int order, int row);
     [LibraryImport(Lib)] internal static partial int openmpt_module_set_render_param(nint mod, int param, int value);
     [LibraryImport(Lib)] internal static partial nuint openmpt_module_read_interleaved_float_stereo(nint mod, int samplerate, nuint count, float* buffer);
 

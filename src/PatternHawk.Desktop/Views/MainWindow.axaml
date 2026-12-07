@@ -27,6 +27,9 @@
     <Style Selector="Border.order TextBlock">
       <Setter Property="Foreground" Value="{StaticResource SubtleBrush}" />
     </Style>
+    <Style Selector="Border.order:pointerover">
+      <Setter Property="Background" Value="{StaticResource Border2Brush}" />
+    </Style>
     <Style Selector="Border.order.current">
       <Setter Property="Background" Value="{StaticResource AccentBrush}" />
     </Style>
@@ -215,7 +218,7 @@
 
           <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" Margin="24,0" VerticalAlignment="Center">
             <TextBlock Classes="mono" Text="{Binding PositionText}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" FontSize="12" />
-            <c:SeekBar x:Name="Seek" Grid.Column="1" Margin="12,0" Value="{Binding Progress}" />
+            <c:SeekBar x:Name="Seek" Grid.Column="1" Margin="12,0" Value="{Binding Progress}" Duration="{Binding Duration}" />
             <TextBlock Grid.Column="2" Classes="mono" Text="{Binding DurationText}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" FontSize="12" />
           </Grid>
 
@@ -331,7 +334,8 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:OrderChip">
-                    <Border Classes="order" Classes.current="{Binding IsCurrent}">
+                    <Border Classes="order" Classes.current="{Binding IsCurrent}" Cursor="Hand"
+                            Tapped="OnOrderTapped" ToolTip.Tip="{l:Tr Orders.JumpTip}">
                       <TextBlock Classes="mono" Text="{Binding Label}" FontSize="12" HorizontalAlignment="Center" />
                     </Border>
                   </DataTemplate>
@@ -495,7 +499,7 @@
             </Panel>
           </Button>
           <Button Grid.Column="2" Classes="flat" Command="{Binding NextCommand}" AutomationProperties.Name="{l:Tr Transport.Next}"><PathIcon Data="{StaticResource IconNext}" /></Button>
-          <c:SeekBar x:Name="MiniSeek" Grid.Column="3" Margin="10,0,0,0" Value="{Binding Progress}" VerticalAlignment="Center" />
+          <c:SeekBar x:Name="MiniSeek" Grid.Column="3" Margin="10,0,0,0" Value="{Binding Progress}" Duration="{Binding Duration}" VerticalAlignment="Center" />
         </Grid>
       </Grid>
     </Border>

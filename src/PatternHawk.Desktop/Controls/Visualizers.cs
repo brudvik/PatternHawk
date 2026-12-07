@@ -87,7 +87,11 @@ public sealed class ScopeView : Control
     }
 }
 
-/// <summary>A thin progress bar the user can click or drag to seek. Raises <see cref="SeekRequested"/> with 0..1.</summary>
+/// <summary>
+/// A thin progress bar the user can click or drag to seek. Raises <see cref="SeekRequested"/> with 0..1, also while
+/// dragging (a few times a second) so the music follows the pointer. With <see cref="Duration"/> set, the time under
+/// the pointer shows as a tooltip.
+/// </summary>
 public sealed class SeekBar : Control
 {
     public static readonly StyledProperty<double> ValueProperty =
@@ -96,7 +100,14 @@ public sealed class SeekBar : Control
     public static readonly StyledProperty<IBrush?> FillProperty =
         AvaloniaProperty.Register<SeekBar, IBrush?>(nameof(Fill), Palette.Accent);
 
+    public static readonly StyledProperty<TimeSpan> DurationProperty =
+        AvaloniaProperty.Register<SeekBar, TimeSpan>(nameof(Duration));
+
+    private const long ScrubIntervalMs = 90;
+
     private double? _drag;
+    private double _lastSought = -1;
+    private long _lastScrub;
 
     static SeekBar() => AffectsRender<SeekBar>(ValueProperty, FillProperty);
 
@@ -113,6 +124,8 @@ public sealed class SeekBar : Control
     public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
 
     public IBrush? Fill { get => GetValue(FillProperty); set => SetValue(FillProperty, value); }
+
+    public TimeSpan Duration { get => GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
 
     public override void Render(DrawingContext ctx)
     {
@@ -137,7 +150,24 @@ public sealed class SeekBar : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (_drag is not null) _drag = Fraction(e);
+        var at = Fraction(e);
+        if (Duration > TimeSpan.Zero)
+        {
+            var t = TimeSpan.FromSeconds(Duration.TotalSeconds * at);
+            ToolTip.SetTip(this, t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss"));
+            ToolTip.SetShowDelay(this, 0);
+        }
+        if (_drag is not null)
+        {
+            _drag = at;
+            var now = Environment.TickCount64;
+            if (now - _lastScrub >= ScrubIntervalMs && Math.Abs(at - _lastSought) > 0.001)
+            {
+                _lastScrub = now;
+                _lastSought = at;
+                SeekRequested?.Invoke(this, at);
+            }
+        }
         InvalidateVisual();
     }
 
@@ -149,7 +179,8 @@ public sealed class SeekBar : Control
         _drag = null;
         e.Pointer.Capture(null);
         Value = v;
-        SeekRequested?.Invoke(this, v);
+        if (Math.Abs(v - _lastSought) > 0.0001) SeekRequested?.Invoke(this, v);
+        _lastSought = -1;
     }
 
     protected override void OnPointerExited(PointerEventArgs e)

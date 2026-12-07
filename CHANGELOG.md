@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   samples and filler, and presents the module's title and facts instead.
 - Gapless playback: the next module in the playlist is loaded ahead and follows the current one with no pause,
   shuffle and repeat included. A crossfade of 3 or 8 seconds can be chosen under Transition in the menu.
+- Click a pattern in the order list to jump there. Dragging the progress bar now seeks while you drag, and the
+  bar shows the time under the pointer.
 
 ### Changed
 

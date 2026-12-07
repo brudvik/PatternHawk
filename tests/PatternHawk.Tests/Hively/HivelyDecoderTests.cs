@@ -313,4 +313,19 @@ public class HivelyDecoderTests
     [InlineData(61, "???")]
     [InlineData(0, "???")]
     public void Note_names(int note, string expected) => Assert.Equal(expected, HivelyDecoder.FormatNote(note));
+
+    [Fact]
+    public void Jumps_to_an_order_position_with_the_time_played_until_there()
+    {
+        using var d = Open(HivelyTestModules.HvlFeatures());
+        Assert.True(d.Info.Orders > 1);
+        var last = d.Info.Orders - 1;
+        d.SeekOrder(last);
+        Assert.Equal(last, d.Position.Order);
+        Assert.True(d.Position.Time > TimeSpan.Zero);
+        var buf = new float[2000];
+        Assert.True(d.Render(buf, Rate) > 0);
+        d.SeekOrder(0);
+        Assert.Equal(0, d.Position.Order);
+    }
 }
