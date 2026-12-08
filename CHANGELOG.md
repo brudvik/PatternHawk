@@ -7,7 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- More SID tunes written in BASIC play: of HVSC 85's 878 BASIC songs (the two "Randomly generated music" files
+  left out), 876 now make sound in their first two minutes, up from 867. Machine code in them that calls Commodore's BASIC routines by their
+  address (to read the arguments after SYS, for one) reaches the same routines in Microsoft's BASIC, and BASIC
+  extensions that add their own statements and number forms work, so the music language of Music Expansion Demo
+  and the C64 Speech System in Beat Dis and Walk This Way play too. Of the other two, one sets the volume at
+  the wrong address, and one spends minutes reading its notes before the first one sounds.
+
 ### Fixed
+
+- A BASIC tune that copies the top of memory (as packed programs do when they unpack) no longer prints rubbish
+  and ends the song at once: the KERNAL calls are taken only when the CPU runs them, not when a program reads those
+  bytes. Allt Som Jag by Ulf Tidstrand plays because of this.
 
 - Changing Loop or the length limit quickly in a row no longer risks the playlist keeping its old lengths: two
   changes applied at the same moment could each miss the other.

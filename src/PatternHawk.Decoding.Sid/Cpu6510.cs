@@ -35,6 +35,12 @@ internal sealed class Cpu6510(ICpuBus bus)
     /// <summary>A JAM opcode stopped the CPU; it only burns cycles until reset.</summary>
     public bool Jammed { get; private set; }
 
+    /// <summary>
+    /// PatternHawk: when set, JSR and JMP absolute ask it where to go, given the address of the instruction and its
+    /// target. The C64 uses it to send calls into Commodore's BASIC to Microsoft's (see C64Machine.RedirectCall).
+    /// </summary>
+    public Func<ushort, ushort, ushort>? Redirect;
+
     private bool _irqDelayed; // CLI/SEI/PLP change I after the poll: the poll uses the old flag
 
     public void Reset(ushort pc)
@@ -494,7 +500,13 @@ internal sealed class Cpu6510(ICpuBus bus)
             case 0x7E: Rmw(AbsIndexed(X, true), Op.Ror); break;
 
             // Jumps and calls
-            case 0x4C: PC = (ushort)Abs(); break;
+            case 0x4C:
+            {
+                var at = (ushort)(PC - 1);
+                PC = (ushort)Abs();
+                if (Redirect is { } redirect) PC = redirect(at, PC);
+                break;
+            }
             case 0x6C:
             {
                 var ptr = Abs();
@@ -504,11 +516,13 @@ internal sealed class Cpu6510(ICpuBus bus)
             }
             case 0x20:
             {
+                var at = (ushort)(PC - 1);
                 var lo = Fetch();
                 Rd(0x100 | S);
                 Push((byte)(PC >> 8));
                 Push((byte)PC);
                 PC = (ushort)(lo | Fetch() << 8);
+                if (Redirect is { } redirect) PC = redirect(at, PC);
                 break;
             }
             case 0x60:

@@ -145,6 +145,68 @@ public class SidBasicTests
         Assert.Contains("UNDEF'D STATEMENT", player.Machine.BasicOutput.ToString());
     }
 
+    /// <summary>
+    /// BASIC lines that POKE machine code to an address: a loop as line 1, the bytes as DATA from line 900, 16 to a
+    /// line (a line of BASIC holds at most 255 bytes).
+    /// </summary>
+    private static string[] Code(int at, params byte[] code) =>
+        [$"1 FORI=0TO{code.Length - 1}:READA:POKE{at}+I,A:NEXT",
+            .. code.Chunk(16).Select((part, i) => $"{900 + i} DATA" + string.Join(',', part))];
+
+    [Fact]
+    public void Machine_code_calls_commodores_basic_routines_by_their_c64_addresses()
+    {
+        // SYS 49152,42,21: the routine reads its own arguments with CHKCOM ($AEFD) and GETBYT ($B79E), as on a C64.
+        var file = SidBuilder.BasicTune(1, [.. Code(49152,
+            0x20, 0xFD, 0xAE, 0x20, 0x9E, 0xB7, 0x8E, 0x3C, 0x03, // JSR CHKCOM, JSR GETBYT, STX 828
+            0x20, 0xFD, 0xAE, 0x20, 0x9E, 0xB7, 0x8E, 0x3D, 0x03, // the same into 829
+            0x60), "20 SYS49152,42,7*3:POKE830,1"]);
+        var player = Start(file);
+        RunFor(player, 2);
+        Assert.Equal("READY.", player.Machine.BasicOutput.ToString().Trim());
+        Assert.Equal([42, 21, 1], player.Machine.Ram[828..831]);
+    }
+
+    [Fact]
+    public void Basic_extensions_add_statements_and_terms_through_igone_and_ieval()
+    {
+        // Like the music and speech extensions in HVSC: "!" counts in 828, "@" is 7.
+        var file = SidBuilder.BasicTune(1, [.. Code(49152,
+            0xA9, 0x20, 0x8D, 0x08, 0x03, 0xA9, 0xC0, 0x8D, 0x09, 0x03, // IGONE ($0308) = $C020
+            0xA9, 0x40, 0x8D, 0x0A, 0x03, 0xA9, 0xC0, 0x8D, 0x0B, 0x03, // IEVAL ($030A) = $C040
+            0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // RTS, then up to $C020
+            // $C020: JSR CHRGET, CMP #"!", BEQ +6, JSR CHRGOT, JMP $A7E7 (run the statement as BASIC would)
+            0x20, 0x73, 0x00, 0xC9, 0x21, 0xF0, 0x06, 0x20, 0x79, 0x00, 0x4C, 0xE7, 0xA7,
+            0xEE, 0x3C, 0x03, 0x20, 0x73, 0x00, 0x4C, 0xAE, 0xA7, // INC 828, JSR CHRGET, JMP NEWSTT ($A7AE)
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // up to $C040
+            // $C040: LDA #0, STA VALTYP, JSR CHRGET, CMP #"@", BEQ +6, JSR CHRGOT, JMP $AE8D (BASIC's term)
+            0xA9, 0x00, 0x85, 0x0D, 0x20, 0x73, 0x00, 0xC9, 0x40, 0xF0, 0x06, 0x20, 0x79, 0x00, 0x4C, 0x8D, 0xAE,
+            0xA0, 0x07, 0x20, 0xA2, 0xB3, 0x4C, 0x73, 0x00), // LDY #7, JSR SNGFLT ($B3A2), JMP CHRGET
+            "10 POKE828,0:SYS49152", "20 !:!:!", "30 POKE829,@*3+PEEK(828)"]);
+        var player = Start(file);
+        RunFor(player, 2);
+        Assert.Equal("READY.", player.Machine.BasicOutput.ToString().Trim());
+        Assert.Equal([3, 24], player.Machine.Ram[828..830]);
+    }
+
+    [Fact]
+    public void Reading_the_kernal_calls_as_data_does_not_call_them()
+    {
+        // A copy of $FF00-$FFFF, with the ROM on and with it off, reads CHROUT ($FFD2) and CHRIN ($FFCF) as data:
+        // nothing is printed and the program does not end there.
+        var file = SidBuilder.BasicTune(1, [.. Code(49152,
+            0xA0, 0x00, 0xB9, 0x00, 0xFF, 0x99, 0x00, 0xC1, 0xC8, 0xD0, 0xF7, // copy $FF00-$FFFF to $C100
+            0x78, 0xA9, 0x34, 0x85, 0x01, // SEI, all RAM
+            0xB9, 0x00, 0xFF, 0x99, 0x00, 0xC2, 0xC8, 0xD0, 0xF7, // the RAM under it to $C200
+            0xA9, 0x37, 0x85, 0x01, 0x58, 0x60), // ROMs back, CLI, RTS
+            "10 SYS49152", "20 POKE828,PEEK(49152+256+210)", "30 FORI=1TO100:NEXT:POKE829,1"]);
+        var player = Start(file);
+        RunFor(player, 2);
+        Assert.Equal("READY.", player.Machine.BasicOutput.ToString().Trim());
+        Assert.Equal(player.Machine.Peek(0xFFD2), player.Machine.Ram[828]);
+        Assert.Equal(1, player.Machine.Ram[829]);
+    }
+
     [Fact]
     public void The_entry_points_match_the_basic_build()
     {

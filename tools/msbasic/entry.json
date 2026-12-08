@@ -6,7 +6,7 @@
     },
     "basic-c64-e000.bin": {
       "load": "$E000",
-      "size": 624
+      "size": 644
     }
   },
   "entry": {
@@ -51,7 +51,7 @@
       "use": "JMP with X = offset into ERRTAB"
     },
     "RUN_statement": {
-      "address": "$A789",
+      "address": "$A78C",
       "use": "the RUN statement handler (entered by the dispatcher after CHRGET, not by a host)"
     },
     "C64SYS": {
@@ -67,27 +67,27 @@
       "use": "USR: JMP at $03, target at $04/$05 (C64: $0310-$0312); INIT points it at ?ILLEGAL QUANTITY"
     },
     "FRMNUM": {
-      "address": "$AC91",
+      "address": "$AC94",
       "use": "evaluate a numeric expression into FAC"
     },
     "GETADR": {
-      "address": "$B6D8",
+      "address": "$B6DE",
       "use": "FAC to 0..65535 in POKER ($14/$15)"
     },
     "GETBYT": {
-      "address": "$B67E",
+      "address": "$B684",
       "use": "evaluate an expression 0..255 into X"
     },
     "AYINT": {
-      "address": "$B0A0",
+      "address": "$B0A6",
       "use": "FAC to signed 16-bit in $64(high)/$65(low)"
     },
     "GIVAYF": {
-      "address": "$B273",
+      "address": "$B279",
       "use": "signed 16-bit A(high) Y(low) to FAC"
     },
     "STROUT": {
-      "address": "$AA20",
+      "address": "$AA23",
       "use": "print the zero-terminated string at A(low) Y(high)"
     }
   },
@@ -170,6 +170,76 @@
       "name": "CLALL",
       "called_from": "CLEARC (CLR, RUN, NEW, editing, C64RUN)"
     }
+  },
+  "commodore_calls": {
+    "$A408": "$A328",
+    "$A533": "$A444",
+    "$A613": "$A530",
+    "$A659": "$A576",
+    "$A65E": "$A57B",
+    "$A660": "$A57D",
+    "$A68E": "$A5AB",
+    "$A7AE": "$A6C8",
+    "$A7E1": "$A6FA",
+    "$A7E4": "$A6FD",
+    "$A7E7": "$A700",
+    "$A7ED": "$A706",
+    "$A8F8": "$A807",
+    "$A906": "$A815",
+    "$A909": "$A818",
+    "$AAD7": "$A9E9",
+    "$AB1E": "$AA23",
+    "$AB3B": "$AA40",
+    "$AB45": "$AA4A",
+    "$AB47": "$AA4C",
+    "$AD8A": "$AC94",
+    "$AD8D": "$AC97",
+    "$AD8F": "$AC99",
+    "$AD9E": "$ACA8",
+    "$ADA6": "$ACB0",
+    "$AE83": "$AD8D",
+    "$AE86": "$AD90",
+    "$AE8A": "$AD94",
+    "$AE8D": "$AD97",
+    "$AEF1": "$ADF8",
+    "$AEF7": "$ADFE",
+    "$AEFA": "$AE01",
+    "$AEFD": "$AE04",
+    "$AEFF": "$AE06",
+    "$AF08": "$AE0F",
+    "$B08B": "$AF79",
+    "$B1BF": "$B0A6",
+    "$B248": "$B12F",
+    "$B391": "$B279",
+    "$B3A2": "$B288",
+    "$B6A3": "$B589",
+    "$B79B": "$B681",
+    "$B79E": "$B684",
+    "$B7A1": "$B687",
+    "$B7EB": "$B6D2",
+    "$B7F1": "$B6D8",
+    "$B7F7": "$B6DE",
+    "$B850": "$B737",
+    "$B867": "$B74E",
+    "$B86A": "$B751",
+    "$BA28": "$B90F",
+    "$BAE2": "$B9C9",
+    "$BAFE": "$B9E5",
+    "$BB0F": "$B9F6",
+    "$BBA2": "$BA89",
+    "$BBD4": "$BABB",
+    "$BBFC": "$BAE3",
+    "$BC0C": "$BAF3",
+    "$BC1B": "$BB02",
+    "$BC2B": "$BB12",
+    "$BC3C": "$BB23",
+    "$BC5B": "$BB42",
+    "$BC9B": "$BB82",
+    "$BCCC": "$BBB3",
+    "$BCF3": "$BBDA",
+    "$BD7E": "$BC65",
+    "$BDCD": "$BCB4",
+    "$BDDD": "$BCC4"
   },
   "memory_used_directly": {
     "$0090": "ST (read by INPUT# and the ST variable)",

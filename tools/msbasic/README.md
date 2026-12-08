@@ -24,8 +24,9 @@ is built from Microsoft's source and PatternHawk's own configuration and code.
 
 | File | What |
 |---|---|
-| `basic-c64.bin` | 8192 bytes for $A000-$BFFF (8109 used, padded with 0) |
-| `basic-c64-e000.bin` | 624 bytes for $E000-$E26F |
+| `basic-c64.bin` | 8192 bytes for $A000-$BFFF (8115 used, padded with 0) |
+| `basic-c64-e000.bin` | 644 bytes for $E000-$E283 |
+| `basic-c64-calls.bin` | Commodore's address of a BASIC routine and this build's, 2+2 bytes little-endian each (see below) |
 | `basic-c64.sym` | every label and assignment: `NAME = $XXXX ; label/equ` |
 | `entry.json` | entry points, page zero, KERNAL contract (generated) |
 | `build.py` | `python build.py` rebuilds all of the above; `--check` compares |
@@ -62,7 +63,9 @@ top $01FB as on the PET):
 
 Patches (only with `C64=1`): PEEK of the BASIC ROM is no longer forced to 0
 (PET copy protection); `WAIT 6502,n` waits instead of writing MICROSOFT! to
-$8000 (PET easter egg); and `ORG $E000` before SIN/COS/TAN/ATN.
+$8000 (PET easter egg); `ORG $E000` before SIN/COS/TAN/ATN; page zero as on a
+C64; and NEWSTT and EVAL go through the vectors IGONE ($0308) and IEVAL
+($030A), as on a C64 (see "BASIC extensions" below).
 
 ### Size: it does not fit in 8 KB
 
@@ -188,6 +191,32 @@ RND(0) reads $DC04, $DC08, $DC05, $DC09.
 - `WAIT addr,and[,eor]`: loops `LDA (POKER),Y / EOR / AND / BEQ` until
   non-zero, without a STOP check (as on a C64).
 
+### Commodore's routines, called from machine code
+
+Commodore's BASIC V2 grew out of Microsoft's 6502 BASIC, so its routines are
+Microsoft's at other addresses. Machine code in BASIC tunes calls them by
+Commodore's address: `JSR $AEFD` to check for a comma after `SYS`, `JSR $B79E`
+for a byte argument, `JSR $B7F7` for an address, `JMP $A7AE` to go on with the
+program. `COMMODORE_CALLS` in `build.py` lists such addresses, as documented in
+C64 memory maps, with the label of the same routine here; the build resolves
+them into `basic-c64-calls.bin` and the `commodore_calls` part of `entry.json`.
+The host sends a JSR or JMP from outside BASIC to one of those addresses to
+this build's routine (PatternHawk: `C64Machine.RedirectCall`). No Commodore code
+is used, only the addresses. Each pair was checked against its neighbours: the
+offset between the two builds is the same across a stretch of routines. Only
+routines that work alike are listed; ERROR, for one, takes an error number on a
+C64 and an offset into the message table here.
+
+### BASIC extensions
+
+NEWSTT reads the next statement through `JMP ($0308)` (IGONE) and EVAL a term
+through `JMP ($030A)` (IEVAL), and `C64RUN` points them at `GONE` and `XEVAL`,
+as a C64's start-up does. Extensions in HVSC (a music language, the C64 Speech
+System) point them at their own code to add statements, functions and number
+forms such as `$1A00`, and go back to BASIC at Commodore's addresses ($A7E4,
+$A7E7, $A7ED, $AE86, $AE8D), which the table above sends here. The other
+vectors (error, main loop, crunch, list) are not used: no one types or lists.
+
 ## Tokens
 
 The keyword table is the C64 V2 table, token for token: $80 END … $A2 NEW,
@@ -198,8 +227,9 @@ tokenised on a C64 run unchanged. `test_basic.py` checks the table.
 
 - Line numbers print with a leading space in LIST and in "IN  10" (Microsoft
   1.1's LINPRT; Commodore removed it later).
-- No BASIC vectors at $0300-$030B (error, main loop, crunch, list, statement,
-  expression); hooks there do nothing.
+- Of the BASIC vectors at $0300-$030B only IGONE (statement) and IEVAL
+  (expression) are used; hooks in the others (error, main loop, crunch, list)
+  do nothing.
 - MEMSIZ is $8000 after INIT unless the host sets it (C64: $A000).
 - Error texts are Microsoft's ("UNDEF'D STATEMENT", "CAN'T CONTINUE").
 - OPEN, CLOSE, LOAD, SAVE and VERIFY do nothing.

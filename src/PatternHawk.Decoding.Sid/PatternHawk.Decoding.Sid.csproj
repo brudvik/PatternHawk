@@ -13,6 +13,7 @@
          the BASIC flag. -->
     <EmbeddedResource Include="../../tools/msbasic/basic-c64.bin" LogicalName="basic-c64.bin" />
     <EmbeddedResource Include="../../tools/msbasic/basic-c64-e000.bin" LogicalName="basic-c64-e000.bin" />
+    <EmbeddedResource Include="../../tools/msbasic/basic-c64-calls.bin" LogicalName="basic-c64-calls.bin" />
   </ItemGroup>
 
   <PropertyGroup>

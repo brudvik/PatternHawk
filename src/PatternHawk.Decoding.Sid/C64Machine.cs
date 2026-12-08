@@ -90,7 +90,10 @@ internal sealed partial class C64Machine : ICpuBus
     {
         Tick();
         while (Vic.StealsBus) Tick(); // a bad line: the CPU waits at its read
-        if (HasBasic)
+        // The KERNAL calls are taken when the CPU fetches the instruction there from the ROM (the fetch has just moved
+        // PC past it), not when a program reads those bytes as data, say while copying the top of memory with the
+        // ROM switched off.
+        if (HasBasic && address >= 0xF000 && (Banks & 2) != 0 && (address == ScreenBusyFlag || Cpu.PC == (ushort)(address + 1)))
         {
             if (address == ChrinVector) BasicWantsInput = true;
             else if (address == ChroutVector)
@@ -266,7 +269,29 @@ internal sealed partial class C64Machine : ICpuBus
     {
         Resource("basic-c64.bin").CopyTo(_rom, 0xA000);
         Resource("basic-c64-e000.bin").CopyTo(_rom, 0xE000);
+        var calls = Resource("basic-c64-calls.bin");
+        _commodoreCalls = new ushort[0x2000];
+        for (var i = 0; i + 3 < calls.Length; i += 4)
+            _commodoreCalls[(calls[i] | calls[i + 1] << 8) - 0xA000] = (ushort)(calls[i + 2] | calls[i + 3] << 8);
+        Cpu.Redirect = RedirectCall;
         HasBasic = true;
+    }
+
+    // Commodore's address of a BASIC routine ($A000-$BFFF) -> Microsoft's in this ROM, or 0 (tools/msbasic/build.py).
+    private ushort[]? _commodoreCalls;
+
+    /// <summary>
+    /// Machine code in BASIC tunes calls routines of Commodore's BASIC by their address (JSR $AEFD to check for a
+    /// comma after SYS, JSR $B7F7 for an address). Commodore's BASIC grew out of Microsoft's, so the same routines
+    /// are in Microsoft's, elsewhere: a JSR or JMP from outside BASIC to such an address goes to Microsoft's
+    /// routine. Calls from BASIC itself are its own and go where they say.
+    /// </summary>
+    private ushort RedirectCall(ushort at, ushort target)
+    {
+        if (target is < 0xA000 or >= 0xC000 || at is >= 0xA000 and < 0xC000 or >= 0xE000 and < 0xE800 || (Banks & 3) != 3)
+            return target;
+        var routine = _commodoreCalls![target - 0xA000];
+        return routine != 0 ? routine : target;
     }
 
     private static byte[] Resource(string name)
