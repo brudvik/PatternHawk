@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using PatternHawk.Application.Abstractions;
+using PatternHawk.Application.Export;
+using PatternHawk.Infrastructure.Export;
 using PatternHawk.Infrastructure.Files;
 using PatternHawk.Infrastructure.Library;
 using PatternHawk.Infrastructure.Online;
@@ -15,6 +17,7 @@ public static class DependencyInjection
         services.AddSingleton<IModuleRepository>(sp => SqliteModuleRepository.OpenFile(sp.GetRequiredService<AppPaths>().LibraryDatabase));
         services.AddSingleton<IModuleFileReader, ModuleFileReader>();
         services.AddSingleton<IFolderWatcher, FolderWatcher>();
+        services.AddSingleton<IMp3Encoder, LameMp3Encoder>();
         services.AddSingleton(_ => new OnlineHttp());
         services.AddSingleton<IOnlineCatalog, ModlandCatalog>();
         services.AddSingleton<IOnlineCatalog, ModArchiveCatalog>();

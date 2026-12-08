@@ -109,6 +109,7 @@
   <data name="Third.PatternHawk" xml:space="preserve"><value>Dette programmet</value></data>
   <data name="Third.libopenmpt" xml:space="preserve"><value>Spiller MOD, S3M, XM, IT og mange flere formater</value></data>
   <data name="Third.mpg123" xml:space="preserve"><value>MP3-dekoding i libopenmpt (Windows-utgaven)</value></data>
+  <data name="Third.LAME" xml:space="preserve"><value>MP3-eksport (eget bibliotek, bygget fra den offisielle kildekoden)</value></data>
   <data name="Third.libogg" xml:space="preserve"><value>Ogg-container i libopenmpt (Windows-utgaven)</value></data>
   <data name="Third.libvorbis" xml:space="preserve"><value>Vorbis-dekoding i libopenmpt (Windows-utgaven)</value></data>
   <data name="Third.zlib" xml:space="preserve"><value>Komprimering i libopenmpt (Windows-utgaven)</value></data>
@@ -229,9 +230,12 @@
   <data name="Stats.NoPlays" xml:space="preserve"><value>Ingenting er spilt ennå: listene fylles opp etter hvert som du lytter.</value></data>
   <data name="Stats.Note" xml:space="preserve"><value>Stolpene viser avspillinger; tiden under er avspillinger × modulens lengde.</value></data>
   <data name="Stats.NoArtists" xml:space="preserve"><value>Ingen av modulene som er spilt, oppgir artist.</value></data>
-  <data name="Menu.Export" xml:space="preserve"><value>Eksporter som FLAC eller WAV ...</value></data>
+  <data name="Menu.Export" xml:space="preserve"><value>Eksporter som lydfil ...</value></data>
   <data name="Dialog.FlacFiles" xml:space="preserve"><value>FLAC (tapsfri, mindre)</value></data>
   <data name="Dialog.WavFiles" xml:space="preserve"><value>WAV</value></data>
+  <data name="Dialog.Mp3Files" xml:space="preserve"><value>MP3 (minst, spilles overalt)</value></data>
+  <data name="Menu.Mp3Header" xml:space="preserve"><value>MP3-KVALITET</value></data>
+  <data name="Mp3.Tip" xml:space="preserve"><value>Bitrate for eksporterte MP3-filer. 320 kbps låter som originalen; 192 kbps gir 40 % mindre filer.</value></data>
   <data name="Status.Exporting" xml:space="preserve"><value>Eksporterer {0} ... {1} %</value></data>
   <data name="Status.Exported" xml:space="preserve"><value>Eksporterte {0} ({1})</value></data>
   <data name="Status.ExportFailed" xml:space="preserve"><value>Kunne ikke eksportere {0}: {1}</value></data>

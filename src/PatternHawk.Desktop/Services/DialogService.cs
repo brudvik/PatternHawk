@@ -27,19 +27,18 @@ public sealed class DialogService(Window owner) : IDialogService
         return files.Select(f => f.TryGetLocalPath()).OfType<string>().FirstOrDefault();
     }
 
-    public async Task<string?> PickExportTargetAsync(string suggestedName)
+    public async Task<string?> PickExportTargetAsync(string suggestedName, bool mp3)
     {
         var loc = Loc.Instance;
+        List<FilePickerFileType> types = [new FilePickerFileType(loc.Get("Dialog.FlacFiles")) { Patterns = ["*.flac"] }];
+        if (mp3) types.Add(new FilePickerFileType(loc.Get("Dialog.Mp3Files")) { Patterns = ["*.mp3"] });
+        types.Add(new FilePickerFileType(loc.Get("Dialog.WavFiles")) { Patterns = ["*.wav"] });
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = loc.Get("Menu.Export"),
             SuggestedFileName = suggestedName + ".flac",
             DefaultExtension = "flac",
-            FileTypeChoices =
-            [
-                new FilePickerFileType(loc.Get("Dialog.FlacFiles")) { Patterns = ["*.flac"] },
-                new FilePickerFileType(loc.Get("Dialog.WavFiles")) { Patterns = ["*.wav"] },
-            ],
+            FileTypeChoices = types,
         });
         return file?.TryGetLocalPath();
     }

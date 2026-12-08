@@ -157,7 +157,8 @@ public sealed record AppSettings(
     int CrossfadeSeconds = 0,
     string? ModArchiveKey = null,
     MiniVisual MiniVisual = MiniVisual.Spectrum,
-    bool GlobalHotkeys = true)
+    bool GlobalHotkeys = true,
+    int Mp3Kbps = 320)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

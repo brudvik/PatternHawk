@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- MP3 export, next to FLAC and WAV: pick MP3 in the export dialog and set the bitrate (192, 256 or 320 kbps,
+  320 by default) under MP3 QUALITY in the menu. Constant bitrate, joint stereo, with the LAME Info tag, so players
+  know the exact length and play the file without the encoder's padding (gapless). The encoder is LAME 3.100 (LGPL),
+  loaded as a separate library: on Windows built from the official source by the new `build/fetch-lame.ps1`, on
+  Linux and macOS taken from the system (`libmp3lame0`, `brew install lame`) and bundled in the release packages.
+  Without it, export offers FLAC and WAV only. LAME is listed in About with its licence.
+
+### Changed
+
+- The menu item for exporting is now "Export as audio file ...", since there are three formats.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added

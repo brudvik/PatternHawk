@@ -163,6 +163,20 @@
                                 Command="{Binding ChangeCrossfadeCommand}" CommandParameter="8" />
                       </UniformGrid>
                     </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding CanExportMp3}">
+                      <PathIcon Data="{StaticResource IconVolume}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
+                      <TextBlock Classes="label" Text="{l:Tr Menu.Mp3Header}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="segments" IsVisible="{Binding CanExportMp3}" ToolTip.Tip="{l:Tr Mp3.Tip}">
+                      <UniformGrid Columns="3">
+                        <Button Classes="segment" Classes.selected="{Binding IsMp3Kbps192}" Content="192 kbps"
+                                Command="{Binding ChangeMp3BitrateCommand}" CommandParameter="192" />
+                        <Button Classes="segment" Classes.selected="{Binding IsMp3Kbps256}" Content="256 kbps"
+                                Command="{Binding ChangeMp3BitrateCommand}" CommandParameter="256" />
+                        <Button Classes="segment" Classes.selected="{Binding IsMp3Kbps320}" Content="320 kbps"
+                                Command="{Binding ChangeMp3BitrateCommand}" CommandParameter="320" />
+                      </UniformGrid>
+                    </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding CanUseGlobalHotkeys}">
                       <PathIcon Data="{StaticResource IconKeyboard}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
                       <TextBlock Classes="label" Text="{l:Tr Menu.HotkeysHeader}" VerticalAlignment="Center" />

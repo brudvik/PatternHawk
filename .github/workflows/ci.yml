@@ -30,16 +30,18 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-      - name: Native libopenmpt (Windows)
+      - name: Native libopenmpt and LAME (Windows)
         if: runner.os == 'Windows'
-        run: ./build/fetch-native.ps1
+        run: |
+          ./build/fetch-native.ps1
+          ./build/fetch-lame.ps1 -Rids win-x64
         shell: pwsh
-      - name: Native libopenmpt and D-Bus (Linux)
+      - name: Native libopenmpt, LAME and D-Bus (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libopenmpt0 dbus
-      - name: Native libopenmpt (macOS)
+        run: sudo apt-get update && sudo apt-get install -y libopenmpt0 libmp3lame0 dbus
+      - name: Native libopenmpt and LAME (macOS)
         if: runner.os == 'macOS'
-        run: brew install libopenmpt
+        run: brew install libopenmpt lame
       - run: dotnet build tests/PatternHawk.Tests -c Release
       - name: Test (Windows, macOS)
         if: runner.os != 'Linux'

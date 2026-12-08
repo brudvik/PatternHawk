@@ -10,23 +10,31 @@ public enum ExportFormat
 {
     Wav,
     Flac,
+    Mp3,
 }
 
 public sealed record ExportResult(bool Success, TimeSpan Length, long Bytes, string? Error = null);
 
 /// <summary>
 /// Renders a module to a sound file, the way the player sounds now (resampling, stereo separation, Amiga filter),
-/// once through without looping. <paramref name="Progress"/> goes from 0 to 1.
+/// once through without looping. <paramref name="Progress"/> goes from 0 to 1. <paramref name="Mp3Kbps"/> is the
+/// bitrate of an MP3 file.
 /// </summary>
-public sealed record ExportModule(string SourcePath, string TargetPath, ExportFormat Format, IProgress<double>? Progress = null)
+public sealed record ExportModule(
+    string SourcePath, string TargetPath, ExportFormat Format, IProgress<double>? Progress = null, int Mp3Kbps = Mp3Bitrate.Default)
     : ICommand<ExportResult>
 {
-    /// <summary>The format a file name asks for: .flac is FLAC, anything else WAV.</summary>
-    public static ExportFormat FormatFor(string path) =>
-        Path.GetExtension(path).Equals(".flac", StringComparison.OrdinalIgnoreCase) ? ExportFormat.Flac : ExportFormat.Wav;
+    /// <summary>The format a file name asks for: .flac is FLAC, .mp3 MP3, anything else WAV.</summary>
+    public static ExportFormat FormatFor(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".flac" => ExportFormat.Flac,
+        ".mp3" => ExportFormat.Mp3,
+        _ => ExportFormat.Wav,
+    };
 }
 
-public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine engine) : ICommandHandler<ExportModule, ExportResult>
+public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine engine, IMp3Encoder mp3)
+    : ICommandHandler<ExportModule, ExportResult>
 {
     public const int SampleRate = 44100;
     private static readonly TimeSpan MaxLength = TimeSpan.FromHours(1);
@@ -35,6 +43,7 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
     {
         using var decoder = await modules.OpenAsync(command.SourcePath, ct);
         if (decoder is null) return new ExportResult(false, TimeSpan.Zero, 0, "unsupported");
+        if (command.Format == ExportFormat.Mp3 && !mp3.IsAvailable) return new ExportResult(false, TimeSpan.Zero, 0, "no MP3 encoder (LAME)");
         decoder.Apply(engine.Options with { Loop = false });
 
         var temp = command.TargetPath + ".part";
@@ -43,7 +52,7 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
             long frames = 0;
             await Task.Run(() =>
             {
-                using var writer = Create(command.Format, File.Create(temp));
+                using var writer = Create(command, File.Create(temp));
                 var floats = new float[4096 * 2];
                 var pcm = new short[floats.Length];
                 var total = decoder.Info.Duration.TotalSeconds;
@@ -63,16 +72,17 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
             command.Progress?.Report(1);
             return new ExportResult(true, TimeSpan.FromSeconds(frames / (double)SampleRate), new FileInfo(command.TargetPath).Length);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or InvalidOperationException)
         {
             try { File.Delete(temp); } catch (IOException) { }
             return new ExportResult(false, TimeSpan.Zero, 0, ex.Message);
         }
     }
 
-    private static IAudioFileWriter Create(ExportFormat format, Stream stream) => format switch
+    private IAudioFileWriter Create(ExportModule command, Stream stream) => command.Format switch
     {
         ExportFormat.Flac => new FlacWriter(stream, SampleRate),
+        ExportFormat.Mp3 => mp3.Create(stream, SampleRate, Mp3Bitrate.Normalize(command.Mp3Kbps)),
         _ => new WavWriter(stream, SampleRate),
     };
 }

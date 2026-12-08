@@ -208,6 +208,24 @@ public class EndToEndTests : IDisposable
         Assert.False(missing.Success);
     }
 
+    [Fact]
+    public async Task A_module_exports_to_mp3_at_the_chosen_bitrate()
+    {
+        var source = Path.Combine(Music, "first.mod");
+        var best = Path.Combine(_dir, "best.mp3");
+        var good = Path.Combine(_dir, "good.mp3");
+
+        var a = await _mediator.Send(new ExportModule(source, best, ExportModule.FormatFor(best), Mp3Kbps: 320));
+        var b = await _mediator.Send(new ExportModule(source, good, ExportModule.FormatFor(good), Mp3Kbps: 192));
+        Assert.True(a.Success, a.Error);
+        Assert.True(b.Success, b.Error);
+        Assert.InRange(a.Length.TotalSeconds, 7.6, 7.8);
+        Assert.InRange(a.Bytes, 7.6 * 40_000, 7.8 * 40_000 + 4_000); // 320 kbit/s = 40 000 bytes a second
+        Assert.True(b.Bytes < a.Bytes);
+        Assert.Equal(0xFF, File.ReadAllBytes(best)[0]);
+        Assert.False(File.Exists(best + ".part"));
+    }
+
     private sealed class SynchronousProgress(Action<double> report) : IProgress<double>
     {
         public void Report(double value) => report(value);

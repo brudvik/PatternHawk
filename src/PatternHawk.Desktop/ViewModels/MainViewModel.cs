@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Mediator;
 using PatternHawk.Application.Abstractions;
 using PatternHawk.Application.Decoding;
+using PatternHawk.Application.Export;
 using PatternHawk.Application.Features;
 using PatternHawk.Application.Playback;
 using PatternHawk.Application.Services;
@@ -27,8 +28,8 @@ public interface IDialogService
 
     Task<string?> PickPlaylistToSaveAsync();
 
-    /// <summary>Where to export a module to; the chosen extension (.flac or .wav) picks the format.</summary>
-    Task<string?> PickExportTargetAsync(string suggestedName);
+    /// <summary>Where to export a module to; the chosen extension (.flac, .mp3 or .wav) picks the format.</summary>
+    Task<string?> PickExportTargetAsync(string suggestedName, bool mp3);
 
     Task ShowAboutAsync();
 
@@ -101,8 +102,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private CancellationTokenSource? _searchCts;
     private bool _suppressFormatRefresh;
 
-    public MainViewModel(IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher)
+    public MainViewModel(
+        IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher, IMp3Encoder mp3)
     {
+        CanExportMp3 = mp3.IsAvailable;
         _mediator = mediator;
         _engine = engine;
         _updates = updates;
@@ -138,6 +141,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _crossfadeSeconds = s.CrossfadeSeconds;
         _miniVisual = s.MiniVisual;
         _globalHotkeys = s.GlobalHotkeys;
+        _mp3Kbps = Mp3Bitrate.Normalize(s.Mp3Kbps);
         engine.Crossfade = TimeSpan.FromSeconds(s.CrossfadeSeconds);
         _artist = _loc.Get("NowPlaying.Hint");
         _scrollText = BuildScrollText(null);
@@ -741,6 +745,29 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         await _mediator.Send(new SetCrossfade(value));
     }
 
+    // ---------------- MP3 export ----------------
+
+    /// <summary>LAME was found, so exports can be MP3.</summary>
+    public bool CanExportMp3 { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMp3Kbps192), nameof(IsMp3Kbps256), nameof(IsMp3Kbps320))]
+    private int _mp3Kbps;
+
+    public bool IsMp3Kbps192 => Mp3Kbps == 192;
+
+    public bool IsMp3Kbps256 => Mp3Kbps == 256;
+
+    public bool IsMp3Kbps320 => Mp3Kbps == 320;
+
+    [RelayCommand]
+    private async Task ChangeMp3Bitrate(string kbps)
+    {
+        if (!int.TryParse(kbps, out var value)) return;
+        Mp3Kbps = Mp3Bitrate.Normalize(value);
+        await _mediator.Send(new SetMp3Bitrate(Mp3Kbps));
+    }
+
     // ---------------- Transport ----------------
 
     [RelayCommand]
@@ -917,9 +944,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (Dialogs is null) return;
         var name = string.Concat((title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source)).Split(Path.GetInvalidFileNameChars())).Trim();
-        if (await Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module") is not { } target) return;
+        if (await Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module", CanExportMp3) is not { } target) return;
         var progress = new Progress<double>(p => StatusMessage = _loc.Format("Status.Exporting", title, (int)(p * 100)));
-        var result = await _mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress));
+        var result = await _mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress, Mp3Kbps));
         StatusMessage = result.Success
             ? _loc.Format("Status.Exported", Path.GetFileName(target), Format(result.Length))
             : _loc.Format("Status.ExportFailed", title, result.Error ?? "");

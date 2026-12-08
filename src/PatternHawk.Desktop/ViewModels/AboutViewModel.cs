@@ -73,6 +73,7 @@ public sealed partial class AboutViewModel : ObservableObject
         new("Tmds.DBus", "MIT", "https://github.com/tmds/Tmds.DBus", "Tmds.DBus"),
         new(".NET", "MIT", "https://dot.net", "dotnet"),
         new("mpg123", "LGPL-2.1", "https://mpg123.de", "mpg123"),
+        new("LAME", "LGPL-2.0-or-later", "https://lame.sourceforge.io", "LAME"),
         new("libogg", "BSD-3-Clause", "https://xiph.org/ogg/", "libogg"),
         new("libvorbis", "BSD-3-Clause", "https://xiph.org/vorbis/", "libvorbis"),
         new("zlib", "Zlib", "https://zlib.net", "zlib"),

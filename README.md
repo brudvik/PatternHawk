@@ -127,7 +127,8 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 - Resampling: none, linear, cubic or sinc; Amiga filter emulation; stereo separation; loop
 - libopenmpt for MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and about sixty more formats
 - AHX and HVL played by PatternHawk's own C# port of the HivelyTracker replayer, bit-exact with the original
-- Export a module to FLAC (lossless, PatternHawk's own encoder) or WAV from the library or playlist
+- Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the
+  library or playlist
 
 ### And also
 
@@ -190,11 +191,13 @@ Requires the .NET 10 SDK.
 
 ```powershell
 ./build/fetch-native.ps1          # Windows: downloads libopenmpt into native/
+./build/fetch-lame.ps1            # Windows: builds the LAME MP3 encoder from source (needs the C++ build tools)
 dotnet test
 dotnet run --project src/PatternHawk.Desktop
 ```
 
-Linux: `sudo apt install libopenmpt0` (or your distro's package). macOS: `brew install libopenmpt`.
+Linux: `sudo apt install libopenmpt0 libmp3lame0` (or your distro's packages). macOS: `brew install libopenmpt lame`.
+Without LAME everything works except MP3 export, which is then not offered.
 SDL3 comes with the ppy.SDL3-CS package for every platform.
 
 `PATTERNHAWK_DATA` overrides the data folder (default: `%LOCALAPPDATA%\PatternHawk`,

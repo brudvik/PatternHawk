@@ -56,6 +56,18 @@ public sealed class SetGlobalHotkeysHandler(ISettingsStore settings) : ICommandH
     }
 }
 
+/// <summary>Saves the bitrate MP3 files are exported at.</summary>
+public sealed record SetMp3Bitrate(int Kbps) : ICommand;
+
+public sealed class SetMp3BitrateHandler(ISettingsStore settings) : ICommandHandler<SetMp3Bitrate>
+{
+    public async ValueTask<Unit> Handle(SetMp3Bitrate command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with { Mp3Kbps = Export.Mp3Bitrate.Normalize(command.Kbps) }, ct);
+        return Unit.Value;
+    }
+}
+
 /// <summary>Saves what the mini player shows.</summary>
 public sealed record SetMiniVisual(MiniVisual Visual) : ICommand;
 

@@ -36,6 +36,9 @@ if (Test-Path $publish) { Remove-Item -Recurse -Force $publish }
 if ($Rid -like 'win-*' -and -not (Test-Path (Join-Path $root "native/runtimes/$Rid/native/libopenmpt.dll"))) {
     & (Join-Path $PSScriptRoot 'fetch-native.ps1')
 }
+if ($Rid -like 'win-*' -and -not (Test-Path (Join-Path $root "native/runtimes/$Rid/native/libmp3lame.dll"))) {
+    & (Join-Path $PSScriptRoot 'fetch-lame.ps1') -Rids $Rid
+}
 
 $feedArg = if ($UpdateFeed) { "-p:PatternHawkUpdateFeed=$UpdateFeed" } else { $null }
 dotnet publish src/PatternHawk.Desktop -c Release -r $Rid --self-contained true $feedArg `
@@ -47,6 +50,10 @@ if ($Rid -like 'linux-*') {
     $so = @('/usr/lib/x86_64-linux-gnu/libopenmpt.so.0', '/usr/lib/aarch64-linux-gnu/libopenmpt.so.0', '/usr/lib64/libopenmpt.so.0', '/usr/lib/libopenmpt.so.0') |
         Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($so) { Copy-Item (Resolve-Path $so) (Join-Path $publish 'libopenmpt.so.0') } else { Write-Warning 'libopenmpt not found: users must install it (apt install libopenmpt0).' }
+    # LAME for MP3 export; without it the app offers FLAC and WAV only.
+    $lame = @('/usr/lib/x86_64-linux-gnu/libmp3lame.so.0', '/usr/lib/aarch64-linux-gnu/libmp3lame.so.0', '/usr/lib64/libmp3lame.so.0', '/usr/lib/libmp3lame.so.0') |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($lame) { Copy-Item (Resolve-Path $lame) (Join-Path $publish 'libmp3lame.so.0') } else { Write-Warning 'libmp3lame not found: MP3 export needs apt install libmp3lame0.' }
 }
 if ($Rid -like 'osx-*') {
     $dylib = @('/opt/homebrew/lib/libopenmpt.0.dylib', '/usr/local/lib/libopenmpt.0.dylib') | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -54,6 +61,9 @@ if ($Rid -like 'osx-*') {
         Copy-Item $dylib (Join-Path $publish 'libopenmpt.0.dylib')
         dylibbundler -of -b -x (Join-Path $publish 'libopenmpt.0.dylib') -d (Join-Path $publish 'libs') -p '@loader_path/libs/'
     } else { Write-Warning 'libopenmpt/dylibbundler not found: users must run "brew install libopenmpt".' }
+    $lame = @('/opt/homebrew/lib/libmp3lame.0.dylib', '/usr/local/lib/libmp3lame.0.dylib') | Where-Object { Test-Path $_ } | Select-Object -First 1
+    # The app loads it by path, so its install name and signature stay as Homebrew made them.
+    if ($lame) { Copy-Item $lame (Join-Path $publish 'libmp3lame.0.dylib') } else { Write-Warning 'libmp3lame not found: MP3 export needs brew install lame.' }
 }
 
 $exe = if ($Rid -like 'win-*') { 'PatternHawk.exe' } else { 'PatternHawk' }

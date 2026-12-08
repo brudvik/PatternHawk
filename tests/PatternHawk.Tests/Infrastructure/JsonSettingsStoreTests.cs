@@ -56,5 +56,17 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal((MiniVisual.Channels, "k"), (store.Current.MiniVisual, store.Current.ModArchiveKey));
     }
 
+    [Fact]
+    public async Task Mp3_bitrate_survives_a_save_and_load_and_defaults_to_320()
+    {
+        var paths = new AppPaths(_dir);
+        Assert.Equal(320, AppSettings.Default.Mp3Kbps);
+        await new JsonSettingsStore(paths).SaveAsync(AppSettings.Default with { Mp3Kbps = 192 });
+
+        var store = new JsonSettingsStore(paths);
+        await store.LoadAsync();
+        Assert.Equal(192, store.Current.Mp3Kbps);
+    }
+
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 }
