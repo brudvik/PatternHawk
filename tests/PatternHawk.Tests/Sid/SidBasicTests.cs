@@ -94,6 +94,49 @@ public class SidBasicTests
     }
 
     [Fact]
+    public void Print_puts_screen_codes_on_the_screen_where_peek_finds_them()
+    {
+        // HOME, then reverse on and "A": screen code 1 with the reverse bit, in light blue; then a new line.
+        var player = Start(SidBuilder.BasicTune(1,
+            "10 PRINTCHR$(147)CHR$(18)\"A\":POKE2000,PEEK(1024):POKE2001,PEEK(55296)AND15:POKE2002,PEEK(214)"));
+        RunFor(player, 1);
+        Assert.Equal(0x81, player.Machine.Ram[2000]);
+        Assert.Equal(14, player.Machine.Ram[2001]);
+        Assert.Equal(1, player.Machine.Ram[2002]);
+    }
+
+    [Fact]
+    public void With_the_screen_moved_to_d400_print_writes_into_the_sid()
+    {
+        // POKE 648,212 puts the screen on the SID: HOME and "O" (screen code 15) is $D400 = 15.
+        var player = Start(SidBuilder.BasicTune(1, "10 POKE648,212:PRINTCHR$(19)\"O\";:POKE648,4"));
+        var writes = new List<(int, byte)>();
+        player.Machine.IoWritten = (address, value) => writes.Add((address, value));
+        RunFor(player, 1);
+        Assert.Contains((0xD400, (byte)15), writes);
+    }
+
+    [Fact]
+    public void A_note_left_on_when_the_program_ends_plays_on()
+    {
+        using var decoder = SidDecoder.Open(SidBuilder.BasicTune(1, [.. Note, "30 END"]), "basic.sid");
+        var buffer = new float[Rate * 2];
+        for (var i = 0; i < 3; i++) Assert.Equal(Rate, decoder.Render(buffer, Rate));
+        Assert.True(Math.Sqrt(buffer.Average(x => (double)x * x)) > 0.02);
+    }
+
+    [Fact]
+    public void Page_zero_below_14_is_as_on_a_c64()
+    {
+        // $0F (GARBFL on a C64) is 4 after RUN, as CRUNCH leaves it; $03-$06 hold the AYINT and GIVAYF vectors.
+        var player = Start(SidBuilder.BasicTune(1, "10 POKE2000,PEEK(15):POKE2001,PEEK(4):POKE2002,PEEK(6)"));
+        RunFor(player, 1);
+        Assert.Equal(4, player.Machine.Ram[2000]);
+        Assert.InRange(player.Machine.Ram[2001], 0xA0, 0xBF);
+        Assert.InRange(player.Machine.Ram[2002], 0xA0, 0xBF);
+    }
+
+    [Fact]
     public void Basic_errors_are_reported_in_its_output()
     {
         var player = Start(SidBuilder.BasicTune(1, "10 GOTO 99"));

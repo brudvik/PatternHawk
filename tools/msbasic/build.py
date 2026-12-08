@@ -40,6 +40,30 @@ PATCHES = [
      "Commodore build does not fit in $A000-$BFFF (C64 BASIC does the same).",
      "PAGE\nSUBTTL\tSINE, COSINE AND TANGENT FUNCTIONS.\n",
      "PAGE\n\tORG\tC64HI\nSUBTTL\tSINE, COSINE AND TANGENT FUNCTIONS.\n"),
+    # The next four make page zero below LINNUM ($14) the same as C64 BASIC
+    # V2's too: $03/$05 the AYINT/GIVAYF vectors, $07 CHARAC, $08 ENDCHR,
+    # $09/$0A unused (TRMPOS and VERCK on a C64), $0B COUNT ... $0F DORES
+    # (GARBFL on a C64) ... $13 CHANNL. Tunes read these: one takes its SID
+    # volume from $0F, which BASIC's CRUNCH leaves at 4 after RUN is typed.
+    ("Page zero from $03: the C64's AYINT and GIVAYF vectors; the USR jump "
+     "moves to $0310 as on a C64 (USRPOK in c64-config.asm).",
+     "IFN\tROMSW,<\nUSRPOK: JMP\tFCERR>",
+     "IFN\tROMSW!C64,<\nIFE\tC64,<\nUSRPOK: JMP\tFCERR>\nIFN\tC64,<\n"
+     "ADRAYI: BLOCK\t2\nADRGAY: BLOCK\t2>>"),
+    ("Page zero: two bytes after ENDCHR, where the C64 has TRMPOS and VERCK, "
+     "so that COUNT lands on $0B and DORES on $0F.",
+     "ENDCHR: BLOCK\t1\t\t;THE OTHER DELIMITING CHARACTER.\n",
+     "ENDCHR: BLOCK\t1\t\t;THE OTHER DELIMITING CHARACTER.\n"
+     "IFN\tC64,<\tBLOCK\t2>\n"),
+    ("Page zero: CNTWFL (output suppression by ^O) moves to $0313, unused on "
+     "a C64 (C64 BASIC has no such flag), so that CHANNL lands on $13.",
+     "IFN\tREALIO,<\nCNTWFL: BLOCK\t1>",
+     "IFN\tREALIO,<\nIFE\tC64,<\nCNTWFL: BLOCK\t1>>"),
+    ("Page zero: LINWID and NCMWID (line width, last comma field) move into "
+     "the ROM (c64-ext.asm): on a C64 they are constants, and INIT's stores "
+     "to them then go to the RAM under the ROM. LINNUM stays on $14.",
+     "LINWID: LINLEN\t\t\t;LENGTH OF LINE (WIDTH).\nNCMWID: NCMPOS",
+     "IFE\tC64,<\nLINWID: LINLEN\t\t\t;LENGTH OF LINE (WIDTH).\nNCMWID: NCMPOS>"),
 ]
 
 

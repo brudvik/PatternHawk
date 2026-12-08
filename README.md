@@ -182,7 +182,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
   SID chip ported from Hermit's cRSID and adapted (a new mixer for $D418 digis and the 8580); song lengths from
   HVSC's Songlengths.md5 when it is found next to the tunes or in the app's data folder. Tunes written in BASIC
   (RSID with the BASIC flag, 589 in HVSC) run on Microsoft's open-source 6502 BASIC, built for the C64 without any
-  Commodore ROM, where sidplayfp needs Commodore's BASIC ROM
+  Commodore ROM, with PatternHawk's own screen editor behind PRINT, where sidplayfp needs Commodore's BASIC ROM
 - Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the
   library or playlist, tagged with title, artist and song message and with the logo as cover; or a whole playlist,
   library view or folder at once, optionally with every track of a game music file as its own file

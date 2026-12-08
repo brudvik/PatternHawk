@@ -24,8 +24,8 @@ is built from Microsoft's source and PatternHawk's own configuration and code.
 
 | File | What |
 |---|---|
-| `basic-c64.bin` | 8192 bytes for $A000-$BFFF (8102 used, padded with 0) |
-| `basic-c64-e000.bin` | 596 bytes for $E000-$E253 |
+| `basic-c64.bin` | 8192 bytes for $A000-$BFFF (8109 used, padded with 0) |
+| `basic-c64-e000.bin` | 624 bytes for $E000-$E26F |
 | `basic-c64.sym` | every label and assignment: `NAME = $XXXX ; label/equ` |
 | `entry.json` | entry points, page zero, KERNAL contract (generated) |
 | `build.py` | `python build.py` rebuilds all of the above; `--check` compares |
@@ -70,7 +70,7 @@ The Commodore build is 8683 bytes (the real C64 BASIC does not fit either: it
 continues at $E000-$E4D2). Split like the C64's:
 
 - $A000-$BFA5: everything up to and including RND (90 bytes free);
-- $E000-$E253: SIN, COS, TAN, ATN, the cold start, the CHRGET image and banner,
+- $E000-$E26F: SIN, COS, TAN, ATN, the cold start, the CHRGET image and banner,
   then `c64-ext.asm` (SYS, the STOP check, C64RUN). PatternHawk's KERNAL
   stand-ins start at $EA31, so $E000-$E9FF is free.
 
@@ -96,23 +96,33 @@ later token.
 4. Load the program to $0801 (the tune's load address) and set `VARTAB`
    ($2D/$2E) to the end of the loaded data, as the C64's LOAD does, so that
    machine code after the BASIC text is not overwritten by variables.
-5. `JMP C64RUN` ($E24B): relinks the lines, CLR (FRETOP=MEMSIZ, variables,
+5. `JMP C64RUN` ($E251): relinks the lines, CLR (FRETOP=MEMSIZ, variables,
    DATA pointer, stack), runs from the first line.
 6. When the program ends (END, last line, error, STOP key) BASIC goes to
    `READY` ($A389) and calls CHRIN again. An empty line just asks again.
+
+PatternHawk's C64 (`src/PatternHawk.Decoding.Sid`) does this in
+`SidPlayer.ColdStartBasic` and `RunBasic`, clears $0800-$9FFF after INIT (as
+after power-on; some HVSC files lack the two zero bytes that end a program),
+and answers the KERNAL calls with its own routines: CHRIN waits with
+interrupts on (as a C64 waits for the keyboard), GETIN has no key, STOP is
+never pressed, and CHROUT and PLOT ($FFF0) go to a screen editor of its own
+(`C64Machine.Screen.cs`): characters land in screen memory at the page in
+$0288 with colours in colour RAM, as tunes that PEEK the screen, or move it
+onto the SID with POKE 648,212, expect.
 
 ### Entry points (see `entry.json` and `basic-c64.sym`)
 
 | Name | Address | |
 |---|---|---|
 | `INIT` | $E13E | cold start |
-| `C64RUN` | $E24B | run the program at TXTTAB (host entry) |
+| `C64RUN` | $E251 | run the program at TXTTAB (host entry) |
 | `READY` | $A389 | print READY., then `MAIN` ($A392) reads lines through CHRIN |
 | `NEWSTT` | $A6C4 | execute the statement at TXTPTR |
 | `RUNC` / `CLEARC` / `LNKPRG` | $A572 / $A579 / $A442 | JSR: TXTPTR=TXTTAB-1 and CLR / CLR / relink |
 | `ERROR` | $A357 | JMP with X = offset into ERRTAB |
 | `RUN` | $A784 | the RUN statement (from the dispatcher only) |
-| `C64SYS` / `C64STP` | $E206 / $E241 | SYS statement / STOP check |
+| `C64SYS` / `C64STP` | $E20C / $E247 | SYS statement / STOP check |
 | `FRMNUM` `GETADR` `GETBYT` | $AC8A $B6D1 $B677 | evaluate: number to FAC / to POKER $14 / to X |
 | `AYINT` `GIVAYF` | $B099 $B26C | FAC to $64(hi)/$65(lo) / A(hi) Y(lo) to FAC |
 | `STROUT` | $AA1B | print string at A(lo) Y(hi), zero-terminated |
@@ -131,12 +141,17 @@ POKE 55/56 (MEMSIZ), PEEK 43/44 (TXTTAB) or 45/46 (VARTAB) work:
 | `VARNAM` $45 | `VARPNT` $47 | `FORPNT` $49 | `FAC` $61-$66 |
 | `ARG` $69-$6E | `CHRGET` $73 | `TXTPTR` $7A | `RNDX` $8B-$8F |
 
-Below $14 it differs: $03-$05 is the USR jump (C64: $0310-$0312, and $03-$06
-hold the AYINT/GIVAYF vectors there), $06-$0F are BASIC's flags CHARAC …
-TANSGN (C64: $07-$12, with TRMPOS and VERCK in between), $10 output suppression, $11 `CHANNL` (C64: $13), $12/$13
-line width and last comma column. Also used: $FF-$10F (`FBUFFR`), $0200-$0250
-(`BUF`), $01FC-$01FF, $90 (ST), $A0-$A2 (TI), $D3 (cursor column),
-$030C-$030F (SYS).
+Below $14 it is the same as on a C64 too (patches in `build.py`): $03/$05 the
+AYINT and GIVAYF vectors (set by C64RUN), $07 `CHARAC`, $08 `ENDCHR`, $09/$0A
+unused (TRMPOS and VERCK on a C64), $0B `COUNT`, $0C `DIMFLG`, $0D `VALTYP`,
+$0E `INTFLG`, $0F `DORES` (GARBFL on a C64; C64RUN sets it to 4, as CRUNCH
+leaves it after RUN is typed, and one HVSC tune takes its SID volume from it),
+$10 `SUBFLG`, $11 `INPFLG`, $12 `TANSGN`, $13 `CHANNL`. Moved out of page
+zero: the USR jump to $0310-$0312 (as on a C64), the output suppression flag
+`CNTWFL` to $0313 (unused on a C64), and the line width and last comma column
+(`LINWID`, `NCMWID`) into the ROM, where the C64 has them as constants. Also
+used: $FF-$10F (`FBUFFR`), $0200-$0250 (`BUF`), $01FC-$01FF, $90 (ST), $A0-$A2
+(TI), $D3 (cursor column), $030C-$030F (SYS).
 
 ### KERNAL routines it calls
 
@@ -166,7 +181,7 @@ RND(0) reads $DC04, $DC08, $DC05, $DC09.
   songs start with `SYS42926:T=PEEK(780)+1` to read the song number (60 of the
   96 such tunes in HVSC 85). Microsoft's NEWSTT is elsewhere, so `C64SYS`
   recognises the address and jumps to its own NEWSTT.
-- `USR(x)`: JMP at $0003 to the address at $0004/$0005, set by INIT to
+- `USR(x)`: JMP at $0310 to the address at $0311/$0312, as on a C64, set by INIT to
   ?ILLEGAL QUANTITY. The argument and result are in FAC ($61).
 - `PEEK(addr)`: `LDA (POKER),Y` with POKER=$14; `POKE addr,byte`: `STA
   (POKER),Y`. Any address, the ROM included.
@@ -184,7 +199,7 @@ tokenised on a C64 run unchanged. `test_basic.py` checks the table.
 - Line numbers print with a leading space in LIST and in "IN  10" (Microsoft
   1.1's LINPRT; Commodore removed it later).
 - No BASIC vectors at $0300-$030B (error, main loop, crunch, list, statement,
-  expression) and no USR vector at $0310; hooks there do nothing.
+  expression); hooks there do nothing.
 - MEMSIZ is $8000 after INIT unless the host sets it (C64: $A000).
 - Error texts are Microsoft's ("UNDEF'D STATEMENT", "CAN'T CONTINUE").
 - OPEN, CLOSE, LOAD, SAVE and VERIFY do nothing.

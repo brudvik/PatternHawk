@@ -51,8 +51,8 @@ internal sealed class SidPlayer
     public int Voices => _chips.Length * 3;
 
     /// <summary>
-    /// A BASIC tune is over: its program has ended (BASIC asked for a line at READY, or for INPUT, which ends it
-    /// here) and left the KERNAL's own interrupt handlers in place. Many programs install a player in the IRQ (or NMI)
+    /// A BASIC tune is over: its program has ended (BASIC waits for a line at READY, or for INPUT, which would wait
+    /// for a key for ever) and left the KERNAL's own interrupt handlers in place. Many programs install a player in the IRQ (or NMI)
     /// and then end, or even stop with an error, as some in HVSC do: on a C64 the music plays on at READY, so it does
     /// here.
     /// </summary>
@@ -65,6 +65,9 @@ internal sealed class SidPlayer
             return (ram[0x0314] | ram[0x0315] << 8) == 0xEA31 && (ram[0x0318] | ram[0x0319] << 8) == 0xFE47;
         }
     }
+
+    /// <summary>Every SID is silent (see <see cref="SidChip.IsSilent"/>).</summary>
+    public bool IsSilent => _chips.All(c => c.IsSilent);
 
     /// <summary>Time since the song started.</summary>
     public TimeSpan Elapsed => TimeSpan.FromSeconds((_machine.Cycle - _startCycle) / _machine.Clock);
@@ -165,7 +168,7 @@ internal sealed class SidPlayer
 
     // Addresses in the BASIC build (tools/msbasic/entry.json; a test checks them); zero page from $14 up is as in
     // C64 BASIC V2.
-    internal const ushort BasicInit = 0xE13E, BasicRun = 0xE24B;
+    internal const ushort BasicInit = 0xE13E, BasicRun = 0xE251;
     private const int VarTab = 0x2D, FreTop = 0x33, MemSiz = 0x37, SongNumber = 0x030C;
 
     /// <summary>

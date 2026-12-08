@@ -80,8 +80,10 @@ public sealed class SidDecoder : IModuleDecoder
             frames = (int)Math.Min(frames, left);
         }
         _player.Render(interleavedStereo, frames);
-        // A BASIC program that has ended leaves the SID as it was: the song is over when the program is.
-        if (!_loop && _player.ProgramEnded) _ended = true;
+        // A BASIC program that has ended leaves the SID as it was: a note it left on plays on, as on a C64 (one HVSC
+        // tune is a single PRINT that sets the SID and ends). Without a known length the song is over once the
+        // program has ended and the SID is silent; a known length counts as it does for every tune.
+        if (!_loop && !known && _player.ProgramEnded && _player.IsSilent) _ended = true;
         if (!_loop)
         {
             var fade = known ? KnownFade : DefaultFade;
@@ -108,7 +110,7 @@ public sealed class SidDecoder : IModuleDecoder
         if (position < TimeSpan.Zero) position = TimeSpan.Zero;
         if (position < _player.Elapsed) _player.Start(_player.Song);
         _player.SkipTo(position);
-        _ended = _player.ProgramEnded;
+        _ended = !Length.Known && _player.ProgramEnded && _player.IsSilent;
     }
 
     public void SeekOrder(int order)

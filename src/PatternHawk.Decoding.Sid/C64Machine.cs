@@ -12,9 +12,9 @@ namespace PatternHawk.Decoding.Sid;
 /// Commodore's): the ROM areas hold a few small routines that do what SID tunes expect of the KERNAL (the IRQ and
 /// NMI entry, the default handlers ending in $EA31/$EA81), and RTS everywhere else. For tunes with the BASIC flag
 /// <see cref="InstallBasic"/> puts Microsoft's BASIC in, with the few KERNAL calls it makes (CHRIN, CHROUT, GETIN,
-/// STOP) answered by small routines of PatternHawk's: no keyboard, no screen, only what the program needs to run.
+/// STOP, PLOT) answered by PatternHawk's own: no keyboard, and a small screen editor (C64Machine.Screen.cs).
 /// </summary>
-internal sealed class C64Machine : ICpuBus
+internal sealed partial class C64Machine : ICpuBus
 {
     public const double PalClock = 985248, NtscClock = 1022727;
 
@@ -93,7 +93,13 @@ internal sealed class C64Machine : ICpuBus
         if (HasBasic)
         {
             if (address == ChrinVector) BasicWantsInput = true;
-            else if (address == ChroutVector && BasicOutput.Length < 4096) BasicOutput.Append(PetsciiText(Cpu.A));
+            else if (address == ChroutVector)
+            {
+                if (BasicOutput.Length < 4096) BasicOutput.Append(PetsciiText(Cpu.A));
+                ScreenOutput(Cpu.A);
+            }
+            else if (address == PlotVector) ScreenPlot();
+            else if (address == ScreenBusyFlag) return ScreenBusy();
         }
         return Peek(address);
     }
@@ -234,6 +240,7 @@ internal sealed class C64Machine : ICpuBus
         SetVector(0x0314, 0xEA31); // IRQ
         SetVector(0x0316, 0xFE66); // BRK
         SetVector(0x0318, 0xFE47); // NMI
+        if (HasBasic) ResetScreen(); // BASIC tunes may print, and read the screen back
 
         // CIA 1 timer A at 60 Hz with its interrupt on, as after a reset; CIA 2 ports select VIC bank 0.
         var latch = IsNtsc ? 0x4295 : 0x4025;
@@ -297,11 +304,15 @@ internal sealed class C64Machine : ICpuBus
         Put(0xFCE2, 0x4C, 0xE2, 0xFC); // reset: idle
 
         // The KERNAL calls BASIC uses that must return something (the rest of the jump table is RTS): CHRIN gives an
-        // empty line, GETIN no key, STOP "not pressed" (Z=0), CHROUT keeps the cursor column in $D3 for POS and TAB.
-        Put(0xF000, 0xA9, 0x0D, 0x18, 0x60); // CHRIN: LDA #13, CLC, RTS
+        // GETIN no key, STOP "not pressed" (Z=0). CHRIN waits, as a C64 waits for the keyboard (at READY, or at
+        // INPUT), with interrupts on: a player installed in the IRQ plays on. CHROUT and PLOT are done by the screen
+        // editor (C64Machine.Screen.cs) when the CPU reaches $FFD2 or $FFF0; CHROUT's code then loops for as long as
+        // the editor's work takes on a C64, reading the editor's busy flag at $F0FF.
+        Put(0xF000, 0x58, 0x4C, 0x01, 0xF0); // CHRIN: CLI, JMP *
         Put(0xF004, 0xA9, 0x00, 0x18, 0x60); // GETIN: LDA #0, CLC, RTS
         Put(0xF008, 0xA9, 0xFF, 0x60); // STOP: LDA #$FF (Z=0), RTS
-        Put(0xF00C, 0xC9, 0x0D, 0xD0, 0x07, 0x48, 0xA9, 0x00, 0x85, 0xD3, 0x68, 0x60, 0xE6, 0xD3, 0x18, 0x60); // CHROUT
+        Put(0xF00C, 0x2C, 0xFF, 0xF0, 0x30, 0xFB, 0x18, 0x60); // CHROUT: BIT $F0FF, BMI back, CLC, RTS
+        Put(0xFFF0, 0x18, 0x60); // PLOT: CLC, RTS
         // RESTOR: the KERNAL's default IRQ, BRK and NMI vectors again (BASIC tunes call it to stop their player).
         Put(0xFD15, 0xA9, 0x31, 0x8D, 0x14, 0x03, 0xA9, 0xEA, 0x8D, 0x15, 0x03, 0xA9, 0x66, 0x8D, 0x16, 0x03,
             0xA9, 0xFE, 0x8D, 0x17, 0x03, 0x8D, 0x19, 0x03, 0xA9, 0x47, 0x8D, 0x18, 0x03, 0x60);

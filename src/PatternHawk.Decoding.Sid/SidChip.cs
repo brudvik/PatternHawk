@@ -152,6 +152,9 @@ internal sealed class SidChip
     /// <summary>A voice's envelope, 0..1.</summary>
     public float VoiceLevel(int voice) => _envelope[voice] / 255f;
 
+    // PatternHawk: nothing can be heard: the volume is 0 or every envelope has died away.
+    public bool IsSilent => (_regs[0x18] & 0x0F) == 0 || (_envelope[0] | _envelope[1] | _envelope[2]) == 0;
+
     // PatternHawk: register access. The chip first catches up, so a write takes effect on the cycle it happens.
     public void Write(int reg, byte value)
     {

@@ -6,7 +6,7 @@
     },
     "basic-c64-e000.bin": {
       "load": "$E000",
-      "size": 596
+      "size": 624
     }
   },
   "entry": {
@@ -15,35 +15,35 @@
       "use": "cold start; JMP here once, before loading the program (it tests and overwrites RAM $0801-$7FFF). Sets the stack, copies CHRGET to $73, sets TXTTAB=$0801, MEMSIZ=first RAM byte that fails or $8000, prints the banner and \"READY.\", then waits in CHRIN ($FFCF). No prompts."
     },
     "C64RUN": {
-      "address": "$E24B",
+      "address": "$E251",
       "use": "run the program at TXTTAB after the host has set VARTAB ($2D) to the end of the loaded data: relinks, CLR, RUN"
     },
     "READY": {
-      "address": "$A389",
+      "address": "$A38A",
       "use": "print READY. and read direct-mode lines (MAIN, via CHRIN); where END, errors and the end of the program go"
     },
     "MAIN": {
-      "address": "$A392",
+      "address": "$A394",
       "use": "direct-mode line loop without the READY. message"
     },
     "NEWSTT": {
-      "address": "$A6C4",
+      "address": "$A6C8",
       "use": "execute the next statement at TXTPTR"
     },
     "RUNC": {
-      "address": "$A572",
+      "address": "$A576",
       "use": "JSR: TXTPTR=TXTTAB-1 and CLR (keeps the return address)"
     },
     "CLEARC": {
-      "address": "$A579",
+      "address": "$A57D",
       "use": "JSR: CLR without moving TXTPTR"
     },
     "LNKPRG": {
-      "address": "$A442",
+      "address": "$A444",
       "use": "JSR: recompute the line links from TXTTAB"
     },
     "STXTPT": {
-      "address": "$A5A7",
+      "address": "$A5AB",
       "use": "JSR: TXTPTR=TXTTAB-1"
     },
     "ERROR": {
@@ -51,43 +51,43 @@
       "use": "JMP with X = offset into ERRTAB"
     },
     "RUN_statement": {
-      "address": "$A784",
+      "address": "$A789",
       "use": "the RUN statement handler (entered by the dispatcher after CHRGET, not by a host)"
     },
     "C64SYS": {
-      "address": "$E206",
+      "address": "$E20C",
       "use": "SYS statement (C64 semantics, $030C-$030F)"
     },
     "C64STP": {
-      "address": "$E241",
+      "address": "$E247",
       "use": "STOP check before each statement: JSR $FFE1, break if Z=1"
     },
     "USRPOK": {
-      "address": "$0003",
+      "address": "$0310",
       "use": "USR: JMP at $03, target at $04/$05 (C64: $0310-$0312); INIT points it at ?ILLEGAL QUANTITY"
     },
     "FRMNUM": {
-      "address": "$AC8A",
+      "address": "$AC91",
       "use": "evaluate a numeric expression into FAC"
     },
     "GETADR": {
-      "address": "$B6D1",
+      "address": "$B6D8",
       "use": "FAC to 0..65535 in POKER ($14/$15)"
     },
     "GETBYT": {
-      "address": "$B677",
+      "address": "$B67E",
       "use": "evaluate an expression 0..255 into X"
     },
     "AYINT": {
-      "address": "$B099",
+      "address": "$B0A0",
       "use": "FAC to signed 16-bit in $64(high)/$65(low)"
     },
     "GIVAYF": {
-      "address": "$B26C",
+      "address": "$B273",
       "use": "signed 16-bit A(high) Y(low) to FAC"
     },
     "STROUT": {
-      "address": "$AA1B",
+      "address": "$AA20",
       "use": "print the zero-terminated string at A(low) Y(high)"
     }
   },
@@ -109,7 +109,7 @@
     "VARPNT": "$0047",
     "FORPNT": "$0049",
     "LINNUM": "$0014",
-    "CHANNL": "$0011",
+    "CHANNL": "$0013",
     "TEMPPT": "$0016",
     "INDEX1": "$0022",
     "FAC": "$0061",
