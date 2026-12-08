@@ -222,8 +222,8 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 ## Formats
 
 Everything PatternHawk plays, grouped by where the format comes from. The modules are played by libopenmpt, which
-can add formats with new versions; the list below is that of libopenmpt 0.8, which the Windows and macOS builds
-ship (on Linux the distribution's libopenmpt decides). AHX/HVL and SID are played by
+can add formats with new versions; the list below is that of libopenmpt 0.8, which the Windows build ships
+(on Linux and macOS the system's libopenmpt decides). AHX/HVL and SID are played by
 PatternHawk's own C# code, the game music by libgme.
 
 ### Amiga
