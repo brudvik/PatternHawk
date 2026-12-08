@@ -24,7 +24,7 @@ public sealed class CrashLogTests : IDisposable
         Assert.Contains("System:", text);
         Assert.Contains("InvalidOperationException: the pattern ran away", text);
         Assert.Contains(nameof(Thrown), text); // the stack trace
-        Assert.Equal([path], log.Reports());
+        Assert.Equal([path!], log.Reports());
     }
 
     [Fact]
