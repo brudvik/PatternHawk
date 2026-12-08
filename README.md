@@ -459,6 +459,8 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Licences
 
+[Terms of use](docs/TERMS.md) · [Privacy policy](docs/PRIVACY.md)
+
 PatternHawk is © 2026 Kjell Arne Brudvik (kjell.arne@brudvik.org), released under the [MIT licence](LICENSE).
 
 The third-party licence texts are in `src/PatternHawk.Desktop/Licenses`. They are shown in the app's About
