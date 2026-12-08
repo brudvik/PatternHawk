@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-08
+
 ### Added
 
 - HVSC's song lengths and tune information for SID tunes can be downloaded from the menu ("C64 song lengths and
@@ -296,7 +298,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Form controls (resampling list, search field) share one style, and the menu was redrawn.
 - The real-time playback test no longer fails on a busy build machine.
 
-[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/brudvik/PatternHawk/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/brudvik/PatternHawk/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/brudvik/PatternHawk/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/brudvik/PatternHawk/compare/v0.2.0...v0.3.0

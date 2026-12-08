@@ -36,6 +36,13 @@ screen into a demo, with thirteen effects that follow the music.
 Runs on Windows, Linux and macOS, and updates itself. Download it from
 [Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
+### New in 0.4.2
+
+- HVSC's song lengths and tune information (STIL) can be downloaded from the menu, so SID files anywhere get their
+  real length and what is known about them
+- SID tunes that were silent now play (about one in thirty of a random HVSC sample), $D418 digis on the 6581 are as
+  loud as the music around them, and 8580 and 6581 tunes play at the same loudness
+
 ### New in 0.4.1
 
 - More SID tunes written in BASIC: machine code that calls Commodore's BASIC routines, and BASIC extensions such
