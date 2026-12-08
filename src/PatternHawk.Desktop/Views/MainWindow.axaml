@@ -179,6 +179,25 @@
                                 Command="{Binding ChangeMaxLengthCommand}" CommandParameter="10" />
                       </UniformGrid>
                     </Border>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,6,0,0">
+                      <PathIcon Data="{StaticResource IconEqualizer}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
+                      <TextBlock Grid.Column="1" Classes="label" Text="{l:Tr Menu.SoundHeader}" VerticalAlignment="Center" />
+                      <Button Grid.Column="2" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Sound.Adjust}"
+                              Click="OnSoundClick" ToolTip.Tip="{l:Tr Sound.AdjustTip}" />
+                    </Grid>
+                    <Border Classes="segments" ToolTip.Tip="{l:Tr Sound.Tip}">
+                      <UniformGrid Columns="2">
+                        <Button Classes="segment" Classes.selected="{Binding IsSoundOff}" Content="{l:Tr Sound.off}"
+                                Command="{Binding ChangeSoundCommand}" CommandParameter="off" />
+                        <Button Classes="segment" Classes.selected="{Binding IsSoundAmiga}" Content="{l:Tr Sound.amiga500}"
+                                Command="{Binding ChangeSoundCommand}" CommandParameter="amiga500" />
+                        <Button Classes="segment" Classes.selected="{Binding IsSoundHeadphones}" Content="{l:Tr Sound.headphones}"
+                                Command="{Binding ChangeSoundCommand}" CommandParameter="headphones" />
+                        <Button Classes="segment" Classes.selected="{Binding IsSoundLivingRoom}" Content="{l:Tr Sound.livingroom}"
+                                Command="{Binding ChangeSoundCommand}" CommandParameter="livingroom" />
+                      </UniformGrid>
+                    </Border>
+                    <TextBlock FontSize="11" Foreground="{StaticResource CyanBrush}" Text="{l:Tr Sound.CustomOn}" IsVisible="{Binding IsSoundCustom}" />
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding CanExportMp3}">
                       <PathIcon Data="{StaticResource IconVolume}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
                       <TextBlock Classes="label" Text="{l:Tr Menu.Mp3Header}" VerticalAlignment="Center" />

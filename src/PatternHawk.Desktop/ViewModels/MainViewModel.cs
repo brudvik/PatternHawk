@@ -39,6 +39,8 @@ public interface IDialogService
 
     Task ShowSmartPlaylistEditorAsync(SmartPlaylistEditorViewModel editor);
 
+    Task ShowSoundEditorAsync(SoundEditorViewModel editor);
+
     /// <summary>Opens the online search window, or brings it forward.</summary>
     void ShowOnline(OnlineViewModel online);
 }
@@ -165,6 +167,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _scrollText = BuildScrollText(null);
         engine.Volume = s.Volume;
         engine.Apply(s.Render);
+        var sound = (s.Sound ?? SoundSettings.Flat).Normalized();
+        engine.Sound = sound;
+        _soundPreset = sound.Preset;
 
         engine.TrackEnded += (_, _) => Dispatcher.UIThread.Post(async () => await OnTrackEnded());
         engine.TrackAdvanced += (_, path) => Dispatcher.UIThread.Post(async () => await OnTrackAdvanced(path));
@@ -1258,6 +1263,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>The text in the pattern view when there is no pattern: a hint, or why game music has none.</summary>
     [ObservableProperty] private string _patternEmptyText = Loc.Instance.Get("Pattern.Empty");
+
+    // ---------------- Sound: equalizer, crossfeed, reverb ----------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSoundOff), nameof(IsSoundAmiga), nameof(IsSoundHeadphones), nameof(IsSoundLivingRoom), nameof(IsSoundCustom))]
+    private string _soundPreset = SoundSettings.Off;
+
+    public bool IsSoundOff => SoundPreset == SoundSettings.Off;
+    public bool IsSoundAmiga => SoundPreset == SoundSettings.Amiga500;
+    public bool IsSoundHeadphones => SoundPreset == SoundSettings.Headphones;
+    public bool IsSoundLivingRoom => SoundPreset == SoundSettings.LivingRoom;
+    public bool IsSoundCustom => SoundPreset == SoundSettings.Custom;
+
+    [RelayCommand]
+    private async Task ChangeSound(string preset)
+    {
+        await _mediator.Send(new SetSound(SoundSettings.ForPreset(preset)));
+        SoundPreset = _engine.Sound.Preset;
+    }
+
+    [RelayCommand]
+    private async Task ShowSound()
+    {
+        if (Dialogs is null) return;
+        await Dialogs.ShowSoundEditorAsync(new SoundEditorViewModel(_mediator, _engine.Sound));
+        SoundPreset = _engine.Sound.Preset;
+    }
 
     // ---------------- Waveform ----------------
 

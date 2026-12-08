@@ -169,7 +169,8 @@ public sealed record AppSettings(
     bool GlobalHotkeys = true,
     int Mp3Kbps = 320,
     IReadOnlyList<SmartPlaylist>? SmartPlaylists = null,
-    string? AutoDj = null)
+    string? AutoDj = null,
+    Playback.SoundSettings? Sound = null)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

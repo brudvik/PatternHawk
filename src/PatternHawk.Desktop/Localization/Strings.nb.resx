@@ -354,4 +354,24 @@
   <data name="Radio.Channel.ahx" xml:space="preserve"><value>AHX og HivelyTracker</value></data>
   <data name="Position.NoPatterns" xml:space="preserve"><value>{0} · {1} STEMMER</value></data>
   <data name="Pattern.NoPatterns" xml:space="preserve"><value>{0}-musikk: spilles av en emulator av maskinens lydbrikker, så det er ingen patterns å vise.</value></data>
+  <data name="Menu.SoundHeader" xml:space="preserve"><value>LYD</value></data>
+  <data name="Sound.Adjust" xml:space="preserve"><value>Juster ...</value></data>
+  <data name="Sound.AdjustTip" xml:space="preserve"><value>Equalizer, romklang og crossfeed, som du hører mens du endrer dem</value></data>
+  <data name="Sound.Tip" xml:space="preserve"><value>Farger lyden på vei til høyttalerne (bare avspilling; eksport påvirkes ikke).</value></data>
+  <data name="Sound.off" xml:space="preserve"><value>Av</value></data>
+  <data name="Sound.amiga500" xml:space="preserve"><value>Amiga 500</value></data>
+  <data name="Sound.headphones" xml:space="preserve"><value>Hodetelefoner</value></data>
+  <data name="Sound.livingroom" xml:space="preserve"><value>Stue</value></data>
+  <data name="Sound.custom" xml:space="preserve"><value>Egendefinert</value></data>
+  <data name="Sound.CustomOn" xml:space="preserve"><value>Din egen innstilling (Juster ...)</value></data>
+  <data name="Sound.Title" xml:space="preserve"><value>Lyd</value></data>
+  <data name="Sound.Hint" xml:space="preserve"><value>Endringer høres med en gang. Velg en forhåndsinnstilling, eller lag din egen: flytter du en kontroll, blir den Egendefinert. Bare avspilling; eksport beholder modulens egen lyd.</value></data>
+  <data name="Sound.Equalizer" xml:space="preserve"><value>EQUALIZER</value></data>
+  <data name="Sound.Reverb" xml:space="preserve"><value>ROMKLANG</value></data>
+  <data name="Sound.Room" xml:space="preserve"><value>ROMSTØRRELSE</value></data>
+  <data name="Sound.Crossfeed" xml:space="preserve"><value>Crossfeed for hodetelefoner</value></data>
+  <data name="Sound.CrossfeedHint" xml:space="preserve"><value>Litt av hver side i det andre øret, som fra høyttalere: Amiga-kanaler panorert helt til venstre og høyre sitter ikke lenger inne i ett øre.</value></data>
+  <data name="Sound.Done" xml:space="preserve"><value>Ferdig</value></data>
+  <data name="Sound.AmigaLowPass" xml:space="preserve"><value>Amiga 500-utgangsfilter</value></data>
+  <data name="Sound.AmigaLowPassHint" xml:space="preserve"><value>A500-ens faste lavpassfilter på 4,4 kHz, som gjorde lyden til enhver Amiga mykere. Ikke LED-filteret: det er Amiga-filteret i spilleren.</value></data>
 </root>

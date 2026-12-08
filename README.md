@@ -130,6 +130,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 ### Sound
 
 - Resampling: none, linear, cubic or sinc; Amiga filter emulation; stereo separation; loop
+- Equalizer, reverb and crossfeed, with presets for an Amiga 500, headphones and a living room
 - libopenmpt for MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and about sixty more formats
 - AHX and HVL played by PatternHawk's own C# port of the HivelyTracker replayer, bit-exact with the original
 - Game music through Game_Music_Emu (libgme): NSF and NSFE (NES), SPC (SNES), VGM and VGZ (Mega Drive, Master

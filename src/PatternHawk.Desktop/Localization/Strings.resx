@@ -354,4 +354,24 @@
   <data name="Radio.Channel.ahx" xml:space="preserve"><value>AHX and HivelyTracker</value></data>
   <data name="Position.NoPatterns" xml:space="preserve"><value>{0} · {1} VOICES</value></data>
   <data name="Pattern.NoPatterns" xml:space="preserve"><value>{0} music: played by an emulator of the machine's sound chips, so there are no patterns to show.</value></data>
+  <data name="Menu.SoundHeader" xml:space="preserve"><value>SOUND</value></data>
+  <data name="Sound.Adjust" xml:space="preserve"><value>Adjust ...</value></data>
+  <data name="Sound.AdjustTip" xml:space="preserve"><value>Equalizer, reverb and crossfeed, heard as you change them</value></data>
+  <data name="Sound.Tip" xml:space="preserve"><value>Colours the sound on its way to the speakers (playback only; exports are not affected).</value></data>
+  <data name="Sound.off" xml:space="preserve"><value>Off</value></data>
+  <data name="Sound.amiga500" xml:space="preserve"><value>Amiga 500</value></data>
+  <data name="Sound.headphones" xml:space="preserve"><value>Headphones</value></data>
+  <data name="Sound.livingroom" xml:space="preserve"><value>Living room</value></data>
+  <data name="Sound.custom" xml:space="preserve"><value>Custom</value></data>
+  <data name="Sound.CustomOn" xml:space="preserve"><value>Your own setting (Adjust ...)</value></data>
+  <data name="Sound.Title" xml:space="preserve"><value>Sound</value></data>
+  <data name="Sound.Hint" xml:space="preserve"><value>Changes are heard at once. Pick a preset, or set your own: moving a control makes it Custom. Playback only; exports keep the module's own sound.</value></data>
+  <data name="Sound.Equalizer" xml:space="preserve"><value>EQUALIZER</value></data>
+  <data name="Sound.Reverb" xml:space="preserve"><value>REVERB</value></data>
+  <data name="Sound.Room" xml:space="preserve"><value>ROOM SIZE</value></data>
+  <data name="Sound.Crossfeed" xml:space="preserve"><value>Crossfeed for headphones</value></data>
+  <data name="Sound.CrossfeedHint" xml:space="preserve"><value>A little of each side in the other ear, as from speakers: hard left/right Amiga channels stop sitting inside one ear.</value></data>
+  <data name="Sound.Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Sound.AmigaLowPass" xml:space="preserve"><value>Amiga 500 output filter</value></data>
+  <data name="Sound.AmigaLowPassHint" xml:space="preserve"><value>The A500's fixed low-pass at 4.4 kHz, which softened every Amiga's sound. Not the LED filter: that is the Amiga filter in the player.</value></data>
 </root>

@@ -171,6 +171,12 @@ public partial class MainWindow : Window
         Vm?.ShowOnlineCommand.Execute(null);
     }
 
+    private void OnSoundClick(object? sender, RoutedEventArgs e)
+    {
+        this.FindControl<Button>("MenuButton")?.Flyout?.Hide();
+        Vm?.ShowSoundCommand.Execute(null);
+    }
+
     private void OnStatisticsClick(object? sender, RoutedEventArgs e)
     {
         this.FindControl<Button>("MenuButton")?.Flyout?.Hide();

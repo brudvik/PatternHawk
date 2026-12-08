@@ -52,6 +52,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   multi-track file is a subsong. A track ends after the length its file gives (or 2½ minutes) with an 8-second fade;
   with Loop on it plays on to the length limit. Instead of patterns the view names the machine and its voices, and
   voices can be muted. libgme is listed in About with its licence.
+- SOUND in the menu: a five-band equalizer, reverb and crossfeed, with the presets Amiga 500 (the A500's fixed
+  4.4 kHz output filter and a little warmth), Headphones (crossfeed, so hard-panned Amiga channels no longer sit
+  inside one ear, and the smallest room) and Living room (fuller bass, some air and the room's reverb). Adjust ...
+  opens sliders for each band, the reverb and room size, crossfeed and the Amiga output filter, heard as they move;
+  moving one makes the setting Custom. It is kept between runs, and applies to playback only: exports keep the
+  module's own sound.
 
 ### Changed
 

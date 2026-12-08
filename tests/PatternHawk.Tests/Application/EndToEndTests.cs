@@ -402,6 +402,22 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task Sound_settings_reach_the_engine_and_are_kept()
+    {
+        await _mediator.Send(new SetSound(SoundSettings.ForPreset(SoundSettings.LivingRoom)));
+        Assert.Equal(SoundSettings.LivingRoom, _engine.Sound.Preset);
+        Assert.Equal(SoundSettings.LivingRoom, _sp.GetRequiredService<ISettingsStore>().Current.Sound!.Preset);
+
+        // It plays through the effects without trouble.
+        await _mediator.Send(new AddToPlaylist([Path.Combine(Music, "first.mod")], PlayFirstAdded: true));
+        await Task.Delay(200);
+        Assert.Equal(PlaybackState.Playing, _engine.Snapshot.State);
+
+        await _mediator.Send(new SetSound(SoundSettings.Flat));
+        Assert.True(_engine.Sound.IsFlat);
+    }
+
+    [Fact]
     public void Target_names_are_unique_and_safe()
     {
         var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("o", "a.mp3") };

@@ -86,6 +86,8 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task ShowSmartPlaylistEditorAsync(SmartPlaylistEditorViewModel editor) => new SmartPlaylistWindow(editor).ShowDialog(owner);
 
+    public Task ShowSoundEditorAsync(SoundEditorViewModel editor) => new SoundWindow(editor).ShowDialog(owner);
+
     private OnlineWindow? _online;
 
     public void ShowOnline(OnlineViewModel online)

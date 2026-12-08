@@ -37,6 +37,9 @@ public interface IPlaybackEngine : IDisposable
 
     float Volume { get; set; }
 
+    /// <summary>Equalizer, crossfeed and reverb on the way out (see <see cref="SoundSettings"/>).</summary>
+    SoundSettings Sound { get; set; }
+
     int SampleRate { get; }
 
     /// <summary>Takes ownership of <paramref name="decoder"/> and disposes the previous one.</summary>

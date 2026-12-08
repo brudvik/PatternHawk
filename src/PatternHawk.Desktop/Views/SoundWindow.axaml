@@ -1,0 +1,79 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatternHawk.Desktop.ViewModels"
+        xmlns:l="using:PatternHawk.Desktop.Localization"
+        x:Class="PatternHawk.Desktop.Views.SoundWindow"
+        x:DataType="vm:SoundEditorViewModel"
+        Title="{l:Tr Sound.Title}"
+        Icon="/Assets/patternhawk.ico"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        CanMinimize="False">
+
+  <StackPanel Margin="28,24" Spacing="16">
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{l:Tr Sound.Title}" FontSize="22" FontWeight="Bold" />
+      <Border Grid.Column="1" Classes="chip" VerticalAlignment="Center">
+        <TextBlock Text="{Binding PresetName}" FontSize="12" Foreground="{StaticResource CyanBrush}" />
+      </Border>
+    </Grid>
+    <TextBlock Text="{l:Tr Sound.Hint}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+
+    <ItemsControl ItemsSource="{Binding Presets}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:LocalizedLabel">
+          <Button Classes="chrome" Content="{Binding Label}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,6,0"
+                  Command="{Binding $parent[Window].((vm:SoundEditorViewModel)DataContext).UsePresetCommand}" CommandParameter="{Binding}" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <StackPanel Spacing="8">
+      <TextBlock Classes="label" Text="{l:Tr Sound.Equalizer}" />
+      <ItemsControl ItemsSource="{Binding Bands}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:EqBand">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+              <TextBlock Classes="mono" Text="{Binding GainText}" FontSize="11" HorizontalAlignment="Center" Foreground="{StaticResource SubtleBrush}" />
+              <Slider Orientation="Vertical" Height="140" Minimum="-12" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                      Value="{Binding Gain}" HorizontalAlignment="Center" AutomationProperties.Name="{Binding Label}" />
+              <TextBlock Classes="mono" Text="{Binding Label}" FontSize="11" HorizontalAlignment="Center" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+      <TextBlock Classes="label" Text="{l:Tr Sound.Reverb}" VerticalAlignment="Center" />
+      <Slider Grid.Column="1" Minimum="0" Maximum="60" Value="{Binding Reverb}" AutomationProperties.Name="{l:Tr Sound.Reverb}" />
+      <TextBlock Grid.Column="2" Classes="mono" Text="{Binding ReverbText}" FontSize="12" MinWidth="44" TextAlignment="Right" VerticalAlignment="Center" />
+      <TextBlock Grid.Row="1" Classes="label" Text="{l:Tr Sound.Room}" VerticalAlignment="Center" />
+      <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Room}" AutomationProperties.Name="{l:Tr Sound.Room}" />
+      <TextBlock Grid.Row="1" Grid.Column="2" Classes="mono" Text="{Binding RoomText}" FontSize="12" MinWidth="44" TextAlignment="Right" VerticalAlignment="Center" />
+    </Grid>
+
+    <CheckBox IsChecked="{Binding Crossfeed}">
+      <StackPanel>
+        <TextBlock Text="{l:Tr Sound.Crossfeed}" />
+        <TextBlock Text="{l:Tr Sound.CrossfeedHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </CheckBox>
+
+    <CheckBox IsChecked="{Binding AmigaLowPass}">
+      <StackPanel>
+        <TextBlock Text="{l:Tr Sound.AmigaLowPass}" />
+        <TextBlock Text="{l:Tr Sound.AmigaLowPassHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </CheckBox>
+
+    <Border Height="1" Background="{StaticResource BorderBrush}" />
+    <Button HorizontalAlignment="Right" Classes="accent" Content="{l:Tr Sound.Done}" Command="{Binding CloseCommand}" IsDefault="True" IsCancel="True" />
+  </StackPanel>
+</Window>

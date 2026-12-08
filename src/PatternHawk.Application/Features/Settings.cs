@@ -44,6 +44,20 @@ public sealed class SetCrossfadeHandler(ISettingsStore settings, Playback.IPlayb
     }
 }
 
+/// <summary>Sets the equalizer, crossfeed and reverb (a preset, or the user's own) and keeps them.</summary>
+public sealed record SetSound(Playback.SoundSettings Sound) : ICommand;
+
+public sealed class SetSoundHandler(ISettingsStore settings, Playback.IPlaybackEngine engine) : ICommandHandler<SetSound>
+{
+    public async ValueTask<Unit> Handle(SetSound command, CancellationToken ct)
+    {
+        var sound = command.Sound.Normalized();
+        engine.Sound = sound;
+        await settings.SaveAsync(settings.Current with { Sound = sound }, ct);
+        return Unit.Value;
+    }
+}
+
 /// <summary>Turns the global keys (Ctrl+Alt+Home and friends) on or off.</summary>
 public sealed record SetGlobalHotkeys(bool Enabled) : ICommand;
 

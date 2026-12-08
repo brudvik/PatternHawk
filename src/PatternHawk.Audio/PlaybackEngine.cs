@@ -49,6 +49,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
     private volatile bool _disposed;
     private long _framesWritten;
     private float _volume = 0.8f;
+    private SoundProcessor? _sound;
     private PlaybackSnapshot _snapshot = PlaybackSnapshot.Empty;
 
     public PlaybackEngine(IAudioSink sink, TimeSpan? bufferLatency = null)
@@ -101,6 +102,19 @@ public sealed class PlaybackEngine : IPlaybackEngine
     public RenderOptions Options { get; private set; } = RenderOptions.Default;
 
     public int SampleRate => _sink.SampleRate;
+
+    public SoundSettings Sound
+    {
+        get
+        {
+            lock (_decoderLock) return _sound?.Settings ?? SoundSettings.Flat;
+        }
+        set
+        {
+            var processor = new SoundProcessor(value ?? SoundSettings.Flat, _sink.SampleRate);
+            lock (_decoderLock) _sound = processor.IsFlat ? null : processor;
+        }
+    }
 
     public float Volume
     {
@@ -167,6 +181,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
             _decoder.Seek(TimeSpan.Zero);
             CancelFade();
             ResetTimeline();
+            _sound?.Reset();
             _ending = false;
             _state = PlaybackState.Stopped;
             PublishImmediate(_decoder.Position);
@@ -366,6 +381,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
                 }
 
                 var span = _buffer.AsSpan(0, frames * 2);
+                _sound?.Process(span);
                 var volume = Volume;
                 if (volume < 0.999f)
                     for (var i = 0; i < span.Length; i++) span[i] *= volume;
