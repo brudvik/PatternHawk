@@ -70,6 +70,7 @@ public sealed partial class AboutViewModel : ObservableObject
         new("SQLitePCLRaw", "Apache-2.0", "https://github.com/ericsink/SQLitePCL.raw", "SQLitePCLRaw"),
         new("SQLite", "Public domain", "https://sqlite.org", "SQLite"),
         new("Velopack", "MIT", "https://velopack.io", "Velopack"),
+        new("Tmds.DBus", "MIT", "https://github.com/tmds/Tmds.DBus", "Tmds.DBus"),
         new(".NET", "MIT", "https://dot.net", "dotnet"),
         new("mpg123", "LGPL-2.1", "https://mpg123.de", "mpg123"),
         new("libogg", "BSD-3-Clause", "https://xiph.org/ogg/", "libogg"),

@@ -723,6 +723,37 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task Stop() => await _mediator.Send(new StopPlayback());
 
+    /// <summary>What the operating system's now-playing panel should show.</summary>
+    public Platform.MediaState ReadMediaState()
+    {
+        if (!HasModule) return Platform.MediaState.Closed;
+        var snapshot = _engine.Snapshot;
+        var status = IsPlaying ? Platform.MediaStatus.Playing : snapshot.Module is null ? Platform.MediaStatus.Stopped : Platform.MediaStatus.Paused;
+        return new Platform.MediaState(Title, Artist ?? "", status, TimeSpan.FromTicks((long)(Duration.Ticks * Progress)), Duration);
+    }
+
+    /// <summary>A media key or now-playing button.</summary>
+    public void HandleMediaButton(Platform.MediaButton button)
+    {
+        switch (button)
+        {
+            case Platform.MediaButton.Play when !IsPlaying:
+            case Platform.MediaButton.Pause when IsPlaying:
+            case Platform.MediaButton.PlayPause:
+                PlayPauseCommand.Execute(null);
+                break;
+            case Platform.MediaButton.Stop:
+                StopCommand.Execute(null);
+                break;
+            case Platform.MediaButton.Next:
+                NextCommand.Execute(null);
+                break;
+            case Platform.MediaButton.Previous:
+                PreviousCommand.Execute(null);
+                break;
+        }
+    }
+
     [RelayCommand]
     private async Task Next() => Report(await _mediator.Send(new PlayNext()));
 

@@ -37,6 +37,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and play or queue what you find. Modules are downloaded once into the data folder and join the library.
 - The mini player's picture changes with a click: spectrum, oscilloscope, channel meters or the demo effect, and it
   remembers the choice.
+- Media keys and the system's now-playing panel: the Windows media overlay (SMTC), MPRIS on Linux (desktop shells,
+  playerctl) and Now Playing on macOS show the module and can play, pause, stop and skip.
 
 ### Changed
 

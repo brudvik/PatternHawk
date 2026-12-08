@@ -8,6 +8,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using PatternHawk.Desktop.Controls;
 using PatternHawk.Desktop.Localization;
+using PatternHawk.Desktop.Platform;
 using PatternHawk.Desktop.Scene;
 using PatternHawk.Desktop.ViewModels;
 
@@ -20,6 +21,7 @@ public partial class MainWindow : Window
     private WindowState _stateBeforeDemo = WindowState.Normal;
     private Size _fullSize = new(1280, 860);
     private PixelPoint? _fullPosition;
+    private MediaSessionBridge? _media;
 
     public MainWindow()
     {
@@ -51,6 +53,18 @@ public partial class MainWindow : Window
         this.FindControl<PatternView>("Pattern")!.ChannelSoloClicked += async (_, ch) => await Vm?.ToggleChannelSolo(ch)!;
         this.FindControl<ListBox>("PlaylistList")!.DoubleTapped += (_, _) => Vm?.PlayPlaylistItemCommand.Execute(Vm.SelectedPlaylistItem);
         this.FindControl<ListBox>("LibraryList")!.DoubleTapped += (_, _) => Vm?.PlayLibraryItemCommand.Execute(Vm.SelectedLibraryItem);
+
+        // Media keys and the system's now-playing panel (SMTC, MPRIS, macOS) once the window has a handle.
+        Opened += (_, _) =>
+        {
+            if (Vm is { } vm && _media is null && MediaSessions.TryCreate(this) is { } session)
+                _media = new MediaSessionBridge(session, vm, vm.ReadMediaState, vm.HandleMediaButton);
+        };
+        Closed += (_, _) =>
+        {
+            _media?.Dispose();
+            _media = null;
+        };
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
