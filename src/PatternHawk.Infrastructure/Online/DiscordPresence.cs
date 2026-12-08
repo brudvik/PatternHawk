@@ -18,8 +18,8 @@ namespace PatternHawk.Infrastructure.Online;
 /// </summary>
 public sealed class DiscordPresence : IRichPresence
 {
-    /// <summary>The PatternHawk application in Discord's developer portal; empty: not set up, the feature is hidden.</summary>
-    public const string ApplicationId = "";
+    /// <summary>The PatternHawk application in Discord's developer portal (public, not a secret); empty hides the feature.</summary>
+    public const string ApplicationId = "1579864770847178855";
 
     private const int Handshake = 0, Frame = 1, Close = 2;
     private static readonly TimeSpan Retry = TimeSpan.FromSeconds(20), ReplyTimeout = TimeSpan.FromSeconds(5);
