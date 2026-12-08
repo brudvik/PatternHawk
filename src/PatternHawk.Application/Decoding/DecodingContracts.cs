@@ -18,12 +18,17 @@ public enum AmigaFilter
     A1200,
 }
 
-/// <summary>Options that change how a module is rendered. Decoders ignore what they cannot do.</summary>
+/// <summary>
+/// Options that change how a module is rendered. Decoders ignore what they cannot do. <paramref name="MaxLength"/>
+/// (zero: none) is kept by <see cref="LengthLimitedDecoder"/>: modules stop there with a fade, and with
+/// <paramref name="Loop"/> on they repeat until it rather than forever.
+/// </summary>
 public sealed record RenderOptions(
     InterpolationMode Interpolation = InterpolationMode.Sinc,
     int StereoSeparationPercent = 70,
     AmigaFilter AmigaFilter = AmigaFilter.Auto,
-    bool Loop = false)
+    bool Loop = false,
+    TimeSpan MaxLength = default)
 {
     public static RenderOptions Default { get; } = new();
 }

@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A window asks for the format and folder (Music/PatternHawk by default) and shows progress; exports run a few at a
   time (one per two processor cores, at most four) and can be stopped. Files are named after the modules, and a name
   already in the folder gets " (2)" rather than overwriting anything. Modules that cannot be exported are listed.
+- LONGEST PLAY in the menu: off, 3, 5 or 10 minutes. A module that would play longer stops there, fading out over the
+  last five seconds, and the playlist goes on. With Loop on, a module now repeats up to the limit instead of
+  forever, so short chiptunes can fill a few minutes each. The progress bar and crossfade count to the limit, the
+  library keeps each module's own length, and exports follow the same rule (with no limit, Loop still exports once
+  through).
 
 ### Changed
 

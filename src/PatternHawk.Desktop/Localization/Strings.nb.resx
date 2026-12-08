@@ -295,4 +295,7 @@
   <data name="Library.More" xml:space="preserve"><value>Flere valg for biblioteket</value></data>
   <data name="Library.ExportView" xml:space="preserve"><value>Eksporter alt som vises ...</value></data>
   <data name="Library.ExportFolder" xml:space="preserve"><value>Eksporter en mappe ...</value></data>
+  <data name="Menu.LengthHeader" xml:space="preserve"><value>LENGSTE AVSPILLING</value></data>
+  <data name="Length.Off" xml:space="preserve"><value>Av</value></data>
+  <data name="Length.Tip" xml:space="preserve"><value>Hvor lenge en modul spilles før den tones ut og neste begynner. Med Løkke på gjentas modulen til denne lengden i stedet for i det uendelige. Eksport følger den også.</value></data>
 </root>

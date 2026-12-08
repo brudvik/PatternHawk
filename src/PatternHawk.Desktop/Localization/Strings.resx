@@ -295,4 +295,7 @@
   <data name="Library.More" xml:space="preserve"><value>More library choices</value></data>
   <data name="Library.ExportView" xml:space="preserve"><value>Export everything shown ...</value></data>
   <data name="Library.ExportFolder" xml:space="preserve"><value>Export a folder ...</value></data>
+  <data name="Menu.LengthHeader" xml:space="preserve"><value>LONGEST PLAY</value></data>
+  <data name="Length.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Length.Tip" xml:space="preserve"><value>The longest a module plays before it fades out and the next one starts. With Loop on, a module repeats up to this length instead of forever. Exports follow it too.</value></data>
 </root>

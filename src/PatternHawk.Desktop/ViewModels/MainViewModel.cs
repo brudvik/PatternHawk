@@ -141,6 +141,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _amigaFilter = s.Render.AmigaFilter != DecoderAmigaFilter.Off;
         _stereoSeparation = s.Render.StereoSeparationPercent;
         _loopModule = s.Render.Loop;
+        _maxLengthMinutes = (int)Math.Round(s.Render.MaxLength.TotalMinutes);
         _effects = s.Effects;
         _scroller = s.Scroller;
         _crossfadeSeconds = s.CrossfadeSeconds;
@@ -409,6 +410,26 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     partial void OnAmigaFilterChanged(bool value) => _ = ApplyRenderAsync();
     partial void OnStereoSeparationChanged(int value) => _ = ApplyRenderAsync();
     partial void OnLoopModuleChanged(bool value) => _ = ApplyRenderAsync();
+    partial void OnMaxLengthMinutesChanged(int value) => _ = ApplyRenderAsync();
+
+    /// <summary>The longest a module plays, in minutes (0: no limit).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLengthUnlimited), nameof(IsLength3), nameof(IsLength5), nameof(IsLength10))]
+    private int _maxLengthMinutes;
+
+    public bool IsLengthUnlimited => MaxLengthMinutes <= 0;
+
+    public bool IsLength3 => MaxLengthMinutes == 3;
+
+    public bool IsLength5 => MaxLengthMinutes == 5;
+
+    public bool IsLength10 => MaxLengthMinutes == 10;
+
+    [RelayCommand]
+    private void ChangeMaxLength(string minutes)
+    {
+        if (int.TryParse(minutes, out var value)) MaxLengthMinutes = Math.Max(0, value);
+    }
     partial void OnVolumeChanged(double value) => _ = _mediator.Send(new SetVolume((float)(value / 100))).AsTask();
 
     private async Task ApplyRenderAsync() =>
@@ -416,7 +437,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             SelectedInterpolation?.Value ?? InterpolationMode.Sinc,
             StereoSeparation,
             AmigaFilter ? DecoderAmigaFilter.Auto : DecoderAmigaFilter.Off,
-            LoopModule)));
+            LoopModule,
+            TimeSpan.FromMinutes(MaxLengthMinutes))));
 
     // ---------------- Playlist ----------------
 

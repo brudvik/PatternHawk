@@ -163,6 +163,22 @@
                                 Command="{Binding ChangeCrossfadeCommand}" CommandParameter="8" />
                       </UniformGrid>
                     </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                      <PathIcon Data="{StaticResource IconFade}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
+                      <TextBlock Classes="label" Text="{l:Tr Menu.LengthHeader}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="segments" ToolTip.Tip="{l:Tr Length.Tip}">
+                      <UniformGrid Columns="4">
+                        <Button Classes="segment" Classes.selected="{Binding IsLengthUnlimited}" Content="{l:Tr Length.Off}"
+                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="0" />
+                        <Button Classes="segment" Classes.selected="{Binding IsLength3}" Content="3 min"
+                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="3" />
+                        <Button Classes="segment" Classes.selected="{Binding IsLength5}" Content="5 min"
+                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="5" />
+                        <Button Classes="segment" Classes.selected="{Binding IsLength10}" Content="10 min"
+                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="10" />
+                      </UniformGrid>
+                    </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding CanExportMp3}">
                       <PathIcon Data="{StaticResource IconVolume}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
                       <TextBlock Classes="label" Text="{l:Tr Menu.Mp3Header}" VerticalAlignment="Center" />

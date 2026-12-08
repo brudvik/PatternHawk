@@ -46,7 +46,10 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
         using var decoder = await modules.OpenAsync(command.SourcePath, ct);
         if (decoder is null) return new ExportResult(false, TimeSpan.Zero, 0, "unsupported");
         if (command.Format == ExportFormat.Mp3 && !mp3.IsAvailable) return new ExportResult(false, TimeSpan.Zero, 0, "no MP3 encoder (LAME)");
-        decoder.Apply(engine.Options with { Loop = false });
+        // As the player sounds: a length limit holds here too, and with Loop on the module repeats up to it. Without a
+        // limit a looping module is exported once through.
+        var options = engine.Options;
+        decoder.Apply(options with { Loop = options.Loop && options.MaxLength > TimeSpan.Zero });
 
         var temp = command.TargetPath + ".part";
         try

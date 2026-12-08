@@ -263,6 +263,29 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task With_loop_and_a_length_limit_playback_and_export_run_to_the_limit_but_the_library_keeps_the_real_length()
+    {
+        await _mediator.Send(new ApplyRenderOptions(RenderOptions.Default with { Loop = true, MaxLength = TimeSpan.FromSeconds(20) }));
+        var source = Path.Combine(Music, "first.mod");
+
+        var play = await _mediator.Send(new PlayFile(source));
+        Assert.True(play.Success);
+        Assert.Equal(TimeSpan.FromSeconds(20), play.Module!.Duration);
+        var stored = Assert.Single(await _mediator.Send(new SearchLibrary(new LibraryQuery("First Song"))));
+        Assert.InRange(stored.Duration.TotalSeconds, 7.6, 7.8);
+
+        var wav = Path.Combine(_dir, "looped.wav");
+        var export = await _mediator.Send(new ExportModule(source, wav, ExportFormat.Wav));
+        Assert.True(export.Success, export.Error);
+        Assert.Equal(20, export.Length.TotalSeconds, 2);
+
+        // Without the limit, Loop does not make an endless file: once through, as before.
+        await _mediator.Send(new ApplyRenderOptions(RenderOptions.Default with { Loop = true }));
+        var once = await _mediator.Send(new ExportModule(source, wav, ExportFormat.Wav));
+        Assert.InRange(once.Length.TotalSeconds, 7.6, 7.8);
+    }
+
+    [Fact]
     public void Target_names_are_unique_and_safe()
     {
         var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("o", "a.mp3") };

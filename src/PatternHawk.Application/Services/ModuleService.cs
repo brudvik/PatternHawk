@@ -21,7 +21,7 @@ public sealed class ModuleService(
         try
         {
             var file = await reader.ReadAsync(path, registry.IsModuleName, ct);
-            return registry.Open(file);
+            return new LengthLimitedDecoder(registry.Open(file));
         }
         catch (Exception ex) when (ex is ModuleLoadException or IOException or UnauthorizedAccessException or InvalidDataException)
         {
@@ -41,7 +41,7 @@ public sealed class ModuleService(
         try
         {
             file = await reader.ReadAsync(path, registry.IsModuleName, ct);
-            decoder = registry.Open(file);
+            decoder = new LengthLimitedDecoder(registry.Open(file));
         }
         catch (FileNotFoundException ex)
         {
@@ -58,7 +58,8 @@ public sealed class ModuleService(
 
         engine.Load(decoder, path, autoPlay: true);
 
-        var module = Describe(path, file, decoder.Info);
+        // The library keeps the module's own length, not the length limit it plays to.
+        var module = Describe(path, file, ((LengthLimitedDecoder)decoder).Inner.Info);
         await repository.UpsertAsync(module, ct);
         await repository.MarkPlayedAsync(path, time.GetUtcNow(), ct);
         return PlayResult.Ok(decoder.Info);
