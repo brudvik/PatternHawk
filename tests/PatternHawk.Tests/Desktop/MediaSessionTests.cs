@@ -64,9 +64,9 @@ public sealed class MediaSessionTests
     {
         // IIterable<String>, as published in the Windows SDK headers.
         Assert.Equal(new Guid("e2fcc7c1-3bfc-5a0b-b2b0-72e769d1cb7e"),
-            WindowsMediaSession.ParameterizedIid("pinterface({faa585ea-6214-4217-afda-7f46de5869b3};string)"));
+            WinRtIid.Parameterized("pinterface({faa585ea-6214-4217-afda-7f46de5869b3};string)"));
         // TypedEventHandler<SystemMediaTransportControls, SystemMediaTransportControlsButtonPressedEventArgs>.
-        Assert.Equal(new Guid("0557e996-7b23-5bae-aa81-ea0d671143a4"), WindowsMediaSession.IidButtonHandler);
+        Assert.Equal(new Guid("0557e996-7b23-5bae-aa81-ea0d671143a4"), WinRtIid.SmtcButtonHandler);
     }
 
     [Fact]

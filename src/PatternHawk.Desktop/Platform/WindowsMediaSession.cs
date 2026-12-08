@@ -18,11 +18,7 @@ public sealed unsafe partial class WindowsMediaSession : IMediaSession
     private static readonly Guid IidInterop = new("ddb0472d-c911-4a1f-86d9-dc3d71a95f5a");
     private static readonly Guid IidSmtc = new("99fa3ff4-1742-42a6-902e-087d41f965ec");
     private static readonly Guid IidButtonArgs = new("b7f47116-a56f-4dc8-9e11-92031f4a87c2");
-    private static readonly Guid IidTypedEventHandler = new("9de1c534-6ae1-11e0-84e1-18a905bcc53f");
-
-    /// <summary>TypedEventHandler&lt;SystemMediaTransportControls, SystemMediaTransportControlsButtonPressedEventArgs&gt;.</summary>
-    public static readonly Guid IidButtonHandler = ParameterizedIid(
-        $"pinterface({{{IidTypedEventHandler}}};rc({SmtcClass};{{{IidSmtc}}});rc(Windows.Media.SystemMediaTransportControlsButtonPressedEventArgs;{{{IidButtonArgs}}}))");
+    private static readonly Guid IidButtonHandler = WinRtIid.SmtcButtonHandler;
 
     private static readonly Guid IidUnknown = new("00000000-0000-0000-c000-000000000046");
     private static readonly Guid IidAgile = new("94ea2b94-e9cc-49e0-c0ff-ee64ca8f5b90");
@@ -154,18 +150,6 @@ public sealed unsafe partial class WindowsMediaSession : IMediaSession
         _handler = null;
     }
 
-    /// <summary>The IID of a parameterized WinRT interface: a version 5 UUID of its signature (WinRT type system spec).</summary>
-    public static Guid ParameterizedIid(string signature)
-    {
-        var ns = new Guid("11f47ad5-7b73-42c0-abae-878b1e16adee").ToByteArray(bigEndian: true);
-        var data = ns.Concat(Encoding.UTF8.GetBytes(signature)).ToArray();
-        var hash = SHA1.HashData(data);
-        var bytes = hash[..16];
-        bytes[6] = (byte)((bytes[6] & 0x0F) | 0x50);
-        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80);
-        return new Guid(bytes, bigEndian: true);
-    }
-
     private static void* Slot(void* obj, int index) => (*(void***)obj)[index];
 
     private static void Release(void* obj)
@@ -273,4 +257,25 @@ public sealed unsafe partial class WindowsMediaSession : IMediaSession
 
     [LibraryImport("combase.dll")]
     private static partial int WindowsDeleteString(nint hstring);
+}
+
+/// <summary>WinRT interface IDs that are computed, not looked up: plain managed code, usable on any system.</summary>
+public static class WinRtIid
+{
+    /// <summary>TypedEventHandler&lt;SystemMediaTransportControls, SystemMediaTransportControlsButtonPressedEventArgs&gt;.</summary>
+    public static readonly Guid SmtcButtonHandler = Parameterized(
+        "pinterface({9de1c534-6ae1-11e0-84e1-18a905bcc53f};" +
+        "rc(Windows.Media.SystemMediaTransportControls;{99fa3ff4-1742-42a6-902e-087d41f965ec});" +
+        "rc(Windows.Media.SystemMediaTransportControlsButtonPressedEventArgs;{b7f47116-a56f-4dc8-9e11-92031f4a87c2}))");
+
+    /// <summary>The IID of a parameterized WinRT interface: a version 5 UUID of its signature (WinRT type system spec).</summary>
+    public static Guid Parameterized(string signature)
+    {
+        var ns = new Guid("11f47ad5-7b73-42c0-abae-878b1e16adee").ToByteArray(bigEndian: true);
+        var hash = SHA1.HashData([.. ns, .. Encoding.UTF8.GetBytes(signature)]);
+        var bytes = hash[..16];
+        bytes[6] = (byte)((bytes[6] & 0x0F) | 0x50);
+        bytes[8] = (byte)((bytes[8] & 0x3F) | 0x80);
+        return new Guid(bytes, bigEndian: true);
+    }
 }

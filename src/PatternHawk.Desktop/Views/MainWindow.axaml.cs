@@ -63,7 +63,7 @@ public partial class MainWindow : Window
             if (Vm is { } vm && _media is null && MediaSessions.TryCreate(this) is { } session)
                 _media = new MediaSessionBridge(session, vm, vm.ReadMediaState, vm.HandleMediaButton);
             ApplyGlobalHotkeys();
-            AttachTaskbar();
+            if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) AttachTaskbar();
         };
         Closed += (_, _) =>
         {
@@ -71,7 +71,7 @@ public partial class MainWindow : Window
             _media = null;
             _hotkeys?.Dispose();
             _hotkeys = null;
-            _taskbar?.Dispose();
+            if (OperatingSystem.IsWindowsVersionAtLeast(6, 1)) _taskbar?.Dispose();
             _taskbar = null;
         };
     }
@@ -79,9 +79,10 @@ public partial class MainWindow : Window
     private MainViewModel? Vm => DataContext as MainViewModel;
 
     /// <summary>Windows: previous / play-pause / next under the taskbar thumbnail, and progress in the button.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows6.1")]
     private void AttachTaskbar()
     {
-        if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1) || Vm is not { } vm || _taskbar is not null) return;
+        if (Vm is not { } vm || _taskbar is not null) return;
         var loc = Loc.Instance;
         if (WindowsTaskbar.TryCreate(this, loc.Get("Transport.Previous"), loc.Get("Transport.PlayPause"), loc.Get("Transport.Next")) is not { } taskbar)
             return;
