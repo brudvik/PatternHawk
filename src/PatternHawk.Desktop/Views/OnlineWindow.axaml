@@ -21,7 +21,7 @@
                     Command="{Binding ChangeSourceCommand}" CommandParameter="ModArchive" />
           </UniformGrid>
         </Border>
-        <TextBox x:Name="QueryBox" Grid.Column="1" Text="{Binding Query}" Watermark="{l:Tr Online.Watermark}"
+        <TextBox x:Name="QueryBox" Grid.Column="1" Text="{Binding Query}" PlaceholderText="{l:Tr Online.Watermark}"
                  AutomationProperties.Name="{l:Tr Online.Watermark}" />
         <Button Grid.Column="2" Classes="chrome" Content="{l:Tr Online.Search}" Command="{Binding SearchCommand}" IsDefault="True" />
       </Grid>
@@ -41,7 +41,7 @@
       </Grid>
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsModArchive}">
         <TextBlock Classes="label" Text="{l:Tr Online.Key}" VerticalAlignment="Center" />
-        <TextBox Grid.Column="1" Text="{Binding ModArchiveKey}" PasswordChar="•" Watermark="{l:Tr Online.KeyWatermark}"
+        <TextBox Grid.Column="1" Text="{Binding ModArchiveKey}" PasswordChar="•" PlaceholderText="{l:Tr Online.KeyWatermark}"
                  AutomationProperties.Name="{l:Tr Online.Key}" />
         <Button Grid.Column="2" Classes="chrome" Content="{l:Tr Online.SaveKey}" Command="{Binding SaveKeyCommand}" />
       </Grid>

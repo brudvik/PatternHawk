@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The search and key boxes in Find modules online use `PlaceholderText` instead of the obsolete `Watermark`.
 - The menu item for exporting is now "Export as audio file ...", since there are three formats.
 
 ## [0.2.0] - 2026-12-08
