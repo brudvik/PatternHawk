@@ -182,11 +182,13 @@ public sealed class DiscordPresence : IRichPresence
 
     private static async Task<Stream?> ConnectAsync(CancellationToken ct)
     {
+        // Listed, not tested one by one: opening a pipe to see whether it exists counts as a connection in Discord.
+        var pipes = OperatingSystem.IsWindows() ? WindowsPipes() : [];
         for (var i = 0; i < 10; i++)
         {
             if (OperatingSystem.IsWindows())
             {
-                if (!File.Exists($@"\\.\pipe\discord-ipc-{i}")) continue;
+                if (!pipes.Contains($"discord-ipc-{i}")) continue;
                 var pipe = new NamedPipeClientStream(".", $"discord-ipc-{i}", PipeDirection.InOut, PipeOptions.Asynchronous);
                 try
                 {
@@ -218,6 +220,19 @@ public sealed class DiscordPresence : IRichPresence
             }
         }
         return null;
+    }
+
+    private static HashSet<string> WindowsPipes()
+    {
+        try
+        {
+            return Directory.GetFiles(@"\\.\pipe\").Select(Path.GetFileName).OfType<string>()
+                .Where(name => name.StartsWith("discord-ipc-", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return [];
+        }
     }
 
     private static IEnumerable<string> SocketFolders()

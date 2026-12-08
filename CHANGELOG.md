@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Looking for Discord on Windows no longer opens its connection just to see whether it is there (Discord logged
+  that as a stray connection that timed out).
+
 ## [0.5.0] - 2026-12-08
 
 ### Added
