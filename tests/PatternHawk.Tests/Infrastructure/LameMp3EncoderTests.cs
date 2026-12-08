@@ -17,7 +17,7 @@ public sealed class LameMp3EncoderTests
     public void The_encoder_is_found_and_knows_its_version()
     {
         Assert.True(_encoder.IsAvailable, "libmp3lame was not found");
-        Assert.StartsWith("3.", _encoder.Version);
+        Assert.Matches(@"^\d+\.\d+", _encoder.Version); // 3.100 on Ubuntu, 4.0 from Homebrew and our Windows build
     }
 
     [Fact]

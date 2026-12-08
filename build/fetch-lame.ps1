@@ -6,8 +6,8 @@
   Needs the Visual Studio C++ build tools; an architecture whose compiler is missing is skipped.
 #>
 param(
-    [string]$Version = '3.100',
-    [string]$Sha256 = 'ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e',
+    [string]$Version = '4.0',
+    [string]$Sha256 = '3df5124d5ad3a98312ffd7ba6a9b36230e4f8a3e66d3ce0f425e336c32d216eb',
     [string[]]$Rids = @('win-x64', 'win-arm64', 'win-x86')
 )
 $ErrorActionPreference = 'Stop'

@@ -1,15 +1,17 @@
-LAME MP3 encoder (libmp3lame) 3.100
-https://lame.sourceforge.io/  -  source: https://sourceforge.net/projects/lame/files/lame/3.100/
+LAME MP3 encoder (libmp3lame)
+https://lame.sourceforge.io/  -  source: https://sourceforge.net/projects/lame/files/lame/
 
 PatternHawk uses LAME only to export MP3 files. It is loaded at run time as a separate library
 (libmp3lame.dll, libmp3lame.so.0 or libmp3lame.0.dylib), which you may replace with your own build.
-The Windows copy is built unchanged from the source above by build/fetch-lame.ps1 in the PatternHawk repository.
+The Windows copy (LAME 4.0) is built unchanged from the official source by build/fetch-lame.ps1 in the
+PatternHawk repository; the Linux and macOS packages carry the build from Ubuntu and Homebrew.
 
 		  GNU LIBRARY GENERAL PUBLIC LICENSE
 		       Version 2, June 1991
 
  Copyright (C) 1991 Free Software Foundation, Inc.
-    		    59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+ 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
+
  Everyone is permitted to copy and distribute verbatim copies
  of this license document, but changing it is not allowed.
 
