@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PatternHawk put the small driver that calls the tune's play routine. The driver now goes where the PSID format
   says, into the largest free run of pages in $0400-$9FFF or $C000-$CFFF outside the tune, as sidplayfp does. Of 300
   tunes picked at random from HVSC, 10 were silent before and one nearly so; none are now.
+- SID digis played through the volume register were three to five times too quiet on the 6581 (speech such as
+  Impossible Mission's was nearly gone), and 8580 tunes were about a quarter louder than 6581 tunes. Both are now
+  measured against sidplayfp on 300 HVSC tunes: digis play as loud as the music around them, tunes that mix digis
+  and voices follow it more closely, and the two chip models play at the same loudness.
 
 ## [0.4.1] - 2026-12-08
 

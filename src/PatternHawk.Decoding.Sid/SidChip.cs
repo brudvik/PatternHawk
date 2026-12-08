@@ -72,11 +72,20 @@ internal sealed class SidChip
 
     /// <summary>
     /// PatternHawk: the mixer's DC offset per model, in voice-output units (one voice spans ±0x8000). Multiplied by the
-    /// volume it makes $D418 writes audible. Tuned on the SID corpus: for the 6581, 0x4000-0x5000 gave the best
-    /// pitch match and digi loudness (0x8000 and up made digis two to five times too loud); the 8580's is much
-    /// smaller, as on the real chips.
+    /// volume it makes $D418 writes audible. Measured against sidplayfp on 300 tunes picked at random from HVSC and
+    /// the SID corpus: with the 6581's at 0x14000, 4-bit digis on it play as loud as the music around them (at
+    /// 0x5000 they were three to five times too quiet, and speech such as Impossible Mission's nearly gone), and
+    /// tunes that mix digis with voices follow the reference more closely (Skate or Die's intro from 0.49 to 0.96
+    /// in loudness correlation). The 8580's is much smaller, as on the real chips; changing it barely matters.
     /// </summary>
-    internal static int MixerDc6581 = 0x5000, MixerDc8580 = 0x2000;
+    internal static int MixerDc6581 = 0x14000, MixerDc8580 = 0x2000;
+
+    /// <summary>
+    /// PatternHawk: the 8580's output relative to the 6581's. cRSID gives both the same scale, which made 8580 tunes
+    /// about a quarter louder than 6581 tunes next to sidplayfp (median over 300 HVSC tunes: 1.36 against 1.08,
+    /// with little spread), so playing one after the other changed the loudness.
+    /// </summary>
+    private const int Gain8580Numerator = 4, Gain8580Denominator = 5;
     private readonly ushort[] _cutoff;
     private readonly ushort[] _resonances;
     private long _clockedTo; // machine cycle the chip has caught up to
@@ -453,6 +462,7 @@ internal sealed class SidChip
         // the volume weights << 12, shifted back here.
         var output = (int)(nonFiltered + (filterOutput >> 12));
         Level = output;
+        if (Model == SidModel.Mos8580) output = (int)((long)output * Gain8580Numerator / Gain8580Denominator);
         return output / (voicesPlusDigi * volumeMax + Attenuation);
     }
 
