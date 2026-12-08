@@ -23,6 +23,8 @@ public partial class MainWindow : Window
     private PixelPoint? _fullPosition;
     private MediaSessionBridge? _media;
     private IGlobalHotkeys? _hotkeys;
+    private WindowsTaskbar? _taskbar;
+    private long _taskbarProgressAt;
 
     public MainWindow()
     {
@@ -61,6 +63,7 @@ public partial class MainWindow : Window
             if (Vm is { } vm && _media is null && MediaSessions.TryCreate(this) is { } session)
                 _media = new MediaSessionBridge(session, vm, vm.ReadMediaState, vm.HandleMediaButton);
             ApplyGlobalHotkeys();
+            AttachTaskbar();
         };
         Closed += (_, _) =>
         {
@@ -68,10 +71,43 @@ public partial class MainWindow : Window
             _media = null;
             _hotkeys?.Dispose();
             _hotkeys = null;
+            _taskbar?.Dispose();
+            _taskbar = null;
         };
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
+
+    /// <summary>Windows: previous / play-pause / next under the taskbar thumbnail, and progress in the button.</summary>
+    private void AttachTaskbar()
+    {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(6, 1) || Vm is not { } vm || _taskbar is not null) return;
+        var loc = Loc.Instance;
+        if (WindowsTaskbar.TryCreate(this, loc.Get("Transport.Previous"), loc.Get("Transport.PlayPause"), loc.Get("Transport.Next")) is not { } taskbar)
+            return;
+        _taskbar = taskbar;
+        taskbar.ButtonPressed += (_, button) => Vm?.HandleMediaButton(button);
+        void Refresh() => _taskbar?.SetProgress(vm.ReadMediaState().Status, vm.Progress);
+        taskbar.SetPlaying(vm.IsPlaying);
+        Refresh();
+        vm.PropertyChanged += (_, e) =>
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(MainViewModel.IsPlaying):
+                    _taskbar?.SetPlaying(vm.IsPlaying);
+                    Refresh();
+                    break;
+                case nameof(MainViewModel.HasModule):
+                    Refresh();
+                    break;
+                case nameof(MainViewModel.Progress) when Environment.TickCount64 - _taskbarProgressAt > 250:
+                    _taskbarProgressAt = Environment.TickCount64;
+                    Refresh();
+                    break;
+            }
+        };
+    }
 
     /// <summary>Takes or lets go of the global keys to match the setting.</summary>
     private void ApplyGlobalHotkeys()

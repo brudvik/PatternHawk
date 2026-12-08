@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   playerctl) and Now Playing on macOS show the module and can play, pause, stop and skip.
 - Global keys that work while other programs have focus: Ctrl+Alt+Home play/pause, Ctrl+Alt+End stop,
   Ctrl+Alt+Page Up/Down previous/next (Ctrl+Option on macOS). They can be turned off in the menu.
+- Windows taskbar: previous, play/pause and next under the thumbnail, and the song's progress in the taskbar button
+  (amber while paused).
 
 ### Changed
 
