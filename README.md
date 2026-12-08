@@ -45,6 +45,8 @@ Runs on Windows, Linux and macOS, and updates itself. Download it from
       <ul>
         <li>Live pattern view with the playing row centred, per-channel level meters, oscilloscope and spectrum</li>
         <li>Click a channel header (or press 1–9) to mute it; Shift-click (Shift+1–9) to hear it alone</li>
+        <li>Click an entry in the order list to jump there; drag the seek bar and hear where you are as you go</li>
+        <li>Modules with several songs (subsongs) get a song picker next to the order list</li>
         <li>A demoscene layer behind the pattern view — 3D starfield, a sine scroller with the module's sample names
             and song message, and the playing row lit like an Amiga copper bar — all following the music</li>
         <li>Off, subtle or strong, from the menu</li>
@@ -103,11 +105,17 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
     <td width="55%">
       <ul>
         <li>Library with folder import and instant search (FTS5) over title, artist, file name, sample names and
-            song message; views for favourites, recently and most played; filter by format</li>
-        <li>Playlist with repeat (all/one/off) and shuffle, saved between runs</li>
+            song message; views for favourites, recently and most played, best rated and duplicates; filter by format</li>
+        <li>Watched folders: new and removed modules show up in the library by themselves</li>
+        <li>Star ratings (Ctrl+1–5), statistics about what you have and what you play</li>
+        <li>Find modules online: search all of Modland (or The Mod Archive, with your own API key) and play what you
+            find; it is downloaded once and joins the library</li>
+        <li>Playlist with repeat (all/one/off) and shuffle, saved between runs; open and save .m3u playlists</li>
+        <li>Gapless playback, or a 3 or 8 second crossfade between modules</li>
         <li>Sample and instrument names and the song message — where the scene hid its greetings</li>
         <li>Zip archives, Amiga-style names (<code>mod.songname</code>), drag and drop</li>
-        <li>Mini player (Ctrl+M) that stays out of the way</li>
+        <li>Mini player (Ctrl+M) that stays out of the way; click its picture for spectrum, scope, channel meters or
+            the demo effect</li>
       </ul>
     </td>
     <td width="45%"><img alt="Mini player" src="docs/screenshots/mini-player.png" width="340"></td>
@@ -119,6 +127,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 - Resampling: none, linear, cubic or sinc; Amiga filter emulation; stereo separation; loop
 - libopenmpt for MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and about sixty more formats
 - AHX and HVL played by PatternHawk's own C# port of the HivelyTracker replayer, bit-exact with the original
+- Export a module to FLAC (lossless, PatternHawk's own encoder) or WAV from the library or playlist
 
 ### And also
 
@@ -127,6 +136,9 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
     <td width="55%">
       <ul>
         <li>English and Norwegian user interface, switched live from the menu</li>
+        <li>Media keys and the system's now-playing panel: the Windows media overlay, MPRIS on Linux, Now Playing on
+            macOS; global keys (Ctrl+Alt+Home and friends) and taskbar buttons with progress on Windows</li>
+        <li>A crash log on your own computer (About ▸ Crash logs) to attach to a bug report</li>
         <li>Its own title bar, drawn to match the rest of the design</li>
         <li>About dialog with the licence text of every component the app ships</li>
         <li>Self-updating releases with Velopack</li>
