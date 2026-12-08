@@ -36,6 +36,19 @@ screen into a demo, with thirteen effects that follow the music.
 Runs on Windows, Linux and macOS, and updates itself. Download it from
 [Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
+### New in 0.3.0
+
+- **Game music**: NSF, SPC, VGM/VGZ, GBS, HES, KSS, AY, SAP and more play next to the modules, through libgme
+- **Modland radio**: random modules from all of Modland, nonstop, on a channel of your choice
+- **Smart playlists and Auto-DJ**: playlists made from rules, kept filled as they play
+- **Sound**: equalizer, reverb and crossfeed, with Amiga 500, Headphones and Living room presets
+- **MP3 export** (LAME) next to FLAC and WAV, with tags and cover art, and **batch export** of a whole playlist,
+  library view or folder, every track of a game music file as its own file if you like
+- **Longest play**: a limit of 3, 5 or 10 minutes per module, with a fade, so looping chiptunes do not go on forever
+- **Waveform in the seek bar**
+
+See the [changelog](CHANGELOG.md) for everything.
+
 ## Features
 
 ### Pattern view, scopes and the scene behind it
@@ -110,11 +123,16 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
         <li>Watched folders: new and removed modules show up in the library by themselves</li>
         <li>Star ratings (Ctrl+1–5), statistics about what you have and what you play</li>
         <li>Find modules online: search all of Modland (or The Mod Archive, with your own API key) and play what you
-            find; it is downloaded once and joins the library. Or start the radio: random modules from Modland,
-            nonstop, by format channel</li>
+            find; it is downloaded once and joins the library</li>
+        <li>Modland radio: random modules nonstop on a channel (all formats, ProTracker, FastTracker 2, Impulse
+            Tracker, Scream Tracker 3, OctaMED, AHX/HVL), narrowed by words if you like; two are always downloaded
+            ahead, and each one joins the library</li>
         <li>Playlist with repeat (all/one/off) and shuffle, saved between runs; open and save .m3u playlists</li>
-        <li>Smart playlists from rules (formats, artist, stars, not played lately, length), and Auto-DJ that keeps
-            the playlist filled from one</li>
+        <li>Smart playlists from rules (formats, artist, text, stars, favourites, never or not lately played,
+            length), with Never played, Forgotten favourites and Short tunes to start with; play one shuffled, or let
+            Auto-DJ keep the playlist filled from it without repeats</li>
+        <li>Longest play: stop a module after 3, 5 or 10 minutes with a fade; with Loop on, short tunes repeat up to
+            the limit</li>
         <li>Gapless playback, or a 3 or 8 second crossfade between modules</li>
         <li>Waveform in the seek bar: see the quiet and loud parts, and jump to them</li>
         <li>Sample and instrument names and the song message — where the scene hid its greetings</li>
@@ -130,7 +148,9 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 ### Sound
 
 - Resampling: none, linear, cubic or sinc; Amiga filter emulation; stereo separation; loop
-- Equalizer, reverb and crossfeed, with presets for an Amiga 500, headphones and a living room
+- SOUND in the menu: a five-band equalizer, reverb and crossfeed, with presets for an Amiga 500 (its 4.4 kHz output
+  filter), headphones (crossfeed, so hard-panned Amiga channels no longer sit in one ear) and a living room; Adjust ...
+  opens sliders you hear as they move. Playback only: exports keep the module's own sound
 - libopenmpt for MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and about sixty more formats
 - AHX and HVL played by PatternHawk's own C# port of the HivelyTracker replayer, bit-exact with the original
 - Game music through Game_Music_Emu (libgme): NSF and NSFE (NES), SPC (SNES), VGM and VGZ (Mega Drive, Master
@@ -184,7 +204,9 @@ src/
   PatternHawk.Audio             PlaybackEngine (own audio thread), SDL3 output, spectrum analyzer
   PatternHawk.Decoding.OpenMpt  libopenmpt via P/Invoke (MOD/S3M/XM/IT and ~60 more formats)
   PatternHawk.Decoding.Hively   C# port of the HivelyTracker replayer (AHX, HVL), bit-exact with the C original
-  PatternHawk.Infrastructure    SQLite library, zip-aware file reader, JSON playlist/settings
+  PatternHawk.Decoding.Gme      Game_Music_Emu (libgme) via function pointers: NSF, SPC, VGM, GBS and more
+  PatternHawk.Infrastructure    SQLite library, zip-aware file reader, JSON playlist/settings, online catalogs
+                                (Modland, The Mod Archive), FLAC/WAV writers and the LAME MP3 encoder
   PatternHawk.Desktop           Avalonia 12 UI (MVVM), Velopack bootstrap
 tests/PatternHawk.Tests         xunit: decoders, engine, repository, domain, end-to-end through the mediator
 ```
@@ -193,7 +215,9 @@ User actions are commands and queries sent through the mediator. Realtime data (
 scope) deliberately bypasses it: the audio thread publishes an immutable `PlaybackSnapshot`, timed to
 when its audio is actually heard, and the UI reads it each frame.
 
-Decoders are chosen by priority and header probe: HivelyTracker (100) before libopenmpt (10).
+Decoders are chosen by priority and header probe: HivelyTracker (100), then libgme (50), then libopenmpt (10).
+LAME and libgme are loaded at run time when present, so the app runs without them, only without MP3 export or
+game music.
 
 ## Building
 
@@ -224,7 +248,7 @@ $env:PATTERNHAWK_EXPORT_SAMPLES = 'C:\temp\ph-samples'; dotnet test --filter Sam
 ## Releases (Velopack)
 
 ```powershell
-./build/release.ps1 -Version 0.2.0
+./build/release.ps1 -Version 0.3.0
 ```
 
 publishes self-contained for the current OS and packs it with `vpk` into `artifacts/releases/<rid>`
@@ -234,7 +258,7 @@ publishes self-contained for the current OS and packs it with `vpk` into `artifa
 To publish a release, push a tag:
 
 ```powershell
-git tag v0.2.0; git push origin v0.2.0
+git tag v0.3.0; git push origin v0.3.0
 ```
 
 `.github/workflows/release.yml` then tests, packs win-x64, linux-x64 and osx-arm64 on their own runners

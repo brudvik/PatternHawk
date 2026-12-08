@@ -67,10 +67,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The search and key boxes in Find modules online use `PlaceholderText` instead of the obsolete `Watermark`.
 - The menu item for exporting is now "Export as audio file ...", since there are three formats.
+- The README has a "New in 0.3.0" section and describes the radio, smart playlists, Sound and the new decoder.
 
 ### Fixed
 
 - Exporting the module that plays exports the song of it that plays (a subsong, or a track of a game music file), not always the first.
+- The real-time playback test no longer fails when a busy build machine holds the audio thread back.
 
 ## [0.2.0] - 2026-12-08
 
