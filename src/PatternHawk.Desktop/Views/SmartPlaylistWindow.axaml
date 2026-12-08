@@ -14,8 +14,8 @@
     <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" />
 
     <StackPanel Spacing="6">
-      <TextBlock Classes="label" Text="{l:Tr Smart.Name}" />
-      <TextBox Text="{Binding Name}" />
+      <TextBlock Classes="label" Text="{l:Tr Smart.Name}" AutomationProperties.AccessibilityView="Raw" />
+      <TextBox Text="{Binding Name}" AutomationProperties.Name="{l:Tr A11y.SmartName}" />
     </StackPanel>
 
     <StackPanel Spacing="6">
@@ -35,27 +35,27 @@
 
     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
       <StackPanel Spacing="6">
-        <TextBlock Classes="label" Text="{l:Tr Smart.Artist}" />
-        <TextBox Text="{Binding Artist}" />
+        <TextBlock Classes="label" Text="{l:Tr Smart.Artist}" AutomationProperties.AccessibilityView="Raw" />
+        <TextBox Text="{Binding Artist}" AutomationProperties.Name="{l:Tr A11y.SmartArtist}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Spacing="6">
-        <TextBlock Classes="label" Text="{l:Tr Smart.Text}" />
-        <TextBox Text="{Binding Text}" />
+        <TextBlock Classes="label" Text="{l:Tr Smart.Text}" AutomationProperties.AccessibilityView="Raw" />
+        <TextBox Text="{Binding Text}" AutomationProperties.Name="{l:Tr A11y.SmartText}" />
       </StackPanel>
     </Grid>
 
     <StackPanel Spacing="6">
-      <TextBlock Classes="label" Text="{l:Tr Smart.Rating}" />
+      <TextBlock Classes="label" Text="{l:Tr Smart.Rating}" AutomationProperties.AccessibilityView="Raw" />
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <Border Classes="segments">
+        <Border Classes="segments" AutomationProperties.Name="{l:Tr A11y.SmartStars}">
           <UniformGrid Columns="4">
-            <Button Classes="segment" Classes.selected="{Binding IsRatingAny}" Content="{l:Tr Smart.RatingAny}"
+            <RadioButton Classes="segment" IsChecked="{Binding IsRatingAny, Mode=OneWay}" Content="{l:Tr Smart.RatingAny}"
                     Command="{Binding ChangeRatingCommand}" CommandParameter="0" />
-            <Button Classes="segment" Classes.selected="{Binding IsRating3}" Content="★★★+"
+            <RadioButton Classes="segment" IsChecked="{Binding IsRating3, Mode=OneWay}" Content="★★★+" AutomationProperties.Name="{l:Tr A11y.Stars3OrMore}"
                     Command="{Binding ChangeRatingCommand}" CommandParameter="3" />
-            <Button Classes="segment" Classes.selected="{Binding IsRating4}" Content="★★★★+"
+            <RadioButton Classes="segment" IsChecked="{Binding IsRating4, Mode=OneWay}" Content="★★★★+" AutomationProperties.Name="{l:Tr A11y.Stars4OrMore}"
                     Command="{Binding ChangeRatingCommand}" CommandParameter="4" />
-            <Button Classes="segment" Classes.selected="{Binding IsRating5}" Content="★★★★★"
+            <RadioButton Classes="segment" IsChecked="{Binding IsRating5, Mode=OneWay}" Content="★★★★★" AutomationProperties.Name="{l:Tr Rating.Star5}"
                     Command="{Binding ChangeRatingCommand}" CommandParameter="5" />
           </UniformGrid>
         </Border>
@@ -64,20 +64,21 @@
     </StackPanel>
 
     <StackPanel Spacing="6">
-      <TextBlock Classes="label" Text="{l:Tr Smart.Played}" />
+      <TextBlock Classes="label" Text="{l:Tr Smart.Played}" AutomationProperties.AccessibilityView="Raw" />
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-        <Border Classes="segments">
+        <Border Classes="segments" AutomationProperties.Name="{l:Tr A11y.SmartPlayed}">
           <UniformGrid Columns="3">
-            <Button Classes="segment" Classes.selected="{Binding IsPlayedAny}" Content="{l:Tr Smart.PlayedAny}"
+            <RadioButton Classes="segment" IsChecked="{Binding IsPlayedAny, Mode=OneWay}" Content="{l:Tr Smart.PlayedAny}"
                     Command="{Binding ChangePlayedCommand}" CommandParameter="Any" />
-            <Button Classes="segment" Classes.selected="{Binding IsPlayedNever}" Content="{l:Tr Smart.PlayedNever}"
+            <RadioButton Classes="segment" IsChecked="{Binding IsPlayedNever, Mode=OneWay}" Content="{l:Tr Smart.PlayedNever}"
                     Command="{Binding ChangePlayedCommand}" CommandParameter="Never" />
-            <Button Classes="segment" Classes.selected="{Binding IsPlayedNotRecently}" Content="{l:Tr Smart.PlayedNotRecently}"
+            <RadioButton Classes="segment" IsChecked="{Binding IsPlayedNotRecently, Mode=OneWay}" Content="{l:Tr Smart.PlayedNotRecently}"
                     Command="{Binding ChangePlayedCommand}" CommandParameter="NotRecently" />
           </UniformGrid>
         </Border>
         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding IsPlayedNotRecently}">
-          <NumericUpDown Value="{Binding NotPlayedDays}" Minimum="1" Maximum="3650" Increment="1" FormatString="0" Width="110" />
+          <NumericUpDown Value="{Binding NotPlayedDays}" Minimum="1" Maximum="3650" Increment="1" FormatString="0" Width="110"
+                         AutomationProperties.Name="{l:Tr A11y.SmartDays}" />
           <TextBlock Text="{l:Tr Smart.Days}" VerticalAlignment="Center" />
         </StackPanel>
       </Grid>
@@ -87,9 +88,11 @@
       <TextBlock Classes="label" Text="{l:Tr Smart.Length}" />
       <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBlock Text="{l:Tr Smart.LengthFrom}" VerticalAlignment="Center" />
-        <NumericUpDown Value="{Binding MinMinutes}" Minimum="0" Maximum="600" Increment="1" FormatString="0" Width="110" />
+        <NumericUpDown Value="{Binding MinMinutes}" Minimum="0" Maximum="600" Increment="1" FormatString="0" Width="110"
+                       AutomationProperties.Name="{l:Tr A11y.SmartMinLength}" />
         <TextBlock Text="{l:Tr Smart.LengthTo}" VerticalAlignment="Center" />
-        <NumericUpDown Value="{Binding MaxMinutes}" Minimum="0" Maximum="600" Increment="1" FormatString="0" Width="110" />
+        <NumericUpDown Value="{Binding MaxMinutes}" Minimum="0" Maximum="600" Increment="1" FormatString="0" Width="110"
+                       AutomationProperties.Name="{l:Tr A11y.SmartMaxLength}" />
         <TextBlock Text="{l:Tr Smart.Minutes}" VerticalAlignment="Center" />
       </StackPanel>
       <TextBlock Text="{l:Tr Smart.LengthHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
@@ -97,7 +100,8 @@
 
     <Border Height="1" Background="{StaticResource BorderBrush}" />
     <Grid ColumnDefinitions="*,Auto">
-      <TextBlock Text="{Binding Matches}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Matches}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center"
+                 AutomationProperties.LiveSetting="Polite" />
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
         <Button Classes="chrome" Content="{l:Tr Batch.CancelEdit}" Command="{Binding CancelCommand}" IsCancel="True" />
         <Button Classes="accent" Content="{l:Tr Smart.Save}" Command="{Binding SaveCommand}" IsDefault="True" />

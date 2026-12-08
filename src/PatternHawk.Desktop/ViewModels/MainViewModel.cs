@@ -176,7 +176,27 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
 
     public ExportViewModel Export { get; }
 
-    [ObservableProperty] private string? _statusMessage;
+    private string? _statusMessage;
+
+    /// <summary>The status line; screen readers announce each new one (see <see cref="ShowProgress"/>).</summary>
+    public string? StatusMessage
+    {
+        get => _statusMessage;
+        set => ShowStatus(value, announce: true);
+    }
+
+    /// <summary>Whether screen readers hear the status line as it changes; off for the progress lines in between.</summary>
+    [ObservableProperty] private bool _isStatusLive = true;
+
+    public void ShowProgress(string text, bool announce) => ShowStatus(text, announce);
+
+    private void ShowStatus(string? text, bool announce)
+    {
+        // The live setting first, so the text change that follows is announced (or not) by it.
+        IsStatusLive = announce;
+        SetProperty(ref _statusMessage, text, nameof(StatusMessage));
+    }
+
     [ObservableProperty] private int _selectedTab;
     [ObservableProperty] private string? _updateVersion;
 
@@ -574,6 +594,13 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
 
     public async Task JumpToOrder(int order) => await _mediator.Send(new JumpToOrder(order));
 
+    /// <summary>A button in the order list.</summary>
+    [RelayCommand]
+    private async Task JumpToOrderChip(OrderChip? chip)
+    {
+        if (chip is not null) await JumpToOrder(chip.Order);
+    }
+
     [RelayCommand]
     private async Task NextSubsong() => await StepSubsong(1);
 
@@ -593,20 +620,42 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         await _mediator.Send(new SeekPlayback(TimeSpan.FromSeconds(m.Duration.TotalSeconds * fraction)));
     }
 
+    /// <summary>The playing module's channels (0 with nothing loaded).</summary>
+    public int ChannelCount => _shownModule?.Channels ?? 0;
+
+    /// <summary>The channel plays and every other is muted.</summary>
+    public bool IsChannelSolo(int channel) =>
+        ChannelCount > 1 && !_muted.Contains(channel) && _muted.Count == ChannelCount - 1;
+
+    public bool IsChannelMuted(int channel) => _muted.Contains(channel);
+
     public async Task ToggleChannelMute(int channel)
     {
+        if (channel < 0 || channel >= ChannelCount) return;
         var mute = !_muted.Contains(channel);
         await _mediator.Send(new SetChannelMuted(channel, mute));
         if (_engine.IsChannelMuted(channel)) _muted.Add(channel); else _muted.Remove(channel);
         MutedChannels = new HashSet<int>(_muted);
+        StatusMessage = _loc.Format(_muted.Contains(channel) ? "Status.ChannelMuted" : "Status.ChannelUnmuted", channel + 1);
     }
 
     public async Task ToggleChannelSolo(int channel)
     {
+        if (channel < 0 || channel >= ChannelCount) return;
         var muted = await _mediator.Send(new SoloChannel(channel));
         _muted.Clear();
         _muted.UnionWith(muted);
         MutedChannels = new HashSet<int>(_muted);
+        StatusMessage = _muted.Count == 0 ? _loc.Get("Status.ChannelsAllOn") : _loc.Format("Status.ChannelSolo", channel + 1);
+    }
+
+    /// <summary>Every channel plays again.</summary>
+    public async Task UnmuteAllChannels()
+    {
+        foreach (var channel in _muted.ToList()) await _mediator.Send(new SetChannelMuted(channel, false));
+        _muted.Clear();
+        MutedChannels = new HashSet<int>();
+        StatusMessage = _loc.Get("Status.ChannelsAllOn");
     }
 
     [RelayCommand]

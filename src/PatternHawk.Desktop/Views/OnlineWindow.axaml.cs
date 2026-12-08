@@ -22,4 +22,20 @@ public partial class OnlineWindow : Window
     {
         if (DataContext is OnlineViewModel vm) vm.PlayCommand.Execute(null);
     }
+
+    /// <summary>Enter on a result plays it, as a double-click does (and does not search again).</summary>
+    private void OnResultKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.Key != Key.Enter || e.KeyModifiers != KeyModifiers.None || DataContext is not OnlineViewModel vm) return;
+        vm.PlayCommand.Execute(null);
+        e.Handled = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key != Key.Escape) return;
+        Close();
+        e.Handled = true;
+    }
 }

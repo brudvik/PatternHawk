@@ -20,15 +20,15 @@
     <TextBlock Text="{l:Tr Sound.Hint}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
 
     <!-- The preset in use is lit, as in the menu; none is when the setting is Custom. -->
-    <Border Classes="segments">
+    <Border Classes="segments" AutomationProperties.Name="{l:Tr A11y.SoundPreset}">
       <UniformGrid Columns="4">
-        <Button Classes="segment" Classes.selected="{Binding IsOff}" Content="{l:Tr Sound.off}"
+        <RadioButton Classes="segment" IsChecked="{Binding IsOff, Mode=OneWay}" Content="{l:Tr Sound.off}"
                 Command="{Binding UsePresetCommand}" CommandParameter="off" />
-        <Button Classes="segment" Classes.selected="{Binding IsAmiga500}" Content="{l:Tr Sound.amiga500}"
+        <RadioButton Classes="segment" IsChecked="{Binding IsAmiga500, Mode=OneWay}" Content="{l:Tr Sound.amiga500}"
                 Command="{Binding UsePresetCommand}" CommandParameter="amiga500" />
-        <Button Classes="segment" Classes.selected="{Binding IsHeadphones}" Content="{l:Tr Sound.headphones}"
+        <RadioButton Classes="segment" IsChecked="{Binding IsHeadphones, Mode=OneWay}" Content="{l:Tr Sound.headphones}"
                 Command="{Binding UsePresetCommand}" CommandParameter="headphones" />
-        <Button Classes="segment" Classes.selected="{Binding IsLivingRoom}" Content="{l:Tr Sound.livingroom}"
+        <RadioButton Classes="segment" IsChecked="{Binding IsLivingRoom, Mode=OneWay}" Content="{l:Tr Sound.livingroom}"
                 Command="{Binding UsePresetCommand}" CommandParameter="livingroom" />
       </UniformGrid>
     </Border>

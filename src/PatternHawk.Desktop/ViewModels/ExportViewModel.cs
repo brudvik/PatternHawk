@@ -72,7 +72,8 @@ public sealed partial class ExportViewModel(
         if (shell.Dialogs is null) return;
         var name = string.Concat((title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source)).Split(Path.GetInvalidFileNameChars())).Trim();
         if (await shell.Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module", settings.CanExportMp3) is not { } target) return;
-        var progress = new Progress<double>(p => shell.StatusMessage = _loc.Format("Status.Exporting", title, (int)(p * 100)));
+        var announcer = new ProgressAnnouncer();
+        var progress = new Progress<double>(p => shell.ShowProgress(_loc.Format("Status.Exporting", title, (int)(p * 100)), announcer.ShouldAnnounce(p)));
         // The module playing is exported as heard: the same song of it.
         var snap = engine.Snapshot;
         var subsong = string.Equals(snap.FilePath, source, StringComparison.OrdinalIgnoreCase) ? snap.Module?.Subsong ?? 0 : 0;

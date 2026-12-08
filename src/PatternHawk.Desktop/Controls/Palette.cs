@@ -17,8 +17,11 @@ internal static class Palette
     public static readonly IImmutableSolidColorBrush Text = new ImmutableSolidColorBrush(Color.Parse("#E6E9EF"));
     public static readonly IImmutableSolidColorBrush TextDim = new ImmutableSolidColorBrush(Color.Parse("#C3CAD6"));
     public static readonly IImmutableSolidColorBrush Muted = new ImmutableSolidColorBrush(Color.Parse("#8C96A8"));
-    public static readonly IImmutableSolidColorBrush RowNumber = new ImmutableSolidColorBrush(Color.Parse("#6B7588"));
+    public static readonly IImmutableSolidColorBrush RowNumber = new ImmutableSolidColorBrush(Color.Parse("#7A8497"));
     public static readonly IImmutableSolidColorBrush Empty = new ImmutableSolidColorBrush(Color.Parse("#3E4759"));
+
+    /// <summary>The seek bar's track and the waveform not played yet: light enough to see (3:1) on the panels.</summary>
+    public static readonly IImmutableSolidColorBrush Track = new ImmutableSolidColorBrush(Color.Parse("#5A6478"));
     public static readonly IImmutableSolidColorBrush Accent = new ImmutableSolidColorBrush(Color.Parse("#F2A93B"));
     public static readonly IImmutableSolidColorBrush Cyan = new ImmutableSolidColorBrush(Color.Parse("#57D3E0"));
     public static readonly IImmutableSolidColorBrush Green = new ImmutableSolidColorBrush(Color.Parse("#8FD16A"));

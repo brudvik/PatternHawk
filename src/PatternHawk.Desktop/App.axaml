@@ -34,15 +34,16 @@
       <SolidColorBrush x:Key="TextControlBackground" Color="#151A24" />
       <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#181E2A" />
       <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#10141C" />
-      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#2A3345" />
-      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#3A4558" />
+      <!-- Borders of inputs stand out 3:1 from the surface, so a field can be found -->
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#5E687C" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#7A8497" />
       <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#57D3E0" />
       <SolidColorBrush x:Key="TextControlForeground" Color="#E6E9EF" />
       <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E6E9EF" />
       <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E6E9EF" />
       <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#8C96A8" />
       <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#8C96A8" />
-      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#6B7588" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#8C96A8" />
       <Thickness x:Key="TextControlBorderThemeThickness">1</Thickness>
       <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
 
@@ -51,9 +52,9 @@
       <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#1E2532" />
       <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="#151A24" />
       <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushFocused" Color="#57D3E0" />
-      <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushUnfocused" Color="#2A3345" />
-      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#2A3345" />
-      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#3A4558" />
+      <SolidColorBrush x:Key="ComboBoxBackgroundBorderBrushUnfocused" Color="#5E687C" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#5E687C" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#7A8497" />
       <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#57D3E0" />
       <SolidColorBrush x:Key="ComboBoxForeground" Color="#C3CAD6" />
       <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="#E6E9EF" />
@@ -244,15 +245,17 @@
       <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>
-    <!-- Segmented choice: two or more buttons in a row, the chosen one lit -->
+    <!-- Segmented choice: radio buttons in a row, the chosen one lit. The Border is the group screen readers name. -->
     <Style Selector="Border.segments">
       <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
       <Setter Property="BorderBrush" Value="{StaticResource Border2Brush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="3" />
+      <Setter Property="AutomationProperties.ControlTypeOverride" Value="Group" />
+      <Setter Property="AutomationProperties.IsControlElementOverride" Value="True" />
     </Style>
-    <Style Selector="Button.segment">
+    <Style Selector="RadioButton.segment">
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="Foreground" Value="{StaticResource SubtleBrush}" />
       <Setter Property="BorderThickness" Value="1" />
@@ -262,15 +265,52 @@
       <Setter Property="FontSize" Value="13" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            Foreground="{TemplateBinding Foreground}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            RecognizesAccessKey="True" />
+        </ControlTemplate>
+      </Setter>
     </Style>
-    <Style Selector="Button.segment:pointerover /template/ ContentPresenter">
+    <Style Selector="RadioButton.segment:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
       <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>
-    <Style Selector="Button.segment.selected /template/ ContentPresenter, Button.segment.selected:pointerover /template/ ContentPresenter">
+    <Style Selector="RadioButton.segment:checked /template/ ContentPresenter, RadioButton.segment:checked:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#12242A" />
       <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}" />
       <Setter Property="Foreground" Value="{StaticResource CyanBrush}" />
+    </Style>
+    <Style Selector="RadioButton.segment:disabled /template/ ContentPresenter">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
+
+    <!-- A flat button that is on or off (stars, favourite): it keeps the flat look; the icon shows the state. -->
+    <Style Selector="ToggleButton.flat">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{StaticResource TextDimBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.flat:checked /template/ ContentPresenter, ToggleButton.flat:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.flat:pointerover /template/ ContentPresenter, ToggleButton.flat:checked:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
     </Style>
 
     <!-- Our own window caption buttons -->
@@ -314,9 +354,14 @@
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="10,7" />
       <Setter Property="Margin" Value="0,1" />
+      <!-- Room for the selection bar, so selecting does not move the text -->
+      <Setter Property="BorderThickness" Value="2,0,0,0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
+    <!-- Selected: a lighter row and a cyan bar on the left, so the choice shows without telling colours apart -->
     <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
       <Setter Property="Background" Value="{StaticResource SelectedBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}" />
     </Style>
     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
       <Setter Property="Background" Value="#161C28" />

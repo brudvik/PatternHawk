@@ -301,7 +301,7 @@
   <data name="Nav.Smart" xml:space="preserve"><value>SMARTE LISTER</value></data>
   <data name="Smart.New" xml:space="preserve"><value>+ Ny</value></data>
   <data name="Smart.NewTip" xml:space="preserve"><value>Lag en spilleliste ut fra regler: formater, artist, stjerner, hvor lenge siden den ble spilt ...</value></data>
-  <data name="Smart.Hint" xml:space="preserve"><value>Høyreklikk for Spill, Auto-DJ, Rediger.</value></data>
+  <data name="Smart.Hint" xml:space="preserve"><value>Høyreklikk, Shift+F10 eller menytasten for Spill, Auto-DJ, Rediger.</value></data>
   <data name="Smart.Play" xml:space="preserve"><value>Spill (tilfeldig rekkefølge)</value></data>
   <data name="Smart.AutoDj" xml:space="preserve"><value>Start Auto-DJ</value></data>
   <data name="Smart.Edit" xml:space="preserve"><value>Rediger ...</value></data>
@@ -376,4 +376,54 @@
   <data name="Sound.AmigaLowPassHint" xml:space="preserve"><value>A500-ens faste lavpassfilter på 4,4 kHz, som gjorde lyden til enhver Amiga mykere. Ikke LED-filteret: det er Amiga-filteret i spilleren.</value></data>
   <data name="Batch.AllSubsongs" xml:space="preserve"><value>Hvert spor som egen fil</value></data>
   <data name="Batch.AllSubsongsHint" xml:space="preserve"><value>Spillmusikkfiler med flere spor (NSF, GBS, KSS ...) og moduler med flere sanger blir én fil per spor: «navn #01», «navn #02» ... Ellers eksporteres bare det første.</value></data>
+  <data name="A11y.NowPlaying" xml:space="preserve"><value>spilles nå</value></data>
+  <data name="A11y.Favourite" xml:space="preserve"><value>favoritt</value></data>
+  <data name="A11y.AutoDj" xml:space="preserve"><value>Auto-DJ på</value></data>
+  <data name="A11y.Order" xml:space="preserve"><value>Ordre {0:X2}, mønster {1}</value></data>
+  <data name="A11y.Rating" xml:space="preserve"><value>Vurdering: {0} av 5 stjerner</value></data>
+  <data name="A11y.Play" xml:space="preserve"><value>Spill</value></data>
+  <data name="A11y.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="A11y.SeekValue" xml:space="preserve"><value>{0} av {1}</value></data>
+  <data name="A11y.StopAutoDj" xml:space="preserve"><value>Stopp Auto-DJ</value></data>
+  <data name="A11y.StopRadio" xml:space="preserve"><value>Stopp radio</value></data>
+  <data name="A11y.LibraryViews" xml:space="preserve"><value>Bibliotekvisninger</value></data>
+  <data name="A11y.SmartLists" xml:space="preserve"><value>Smarte lister</value></data>
+  <data name="A11y.Formats" xml:space="preserve"><value>Formater</value></data>
+  <data name="A11y.OrderList" xml:space="preserve"><value>Ordreliste</value></data>
+  <data name="A11y.Effects" xml:space="preserve"><value>Sceneeffekter</value></data>
+  <data name="A11y.Scroller" xml:space="preserve"><value>Rulletekst</value></data>
+  <data name="A11y.Transition" xml:space="preserve"><value>Overgang</value></data>
+  <data name="A11y.Length" xml:space="preserve"><value>Lengste avspilling</value></data>
+  <data name="A11y.SoundPreset" xml:space="preserve"><value>Lydprofil</value></data>
+  <data name="A11y.Mp3" xml:space="preserve"><value>MP3-kvalitet</value></data>
+  <data name="A11y.Hotkeys" xml:space="preserve"><value>Globale taster</value></data>
+  <data name="A11y.Source" xml:space="preserve"><value>Arkiv</value></data>
+  <data name="A11y.ExportFormat" xml:space="preserve"><value>Format</value></data>
+  <data name="A11y.SmartStars" xml:space="preserve"><value>Stjerner</value></data>
+  <data name="A11y.SmartPlayed" xml:space="preserve"><value>Spilt</value></data>
+  <data name="A11y.Stars3OrMore" xml:space="preserve"><value>3 stjerner eller flere</value></data>
+  <data name="A11y.Stars4OrMore" xml:space="preserve"><value>4 stjerner eller flere</value></data>
+  <data name="A11y.SmartName" xml:space="preserve"><value>Navn</value></data>
+  <data name="A11y.SmartArtist" xml:space="preserve"><value>Artist (del av navnet)</value></data>
+  <data name="A11y.SmartText" xml:space="preserve"><value>Tekst (tittel, samples, melding)</value></data>
+  <data name="A11y.SmartDays" xml:space="preserve"><value>Dager siden sist spilt</value></data>
+  <data name="A11y.SmartMinLength" xml:space="preserve"><value>Korteste lengde i minutter</value></data>
+  <data name="A11y.SmartMaxLength" xml:space="preserve"><value>Lengste lengde i minutter</value></data>
+  <data name="A11y.TargetFolder" xml:space="preserve"><value>Lagre i mappe</value></data>
+  <data name="A11y.ExportProgress" xml:space="preserve"><value>Eksportfremdrift</value></data>
+  <data name="A11y.Busy" xml:space="preserve"><value>Arbeider</value></data>
+  <data name="A11y.ApiKey" xml:space="preserve"><value>API-nøkkel</value></data>
+  <data name="A11y.RadioChannel" xml:space="preserve"><value>Radiokanal</value></data>
+  <data name="Transport.Seek" xml:space="preserve"><value>Avspillingsposisjon</value></data>
+  <data name="Channels.Button" xml:space="preserve"><value>Kanaler</value></data>
+  <data name="Channels.Tip" xml:space="preserve"><value>Demp eller solo kanaler (tastene 1–9, Shift+1–9 for solo)</value></data>
+  <data name="Channels.Channel" xml:space="preserve"><value>Kanal {0}</value></data>
+  <data name="Channels.ChannelMuted" xml:space="preserve"><value>Kanal {0} (dempet)</value></data>
+  <data name="Channels.Mute" xml:space="preserve"><value>Dempet</value></data>
+  <data name="Channels.Solo" xml:space="preserve"><value>Solo</value></data>
+  <data name="Channels.AllOn" xml:space="preserve"><value>Spill alle kanaler</value></data>
+  <data name="Status.ChannelMuted" xml:space="preserve"><value>Kanal {0} dempet</value></data>
+  <data name="Status.ChannelUnmuted" xml:space="preserve"><value>Kanal {0} på</value></data>
+  <data name="Status.ChannelSolo" xml:space="preserve"><value>Kanal {0} solo</value></data>
+  <data name="Status.ChannelsAllOn" xml:space="preserve"><value>Alle kanaler på</value></data>
 </root>

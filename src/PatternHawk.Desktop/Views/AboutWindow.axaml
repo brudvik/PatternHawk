@@ -52,7 +52,18 @@
       </StackPanel>
       <Grid ColumnDefinitions="290,*" ColumnSpacing="12">
         <Border CornerRadius="8" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
-          <ListBox ItemsSource="{Binding Components}" SelectedItem="{Binding Selected}" Margin="4">
+          <ListBox ItemsSource="{Binding Components}" SelectedItem="{Binding Selected}" Margin="4"
+                   AutomationProperties.Name="{l:Tr About.ThirdParty}">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem" x:DataType="vm:ThirdPartyComponent">
+                <Setter Property="AutomationProperties.Name">
+                  <MultiBinding Converter="{x:Static vm:AccessibleText.ComponentName}">
+                    <Binding />
+                    <Binding Path="Purpose" />
+                  </MultiBinding>
+                </Setter>
+              </Style>
+            </ListBox.Styles>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:ThirdPartyComponent">
                 <StackPanel Spacing="1">

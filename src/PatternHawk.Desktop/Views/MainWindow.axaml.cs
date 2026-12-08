@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using PatternHawk.Desktop.Controls;
 using PatternHawk.Desktop.Localization;
 using PatternHawk.Desktop.Platform;
@@ -54,8 +55,12 @@ public partial class MainWindow : Window
         this.FindControl<SeekBar>("MiniSeek")!.SeekRequested += async (_, v) => await Vm?.SeekToFraction(v)!;
         this.FindControl<PatternView>("Pattern")!.ChannelClicked += async (_, ch) => await Vm?.ToggleChannelMute(ch)!;
         this.FindControl<PatternView>("Pattern")!.ChannelSoloClicked += async (_, ch) => await Vm?.ToggleChannelSolo(ch)!;
-        this.FindControl<ListBox>("PlaylistList")!.DoubleTapped += (_, _) => Vm?.Playlist.PlayPlaylistItemCommand.Execute(Vm.Playlist.SelectedPlaylistItem);
-        this.FindControl<ListBox>("LibraryList")!.DoubleTapped += (_, _) => Vm?.Library.PlayLibraryItemCommand.Execute(Vm.Library.SelectedLibraryItem);
+        var playlist = this.FindControl<ListBox>("PlaylistList")!;
+        var library = this.FindControl<ListBox>("LibraryList")!;
+        playlist.DoubleTapped += (_, _) => Vm?.Playlist.PlayPlaylistItemCommand.Execute(Vm.Playlist.SelectedPlaylistItem);
+        library.DoubleTapped += (_, _) => Vm?.Library.PlayLibraryItemCommand.Execute(Vm.Library.SelectedLibraryItem);
+        playlist.KeyDown += OnPlaylistKeyDown;
+        library.KeyDown += OnLibraryKeyDown;
 
         // Media keys and the system's now-playing panel (SMTC, MPRIS, macOS) once the window has a handle.
         Opened += (_, _) =>
@@ -135,9 +140,92 @@ public partial class MainWindow : Window
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
 
-    private async void OnOrderTapped(object? sender, TappedEventArgs e)
+    /// <summary>The playlist from the keyboard: Enter plays the selected entry, Delete removes it.</summary>
+    private void OnPlaylistKeyDown(object? sender, KeyEventArgs e)
     {
-        if (sender is Control { DataContext: OrderChip chip } && Vm is { } vm) await vm.JumpToOrder(chip.Order);
+        if (e.Handled || e.KeyModifiers != KeyModifiers.None || Vm is not { } vm || vm.Playlist.SelectedPlaylistItem is not { } item) return;
+        var command = e.Key switch
+        {
+            Key.Enter => vm.Playlist.PlayPlaylistItemCommand,
+            Key.Delete => vm.Playlist.RemovePlaylistItemCommand,
+            _ => null,
+        };
+        if (command is null) return;
+        command.Execute(item);
+        e.Handled = true;
+    }
+
+    /// <summary>The library from the keyboard: Enter plays, F toggles the favourite, Delete removes from the library.</summary>
+    private void OnLibraryKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.KeyModifiers != KeyModifiers.None || Vm is not { } vm || vm.Library.SelectedLibraryItem is not { } item) return;
+        var command = e.Key switch
+        {
+            Key.Enter => vm.Library.PlayLibraryItemCommand,
+            Key.F => vm.Library.ToggleFavouriteCommand,
+            Key.Delete => vm.Library.RemoveFromLibraryCommand,
+            _ => null,
+        };
+        if (command is null) return;
+        command.Execute(item);
+        e.Handled = true;
+    }
+
+    /// <summary>← → Home End move between the order buttons (the list is one Tab stop).</summary>
+    private void OnOrderListKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || e.KeyModifiers != KeyModifiers.None || sender is not ItemsControl list
+            || e.Source is not Control { DataContext: OrderChip chip }) return;
+        var count = list.ItemCount;
+        int? target = e.Key switch
+        {
+            Key.Left or Key.Up => chip.Order - 1,
+            Key.Right or Key.Down => chip.Order + 1,
+            Key.Home => 0,
+            Key.End => count - 1,
+            _ => null,
+        };
+        if (target is not { } index || index < 0 || index >= count) return;
+        if (list.ContainerFromIndex(index)?.GetVisualDescendants().OfType<Button>().FirstOrDefault() is { } button)
+        {
+            button.Focus(NavigationMethod.Directional);
+            button.BringIntoView();
+        }
+        e.Handled = true;
+    }
+
+    /// <summary>The Channels menu, made fresh each time it opens: mute and solo for every channel, as checked items.</summary>
+    private void OnChannelsMenuOpening(object? sender, EventArgs e)
+    {
+        if (sender is not MenuFlyout menu || Vm is not { } vm) return;
+        var loc = Loc.Instance;
+        menu.Items.Clear();
+        var anyMuted = false;
+        for (var c = 0; c < vm.ChannelCount; c++)
+        {
+            var channel = c;
+            var muted = vm.IsChannelMuted(channel);
+            anyMuted |= muted;
+            var mute = new MenuItem { Header = loc.Get("Channels.Mute"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = muted };
+            mute.Click += async (_, _) => await vm.ToggleChannelMute(channel);
+            var solo = new MenuItem { Header = loc.Get("Channels.Solo"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = vm.IsChannelSolo(channel) };
+            solo.Click += async (_, _) => await vm.ToggleChannelSolo(channel);
+            if (channel < 9)
+            {
+                mute.InputGesture = new KeyGesture(Key.D1 + channel);
+                solo.InputGesture = new KeyGesture(Key.D1 + channel, KeyModifiers.Shift);
+            }
+            menu.Items.Add(new MenuItem
+            {
+                Header = loc.Format(muted ? "Channels.ChannelMuted" : "Channels.Channel", channel + 1),
+                Items = { mute, solo },
+            });
+        }
+        if (!anyMuted) return;
+        var allOn = new MenuItem { Header = loc.Get("Channels.AllOn") };
+        allOn.Click += async (_, _) => await vm.UnmuteAllChannels();
+        menu.Items.Add(new Separator());
+        menu.Items.Add(allOn);
     }
 
     private void OnDemoClick(object? sender, RoutedEventArgs e)

@@ -81,7 +81,8 @@ public sealed partial class LibraryViewModel : ObservableObject
     private async Task ShowDuplicatesAsync()
     {
         _shell.StatusMessage = _loc.Get("Status.FindingDuplicates");
-        var progress = new Progress<int>(n => _shell.StatusMessage = _loc.Format("Status.FindingDuplicatesCount", n));
+        var announcer = new ProgressAnnouncer();
+        var progress = new Progress<int>(n => _shell.ShowProgress(_loc.Format("Status.FindingDuplicatesCount", n), announcer.ShouldAnnounce()));
         var count = await Task.Run(async () => await _mediator.Send(new PrepareDuplicates(progress)));
         _shell.StatusMessage = count == 0 ? _loc.Get("Status.NoDuplicates") : null;
         await RefreshAsync();
@@ -109,7 +110,8 @@ public sealed partial class LibraryViewModel : ObservableObject
         if (_shell.Dialogs is null) return;
         var folder = await _shell.Dialogs.PickFolderAsync(_loc.Get("Dialog.AddLibraryFolder"));
         if (folder is null) return;
-        var progress = new Progress<ImportProgress>(p => _shell.StatusMessage = _loc.Format("Status.Scanning", p.Scanned, p.Added));
+        var announcer = new ProgressAnnouncer();
+        var progress = new Progress<ImportProgress>(p => _shell.ShowProgress(_loc.Format("Status.Scanning", p.Scanned, p.Added), announcer.ShouldAnnounce()));
         var result = await Task.Run(async () => await _mediator.Send(new ImportFolder(folder, progress)));
         var message = _loc.Format("Status.Imported", result.Added, Path.GetFileName(folder));
         if (result.Failed > 0) message += " " + _loc.Format("Status.ImportedFailed", result.Failed);

@@ -69,6 +69,9 @@ public sealed partial class BatchExportViewModel : ObservableObject
 
     [ObservableProperty] private string _status;
 
+    /// <summary>Whether screen readers hear the next <see cref="Status"/>: not every "3 of 120 done", only a few.</summary>
+    [ObservableProperty] private bool _isStatusLive = true;
+
     [ObservableProperty] private string? _failures;
 
     [ObservableProperty] private bool _isFinished;
@@ -95,9 +98,11 @@ public sealed partial class BatchExportViewModel : ObservableObject
         Failures = null;
         Progress = 0;
         using var cts = _cts = new CancellationTokenSource();
+        var announcer = new ProgressAnnouncer();
         var progress = new Progress<BatchExportProgress>(p =>
         {
             Progress = p.Total == 0 ? 1 : p.Done / (double)p.Total;
+            IsStatusLive = announcer.ShouldAnnounce(Progress);
             Status = _loc.Format("Batch.Progress", p.Done, p.Total);
         });
         try
@@ -105,6 +110,7 @@ public sealed partial class BatchExportViewModel : ObservableObject
             var result = await _mediator.Send(
                 new ExportModules(_sources, TargetFolder, Format, _mp3Kbps, _cover, progress, AllSubsongs), cts.Token);
             var size = StatisticsViewModel.Size(result.Bytes, CultureInfo.CurrentUICulture);
+            IsStatusLive = true;
             Status = result.Cancelled ? _loc.Format("Batch.Cancelled", result.Exported, size)
                 : result.Failed.Count > 0 ? _loc.Format("Batch.DoneFailed", result.Exported, size, result.Failed.Count)
                 : _loc.Format("Batch.Done", result.Exported, size);
@@ -115,6 +121,7 @@ public sealed partial class BatchExportViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            IsStatusLive = true;
             Status = _loc.Format("Batch.Error", ex.Message);
         }
         finally

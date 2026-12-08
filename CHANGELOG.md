@@ -7,6 +7,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Accessibility
+
+- The context menus of the playlist, the library and the smart playlists open from the keyboard too: Shift+F10 or
+  the Menu key on the selected entry. The hint under the smart playlists says so.
+- Enter plays the selected entry in the playlist and the library, and the selected result in Find modules online
+  (where it used to search again). Delete removes the selected entry from the playlist, or from the library in the
+  library list, and F makes the selected library module a favourite or not. The context menus show these keys.
+- Screen readers read list entries as words instead of a jumble of field names: "Title, artist, MOD, 3:41, now
+  playing" in the playlist; the library adds "favourite" and the stars ("4 stars"); smart playlists say
+  "Auto-DJ on" while Auto-DJ draws from them; search results and the third-party list in About read the same way.
+- The seek bar is a slider for screen readers, read as "1:23 of 4:56", and works from the keyboard: ← and → move
+  5 seconds, Page Up and Page Down 30 seconds, Home and End to the start and end (Ctrl+← and Ctrl+→ still change
+  track). It shows its position and a frame while it has keyboard focus.
+- The choices in the ☰ menu, the online search, batch export, the smart playlist editor and the Sound window are
+  radio buttons in named groups, so screen readers say which one is chosen; they look as before. The star choices in
+  the smart playlist editor are read as "3 stars or more" and so on.
+- The order list is keyboard operable: one Tab stop, ← → Home End move between the orders, Enter or Space jumps.
+  Each order is read as "Order 0A, pattern 1F", and the one playing adds "now playing".
+- A Channels button under the pattern view mutes or solos any channel from a menu, also past the ninth (keys 1–9
+  and Shift+1–9 still work). Muting, unmuting and solo are announced in the status line ("Channel 3 muted").
+- Screen readers announce the status line, the batch export and online search status, the smart playlist's number
+  of matches and the Auto-DJ and radio names as they change. Long jobs (exports, library scans, the duplicate
+  search) are announced at the start, each quarter or every 15 seconds and at the end, not at every step; a batch
+  export's failures are announced at once.
+- Names for what had none or the same one: the progress bars, the smart playlist editor's fields, the batch export
+  folder, the lists in the side bar, the playlist, the library and About, the two Stop buttons ("Stop Auto-DJ",
+  "Stop radio"), and the play button, which says "Play" or "Pause" as it does. The stars under the title and the
+  favourite star in the library are toggle buttons that say whether they are on, and the stars together say
+  "Rating: 3 of 5 stars". Shortcuts are given to screen readers for play, previous, next, stars, favourite,
+  mini mode and demo mode; names given as capitals on screen ("API KEY", "RADIO") are read in normal case.
+- Tab goes from the header to the side bar, the centre and the playlist, then the status line, then the transport,
+  in the order they are seen.
+- The selected entry in every list has a cyan bar on its left, not only a slightly lighter background.
+- Find modules online closes with Escape, and Escape stops a running batch export.
+- Demo mode is a named pane whose help text lists its keys; the decorative hawk pictures are hidden from screen
+  readers.
+- Higher contrast: borders of text fields and drop-downs, the placeholder text in a focused field, the unlit stars,
+  the row numbers in the pattern view, the seek bar's track and the part of the waveform not yet played.
+
 ### Changed
 
 - Under the hood: the main window's view model, which had grown to 1,500 lines, is split into parts for the
