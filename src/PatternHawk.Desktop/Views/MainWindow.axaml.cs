@@ -57,8 +57,8 @@ public partial class MainWindow : Window
         this.FindControl<PatternView>("Pattern")!.ChannelSoloClicked += async (_, ch) => await Vm?.ToggleChannelSolo(ch)!;
         var playlist = this.FindControl<ListBox>("PlaylistList")!;
         var library = this.FindControl<ListBox>("LibraryList")!;
-        playlist.DoubleTapped += (_, _) => Vm?.Playlist.PlayPlaylistItemCommand.Execute(Vm.Playlist.SelectedPlaylistItem);
-        library.DoubleTapped += (_, _) => Vm?.Library.PlayLibraryItemCommand.Execute(Vm.Library.SelectedLibraryItem);
+        playlist.DoubleTapped += (_, _) => { if (Vm is { } vm) Run(vm.Playlist.PlayPlaylistItemCommand, vm.Playlist.SelectedPlaylistItem); };
+        library.DoubleTapped += (_, _) => { if (Vm is { } vm) Run(vm.Library.PlayLibraryItemCommand, vm.Library.SelectedLibraryItem); };
         playlist.KeyDown += OnPlaylistKeyDown;
         library.KeyDown += OnLibraryKeyDown;
 
@@ -151,7 +151,7 @@ public partial class MainWindow : Window
             _ => null,
         };
         if (command is null) return;
-        command.Execute(item);
+        Run(command, item);
         e.Handled = true;
     }
 
@@ -167,8 +167,38 @@ public partial class MainWindow : Window
             _ => null,
         };
         if (command is null) return;
-        command.Execute(item);
+        Run(command, item);
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// Runs a list command unless it is still running: Execute does not ask, so a key held down (auto-repeat) or
+    /// pressed twice fast started it again on an entry the first run had already moved (Delete twice removed two).
+    /// </summary>
+    private static void Run(System.Windows.Input.ICommand command, object? item)
+    {
+        if (item is not null && command.CanExecute(item)) command.Execute(item);
+    }
+
+    /// <summary>
+    /// Keeps the keyboard on the selected entry when a list's items are replaced (a screen reader user stays where
+    /// they were after setting a favourite, a rating, or removing an entry).
+    /// </summary>
+    private static void KeepFocus(ListBox list, Action<EventHandler> replacing, Action<EventHandler> replaced)
+    {
+        var hadFocus = false;
+        replacing((_, _) => hadFocus = list.IsKeyboardFocusWithin);
+        replaced((_, _) =>
+        {
+            if (!hadFocus) return;
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (list.SelectedItem is { } selected && list.ContainerFromItem(selected) is { } container)
+                    container.Focus(NavigationMethod.Directional);
+                else
+                    list.Focus(NavigationMethod.Directional);
+            }, DispatcherPriority.Loaded);
+        });
     }
 
     /// <summary>← → Home End move between the order buttons (the list is one Tab stop).</summary>
@@ -307,6 +337,10 @@ public partial class MainWindow : Window
         base.OnDataContextChanged(e);
         if (Vm is { } vm)
         {
+            var playlist = this.FindControl<ListBox>("PlaylistList")!;
+            var library = this.FindControl<ListBox>("LibraryList")!;
+            KeepFocus(playlist, h => vm.Playlist.ItemsReplacing += h, h => vm.Playlist.ItemsReplaced += h);
+            KeepFocus(library, h => vm.Library.ItemsReplacing += h, h => vm.Library.ItemsReplaced += h);
             vm.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(MainViewModel.IsMiniMode)) ApplyMiniMode(vm.IsMiniMode);

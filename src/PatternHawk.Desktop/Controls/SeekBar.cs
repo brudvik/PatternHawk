@@ -161,6 +161,7 @@ public sealed class SeekBar : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return; // a right or middle click does not seek
         _keyboardCue = false;
         e.Pointer.Capture(this);
         _drag = Fraction(e);
@@ -202,6 +203,19 @@ public sealed class SeekBar : Control
         SetCurrentValue(ValueProperty, v);
         if (Math.Abs(v - _lastSought) > 0.0001) SeekRequested?.Invoke(this, v);
         _lastSought = -1;
+    }
+
+    /// <summary>
+    /// The pointer was taken away mid-drag (Alt+Tab, a dialog): the release goes elsewhere, so the drag ends here, or
+    /// every later move over the bar would seek.
+    /// </summary>
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        if (_drag is null) return;
+        _drag = null;
+        _lastSought = -1;
+        InvalidateVisual();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)

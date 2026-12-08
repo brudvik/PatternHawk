@@ -99,8 +99,10 @@ public sealed partial class BatchExportViewModel : ObservableObject
         Progress = 0;
         using var cts = _cts = new CancellationTokenSource();
         var announcer = new ProgressAnnouncer();
+        var finished = false; // a report that arrives after the end must not cover the result
         var progress = new Progress<BatchExportProgress>(p =>
         {
+            if (Volatile.Read(ref finished)) return;
             Progress = p.Total == 0 ? 1 : p.Done / (double)p.Total;
             IsStatusLive = announcer.ShouldAnnounce(Progress);
             Status = _loc.Format("Batch.Progress", p.Done, p.Total);
@@ -109,6 +111,7 @@ public sealed partial class BatchExportViewModel : ObservableObject
         {
             var result = await _mediator.Send(
                 new ExportModules(_sources, TargetFolder, Format, _mp3Kbps, _cover, progress, AllSubsongs), cts.Token);
+            Volatile.Write(ref finished, true);
             var size = StatisticsViewModel.Size(result.Bytes, CultureInfo.CurrentUICulture);
             IsStatusLive = true;
             Status = result.Cancelled ? _loc.Format("Batch.Cancelled", result.Exported, size)
@@ -121,6 +124,7 @@ public sealed partial class BatchExportViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            Volatile.Write(ref finished, true);
             IsStatusLive = true;
             Status = _loc.Format("Batch.Error", ex.Message);
         }

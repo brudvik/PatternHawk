@@ -218,6 +218,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         if (_shownModule is null) Artist = _loc.Get("NowPlaying.Hint");
         else BuildInfoRows(_shownModule);
         ScrollText = BuildScrollText(_shownModule);
+        PatternEmptyText = PatternHint(_shownModule);
         OnPropertyChanged(nameof(DemoEffectName));
         StatusMessage = null;
         _ = Playlist.RefreshAsync();
@@ -288,6 +289,10 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
 
     [RelayCommand]
     private void ToggleDemoPattern() => ShowDemoPattern = !ShowDemoPattern;
+
+    /// <summary>What the pattern view says when there is no pattern to show.</summary>
+    private string PatternHint(ModuleInfo? m) =>
+        m is { Orders: 0 } ? _loc.Format("Pattern.NoPatterns", m.Tracker) : _loc.Get("Pattern.Empty");
 
     private string BuildScrollText(ModuleInfo? m) => ScrollerText.Build(m, _shownPath, Settings.Scroller, _loc);
 
@@ -434,7 +439,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         _ = LoadCurrentRatingAsync(m is null ? null : snap.FilePath);
         SubsongText = m is null ? "" : $"{m.Subsong + 1} / {m.Subsongs}";
         ScrollText = BuildScrollText(m);
-        PatternEmptyText = m is { Orders: 0 } ? _loc.Format("Pattern.NoPatterns", m.Tracker) : _loc.Get("Pattern.Empty");
+        PatternEmptyText = PatternHint(m);
         if (m is null)
         {
             InfoRows.Clear();
@@ -687,17 +692,37 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
     [RelayCommand]
     public async Task RateCurrent(string stars)
     {
-        if (_shownPath is null || !int.TryParse(stars, out var n)) return;
+        if (_shownPath is not { } path || !int.TryParse(stars, out var n)) return;
         var rating = n == CurrentRating ? 0 : Math.Clamp(n, 0, 5);
-        if (!await _mediator.Send(new SetRating(_shownPath, rating))) return;
+        _ratingVersion++; // a rating still being loaded for this module is older than this one
+        if (!await _mediator.Send(new SetRating(path, rating)))
+        {
+            NotifyStars(); // a star button toggled itself on the click: show the real rating again
+            return;
+        }
+        if (_shownPath != path) return; // another module plays by now
         CurrentRating = rating;
         StatusMessage = rating == 0 ? _loc.Get("Rating.Cleared") : _loc.Format("Rating.Set", new string('★', rating), Title);
         await Library.RefreshAsync();
     }
 
+    private int _ratingVersion;
+
+    /// <summary>
+    /// The playing module's stars. Only the newest load counts, and only while its module still plays: two quick
+    /// changes of module, or a rating set while one loads, otherwise showed another module's stars.
+    /// </summary>
     private async Task LoadCurrentRatingAsync(string? path)
     {
-        CurrentRating = path is null ? 0 : await _mediator.Send(new GetRating(path));
+        var version = ++_ratingVersion;
+        var rating = path is null ? 0 : await _mediator.Send(new GetRating(path));
+        if (version == _ratingVersion && _shownPath == path) CurrentRating = rating;
+    }
+
+    private void NotifyStars()
+    {
+        foreach (var name in new[] { nameof(IsStar1), nameof(IsStar2), nameof(IsStar3), nameof(IsStar4), nameof(IsStar5) })
+            OnPropertyChanged(name);
     }
 
     // ---------------- Waveform ----------------

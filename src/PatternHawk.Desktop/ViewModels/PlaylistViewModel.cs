@@ -40,7 +40,11 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
         _ => "Repeat.Off",
     });
 
-    public void OnLanguageChanged() => OnPropertyChanged(nameof(RepeatLabel));
+    public void OnLanguageChanged()
+    {
+        OnPropertyChanged(nameof(RepeatLabel));
+        if (_radioChannel is { } channel && RadioName is not null) RadioName = NameOf(channel);
+    }
 
     [RelayCommand]
     private async Task CycleRepeat()
@@ -54,8 +58,9 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
     [RelayCommand]
     private async Task ToggleShuffle()
     {
-        await mediator.Send(new SetShuffle(!Shuffle));
-        Shuffle = !Shuffle;
+        var next = !Shuffle; // read once: a refresh during the save sets Shuffle to the stored value
+        await mediator.Send(new SetShuffle(next));
+        Shuffle = next;
         await mediator.Send(new QueueNext());
     }
 
@@ -151,13 +156,22 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
         await RefreshAsync();
     }
 
+    /// <summary>Before and after the list's items are replaced (the view keeps the keyboard focus on the selection).</summary>
+    public event EventHandler? ItemsReplacing, ItemsReplaced;
+
     public async Task RefreshAsync()
     {
         var view = await mediator.Send(new GetPlaylist());
         var selectedId = SelectedPlaylistItem?.Id;
+        var selectedIndex = SelectedPlaylistItem is { } s ? Items.IndexOf(s) : -1;
+        ItemsReplacing?.Invoke(this, EventArgs.Empty);
         Items.Clear();
         foreach (var item in view.Items) Items.Add(item);
-        SelectedPlaylistItem = Items.FirstOrDefault(p => p.Id == selectedId);
+        // The same entry stays selected; after a removal, the one now in its place.
+        SelectedPlaylistItem = selectedIndex < 0 || Items.Count == 0
+            ? null
+            : Items.FirstOrDefault(p => p.Id == selectedId) ?? Items[Math.Min(selectedIndex, Items.Count - 1)];
+        ItemsReplaced?.Invoke(this, EventArgs.Empty);
         Repeat = view.Repeat;
         Shuffle = view.Shuffle;
         PlaylistSummary = view.Items.Count == 0
@@ -195,13 +209,21 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
 
     public bool IsRadioOn => RadioName is not null;
 
+    private RadioChannel? _radioChannel;
+
+    private string NameOf(RadioChannel channel)
+    {
+        var name = _loc.Get("Radio.Channel." + channel.Id);
+        return channel.Words is null ? name : $"{name} · {channel.Words}";
+    }
+
     public async Task<RadioOutcome> StartRadioAsync(RadioChannel channel)
     {
         var outcome = await mediator.Send(new StartRadio(channel));
         if (outcome == RadioOutcome.Playing)
         {
-            var name = _loc.Get("Radio.Channel." + channel.Id);
-            RadioName = channel.Words is null ? name : $"{name} · {channel.Words}";
+            _radioChannel = channel;
+            RadioName = NameOf(channel);
             shell.SelectedTab = 0;
         }
         // Even a start that failed half-way may have emptied the playlist and turned Auto-DJ off.
@@ -216,6 +238,7 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
     {
         if (!IsRadioOn) return;
         await mediator.Send(new StopRadio());
+        _radioChannel = null;
         RadioName = null;
     }
 

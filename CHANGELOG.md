@@ -23,6 +23,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   button stuck until the app was restarted; it now gives up after a minute without data, refuses a file larger than
   any HVSC document, and replaces the two files together even while a SID tune is reading them (before, one could
   be new and the other old).
+- The seek bar no longer gets stuck mid-drag when another window takes the mouse (after which every move over it
+  sought), and a right or middle click on it no longer seeks.
+- Setting a favourite or rating from the keyboard, or removing an entry, keeps the selection and the keyboard focus
+  in the library and the playlist (after a removal, on the entry now in its place); before, F or Delete then did
+  nothing and a screen reader started again from the top.
+- Delete held down or pressed twice fast in the playlist removed the next entry too; Enter or a double click played
+  twice.
+- The stars no longer show another module's rating after two quick changes of module or a rating set as a module
+  starts, and a star that could not be set no longer stays lit.
+- Shuffle could show off while it was on, if the playlist refreshed while the setting was saved.
+- The pattern view's hint and the radio channel's name follow a change of language.
+- Finding duplicates runs once at a time, shows its errors, and reports its result only while the Duplicates view
+  is open; a late progress report no longer covers the result of an import or a batch export.
 
 ## [0.4.2] - 2026-12-08
 

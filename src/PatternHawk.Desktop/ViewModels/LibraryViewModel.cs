@@ -78,15 +78,46 @@ public sealed partial class LibraryViewModel : ObservableObject
     }
 
     /// <summary>Hashes what has no hash yet (libraries from before 0.2), then lists the duplicates.</summary>
+    /// <remarks>
+    /// One scan at a time (choosing Duplicates again while it runs only lists what is known); its errors are shown, and
+    /// its result only while the Duplicates view is still chosen.
+    /// </remarks>
     private async Task ShowDuplicatesAsync()
     {
-        _shell.StatusMessage = _loc.Get("Status.FindingDuplicates");
-        var announcer = new ProgressAnnouncer();
-        var progress = new Progress<int>(n => _shell.ShowProgress(_loc.Format("Status.FindingDuplicatesCount", n), announcer.ShouldAnnounce()));
-        var count = await Task.Run(async () => await _mediator.Send(new PrepareDuplicates(progress)));
-        _shell.StatusMessage = count == 0 ? _loc.Get("Status.NoDuplicates") : null;
-        await RefreshAsync();
+        if (_findingDuplicates)
+        {
+            await RefreshAsync();
+            return;
+        }
+        _findingDuplicates = true;
+        var finished = false;
+        try
+        {
+            _shell.StatusMessage = _loc.Get("Status.FindingDuplicates");
+            var announcer = new ProgressAnnouncer();
+            var progress = new Progress<int>(n =>
+            {
+                if (!Volatile.Read(ref finished))
+                    _shell.ShowProgress(_loc.Format("Status.FindingDuplicatesCount", n), announcer.ShouldAnnounce());
+            });
+            var count = await Task.Run(async () => await _mediator.Send(new PrepareDuplicates(progress)));
+            Volatile.Write(ref finished, true);
+            if (IsDuplicatesView) _shell.StatusMessage = count == 0 ? _loc.Get("Status.NoDuplicates") : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException
+                                       or System.Data.Common.DbException)
+        {
+            Volatile.Write(ref finished, true);
+            _shell.StatusMessage = ex.Message;
+        }
+        finally
+        {
+            _findingDuplicates = false;
+        }
+        if (IsDuplicatesView) await RefreshAsync();
     }
+
+    private bool _findingDuplicates;
 
     [RelayCommand]
     private void ShowInFolder(ModuleSummary? item)
@@ -111,8 +142,14 @@ public sealed partial class LibraryViewModel : ObservableObject
         var folder = await _shell.Dialogs.PickFolderAsync(_loc.Get("Dialog.AddLibraryFolder"));
         if (folder is null) return;
         var announcer = new ProgressAnnouncer();
-        var progress = new Progress<ImportProgress>(p => _shell.ShowProgress(_loc.Format("Status.Scanning", p.Scanned, p.Added), announcer.ShouldAnnounce()));
+        var finished = false; // a report that arrives after the end must not cover the result
+        var progress = new Progress<ImportProgress>(p =>
+        {
+            if (!Volatile.Read(ref finished))
+                _shell.ShowProgress(_loc.Format("Status.Scanning", p.Scanned, p.Added), announcer.ShouldAnnounce());
+        });
         var result = await Task.Run(async () => await _mediator.Send(new ImportFolder(folder, progress)));
+        Volatile.Write(ref finished, true);
         var message = _loc.Format("Status.Imported", result.Added, Path.GetFileName(folder));
         if (result.Failed > 0) message += " " + _loc.Format("Status.ImportedFailed", result.Failed);
         _shell.StatusMessage = message;
@@ -165,6 +202,9 @@ public sealed partial class LibraryViewModel : ObservableObject
         }
     }
 
+    /// <summary>Before and after the list's items are replaced (the view keeps the keyboard focus on the selection).</summary>
+    public event EventHandler? ItemsReplacing, ItemsReplaced;
+
     public async Task RefreshAsync(bool debounce = false)
     {
         _searchCts?.Cancel();
@@ -176,8 +216,17 @@ public sealed partial class LibraryViewModel : ObservableObject
                 SelectedSmartList?.Playlist.Rules);
             var items = await _mediator.Send(new SearchLibrary(query), cts.Token);
             if (cts.IsCancellationRequested) return;
+            // The selection survives the refresh (a favourite or rating set from the keyboard refreshes the list):
+            // the same module, or after a removal the one now in its place, so F, Delete and the arrows go on.
+            var selectedPath = SelectedLibraryItem?.FilePath;
+            var selectedIndex = SelectedLibraryItem is { } s ? LibraryItems.IndexOf(s) : -1;
+            ItemsReplacing?.Invoke(this, EventArgs.Empty);
             LibraryItems.Clear();
             foreach (var i in items) LibraryItems.Add(i);
+            if (selectedIndex >= 0 && LibraryItems.Count > 0)
+                SelectedLibraryItem = LibraryItems.FirstOrDefault(i => i.FilePath == selectedPath)
+                    ?? LibraryItems[Math.Min(selectedIndex, LibraryItems.Count - 1)];
+            ItemsReplaced?.Invoke(this, EventArgs.Empty);
             LibrarySummary = items.Count == 0
                 ? _loc.Get(string.IsNullOrWhiteSpace(SearchText) ? "Library.Empty" : "Library.NoMatches")
                 : _loc.Format(items.Count == 1 ? "Library.SummaryOne" : "Library.Summary", items.Count);

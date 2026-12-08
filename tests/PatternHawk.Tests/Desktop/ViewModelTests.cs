@@ -196,6 +196,40 @@ public sealed class ViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task The_library_selection_survives_a_favourite_and_moves_on_after_a_removal()
+    {
+        await _mediator.Send(new ImportFolder(Music));
+        await _library.RefreshAsync();
+        var second = _library.LibraryItems[1];
+        _library.SelectedLibraryItem = second;
+        await _library.ToggleFavouriteCommand.ExecuteAsync(second);
+        Assert.Equal(second.FilePath, _library.SelectedLibraryItem?.FilePath); // F can be pressed again
+
+        await _library.RemoveFromLibraryCommand.ExecuteAsync(_library.SelectedLibraryItem);
+        Assert.Equal(2, _library.LibraryItems.Count);
+        Assert.Same(_library.LibraryItems[1], _library.SelectedLibraryItem); // the one now in its place
+    }
+
+    [Fact]
+    public async Task Removing_a_playlist_entry_selects_the_next()
+    {
+        await _playlist.AddPathsAsync([Music], play: false);
+        _playlist.SelectedPlaylistItem = _playlist.Items[0];
+        var next = _playlist.Items[1].Id;
+        await _playlist.RemovePlaylistItemCommand.ExecuteAsync(_playlist.Items[0]);
+        Assert.Equal(next, _playlist.SelectedPlaylistItem?.Id);
+    }
+
+    [Fact]
+    public async Task A_failed_hvsc_download_of_any_kind_leaves_the_button_usable()
+    {
+        var settings = new SettingsViewModel(_mediator, _engine, _settings, _sp.GetRequiredService<IMp3Encoder>(), _shell,
+            new FakeHvsc(new ArgumentException("odd")));
+        await Assert.ThrowsAsync<ArgumentException>(() => settings.DownloadHvscCommand.ExecuteAsync(null));
+        Assert.Null(settings.HvscProgress);
+    }
+
+    [Fact]
     public async Task The_first_run_brings_three_smart_playlists_and_choosing_one_lists_its_matches()
     {
         await _mediator.Send(new ImportFolder(Music));
