@@ -232,10 +232,13 @@ public sealed partial class SettingsViewModel : ObservableObject
             _shell.StatusMessage = _loc.Format("Hvsc.Done", _hvsc.State.Version ?? "?");
             LengthRulesChanged?.Invoke(this, EventArgs.Empty); // the SID playing may now have its real length
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or OperationCanceledException or TimeoutException or UnauthorizedAccessException)
         {
-            HvscProgress = null;
             _shell.StatusMessage = _loc.Format("Hvsc.Failed", ex.Message);
+        }
+        finally
+        {
+            HvscProgress = null; // whatever happened, the button can be pressed again
         }
     }
 

@@ -16,4 +16,8 @@
     <ProjectReference Include="..\PatternHawk.Application\PatternHawk.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PatternHawk.Tests" />
+  </ItemGroup>
+
 </Project>

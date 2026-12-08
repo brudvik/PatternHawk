@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   session, and a song length or STIL file that could not be read (locked by a virus scan, a network share away) is
   read again for the next tune instead of being treated as empty.
 - The C64's time-of-day clock starts from the same state every time a SID song starts.
+- The download of HVSC's song lengths and STIL could hang for ever on a connection that stopped sending, with its
+  button stuck until the app was restarted; it now gives up after a minute without data, refuses a file larger than
+  any HVSC document, and replaces the two files together even while a SID tune is reading them (before, one could
+  be new and the other old).
 
 ## [0.4.2] - 2026-12-08
 

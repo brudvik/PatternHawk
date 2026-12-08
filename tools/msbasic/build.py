@@ -306,6 +306,9 @@ def main():
     asm, rom_lo, rom_hi, lo_top = build()
     for w in asm.warnings:
         print("warning:", w)
+    if asm.warnings:
+        # An address written twice (overlapping blocks) or a value truncated means a wrong binary: write nothing.
+        sys.exit("build.py: %d warning(s); nothing written" % len(asm.warnings))
     print("$A000-$%04X: %d bytes used, %d free" % (lo_top - 1, lo_top - LO_START, LO_END - lo_top))
     print("$E000-$%04X: %d bytes" % (HI_START + len(rom_hi) - 1, len(rom_hi)))
     print("total %d bytes; page zero $%02X-$%02X" % (

@@ -1,8 +1,10 @@
 PatternHawk runs the BASIC programs in C64 SID tunes with the BASIC flag on Microsoft's 6502 BASIC 1.1 (1978),
 built for a C64 memory map from Microsoft's source: https://github.com/microsoft/BASIC-M6502
-No Commodore ROM is used. Microsoft's source is unchanged; PatternHawk wrote the assembler, the C64 configuration,
-three small patches and its additions (C64-style SYS, including SYS 42926; the STOP check; a run entry for the
-player). They are in tools/msbasic in PatternHawk's repository, MIT licence, as is the rest of PatternHawk.
+No Commodore ROM is used. Microsoft's source file is unchanged; PatternHawk wrote the assembler, the C64
+configuration, the patches build.py applies as it assembles (PEEK of the ROM, WAIT, a second ROM segment, page zero
+laid out as on a C64, and the IGONE and IEVAL vectors that BASIC extensions hook) and its additions (C64-style SYS,
+including SYS 42926; the STOP check; a run entry for the player; the routine addresses machine code calls). They
+are in tools/msbasic in PatternHawk's repository, MIT licence, as is the rest of PatternHawk.
 
 Microsoft's licence:
 
