@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The previous, play and next buttons in the mini player have more room between them.
+- The rating stars sit at the right end of the "Now playing" line, so the line with the artist and file name below
+  has more room.
 
 ### Fixed
 

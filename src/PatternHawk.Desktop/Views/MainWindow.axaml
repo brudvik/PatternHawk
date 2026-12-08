@@ -373,15 +373,10 @@
         <Grid Grid.Column="1" Margin="24,22" RowDefinitions="Auto,*,Auto" RowSpacing="16">
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
             <StackPanel Spacing="6" VerticalAlignment="Bottom">
-              <TextBlock Classes="label" Text="{l:Tr NowPlaying.Label}" Foreground="{StaticResource AccentBrush}" />
-              <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
-              <StackPanel Orientation="Horizontal" Spacing="10">
-                <TextBlock Text="{Binding Artist}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" />
-                <Border Classes="chip" IsVisible="{Binding HasModule}">
-                  <TextBlock Classes="mono" Text="{Binding FormatLabel}" FontSize="12" Foreground="{StaticResource CyanBrush}" />
-                </Border>
-                <TextBlock Classes="mono muted" Text="{Binding FileName}" FontSize="12" VerticalAlignment="Center" />
-                <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center" IsVisible="{Binding HasModule}"
+              <!-- The stars sit on the label's line, at its right end, so the line below has room for the file name -->
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="label" Text="{l:Tr NowPlaying.Label}" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center" IsVisible="{Binding HasModule}"
                             ToolTip.Tip="{l:Tr Rating.Tip}"
                             AutomationProperties.ControlTypeOverride="Group" AutomationProperties.IsControlElementOverride="True">
                   <AutomationProperties.Name>
@@ -416,6 +411,14 @@
                     <PathIcon Classes="fav" Classes.on="{Binding IsStar5}" Data="{StaticResource IconStar}" Width="14" Height="14" />
                   </ToggleButton>
                 </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{Binding Artist}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" />
+                <Border Classes="chip" IsVisible="{Binding HasModule}">
+                  <TextBlock Classes="mono" Text="{Binding FormatLabel}" FontSize="12" Foreground="{StaticResource CyanBrush}" />
+                </Border>
+                <TextBlock Classes="mono muted" Text="{Binding FileName}" FontSize="12" VerticalAlignment="Center" />
               </StackPanel>
               <TextBlock Classes="mono muted" Text="{Binding PositionDetail}" FontSize="11" />
             </StackPanel>
