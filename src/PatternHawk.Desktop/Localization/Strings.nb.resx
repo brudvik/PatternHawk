@@ -298,4 +298,44 @@
   <data name="Menu.LengthHeader" xml:space="preserve"><value>LENGSTE AVSPILLING</value></data>
   <data name="Length.Off" xml:space="preserve"><value>Av</value></data>
   <data name="Length.Tip" xml:space="preserve"><value>Hvor lenge en modul spilles før den tones ut og neste begynner. Med Løkke på gjentas modulen til denne lengden i stedet for i det uendelige. Eksport følger den også.</value></data>
+  <data name="Nav.Smart" xml:space="preserve"><value>SMARTE LISTER</value></data>
+  <data name="Smart.New" xml:space="preserve"><value>+ Ny</value></data>
+  <data name="Smart.NewTip" xml:space="preserve"><value>Lag en spilleliste ut fra regler: formater, artist, stjerner, hvor lenge siden den ble spilt ...</value></data>
+  <data name="Smart.Hint" xml:space="preserve"><value>Høyreklikk for Spill, Auto-DJ, Rediger.</value></data>
+  <data name="Smart.Play" xml:space="preserve"><value>Spill (tilfeldig rekkefølge)</value></data>
+  <data name="Smart.AutoDj" xml:space="preserve"><value>Start Auto-DJ</value></data>
+  <data name="Smart.Edit" xml:space="preserve"><value>Rediger ...</value></data>
+  <data name="Smart.Delete" xml:space="preserve"><value>Slett</value></data>
+  <data name="Smart.AutoDjOn" xml:space="preserve"><value>Auto-DJ legger til moduler fra denne smartlisten etter hvert som spillelisten spilles.</value></data>
+  <data name="Smart.AutoDjStop" xml:space="preserve"><value>Stopp</value></data>
+  <data name="Smart.Deleted" xml:space="preserve"><value>Slettet smartlisten {0}</value></data>
+  <data name="Smart.Empty" xml:space="preserve"><value>Ingenting i biblioteket passer til {0} ennå</value></data>
+  <data name="Smart.StarterNever" xml:space="preserve"><value>Aldri spilt</value></data>
+  <data name="Smart.StarterForgotten" xml:space="preserve"><value>Glemte favoritter</value></data>
+  <data name="Smart.StarterShort" xml:space="preserve"><value>Korte låter</value></data>
+  <data name="Smart.NewName" xml:space="preserve"><value>Ny smartliste</value></data>
+  <data name="Smart.NewTitle" xml:space="preserve"><value>Ny smartliste</value></data>
+  <data name="Smart.EditTitle" xml:space="preserve"><value>Rediger smartliste</value></data>
+  <data name="Smart.Name" xml:space="preserve"><value>NAVN</value></data>
+  <data name="Smart.Formats" xml:space="preserve"><value>FORMATER</value></data>
+  <data name="Smart.FormatsHint" xml:space="preserve"><value>Ingen valgt: alle formater.</value></data>
+  <data name="Smart.Artist" xml:space="preserve"><value>ARTIST (DEL AV NAVNET)</value></data>
+  <data name="Smart.Text" xml:space="preserve"><value>TEKST (TITTEL, SAMPLES, MELDING)</value></data>
+  <data name="Smart.Rating" xml:space="preserve"><value>STJERNER</value></data>
+  <data name="Smart.RatingAny" xml:space="preserve"><value>Alle</value></data>
+  <data name="Smart.FavouritesOnly" xml:space="preserve"><value>Bare favoritter</value></data>
+  <data name="Smart.Played" xml:space="preserve"><value>SPILT</value></data>
+  <data name="Smart.PlayedAny" xml:space="preserve"><value>Alle</value></data>
+  <data name="Smart.PlayedNever" xml:space="preserve"><value>Aldri</value></data>
+  <data name="Smart.PlayedNotRecently" xml:space="preserve"><value>Ikke nylig</value></data>
+  <data name="Smart.Days" xml:space="preserve"><value>dager</value></data>
+  <data name="Smart.Length" xml:space="preserve"><value>LENGDE</value></data>
+  <data name="Smart.LengthFrom" xml:space="preserve"><value>Fra</value></data>
+  <data name="Smart.LengthTo" xml:space="preserve"><value>til</value></data>
+  <data name="Smart.Minutes" xml:space="preserve"><value>minutter</value></data>
+  <data name="Smart.LengthHint" xml:space="preserve"><value>0 betyr ingen grense.</value></data>
+  <data name="Smart.Matches" xml:space="preserve"><value>{0} moduler passer</value></data>
+  <data name="Smart.MatchOne" xml:space="preserve"><value>1 modul passer</value></data>
+  <data name="Smart.Save" xml:space="preserve"><value>Lagre</value></data>
+  <data name="Batch.CancelEdit" xml:space="preserve"><value>Avbryt</value></data>
 </root>

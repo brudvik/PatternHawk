@@ -323,6 +323,34 @@
                   </ListBox.ItemTemplate>
                 </ListBox>
               </StackPanel>
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto" Margin="10,0,0,4">
+                  <TextBlock Classes="label" Text="{l:Tr Nav.Smart}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Smart.New}"
+                          Command="{Binding NewSmartListCommand}" ToolTip.Tip="{l:Tr Smart.NewTip}" />
+                </Grid>
+                <ListBox Classes="nav" ItemsSource="{Binding SmartLists}" SelectedItem="{Binding SelectedSmartList}">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SmartListItem">
+                      <Grid ColumnDefinitions="*,Auto" Background="Transparent">
+                        <Grid.ContextMenu>
+                          <ContextMenu>
+                            <MenuItem Header="{l:Tr Smart.Play}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlaySmartListCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Smart.AutoDj}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).StartAutoDjCommand}" CommandParameter="{Binding}" />
+                            <Separator />
+                            <MenuItem Header="{l:Tr Smart.Edit}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).EditSmartListCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Smart.Delete}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DeleteSmartListCommand}" CommandParameter="{Binding}" />
+                          </ContextMenu>
+                        </Grid.ContextMenu>
+                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Classes="mono" Text="DJ" FontSize="10" Foreground="{StaticResource AccentBrush}"
+                                   VerticalAlignment="Center" IsVisible="{Binding IsAutoDj}" ToolTip.Tip="{l:Tr Smart.AutoDjOn}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Margin="10,2,0,0" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Text="{l:Tr Smart.Hint}" />
+              </StackPanel>
               <StackPanel Spacing="8">
                 <Grid ColumnDefinitions="*,Auto" Margin="10,0,0,0">
                   <TextBlock Classes="label" Text="{l:Tr Nav.Formats}" VerticalAlignment="Center" />
@@ -453,6 +481,15 @@
                     </Button.Flyout>
                   </Button>
                 </Grid>
+                <Border DockPanel.Dock="Top" Classes="chip" Margin="6,0,6,6" Padding="8,3" IsVisible="{Binding IsAutoDjOn}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <TextBlock Classes="mono" Text="AUTO-DJ" FontSize="11" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding AutoDjName}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{l:Tr Smart.AutoDjOn}" />
+                    <Button Grid.Column="2" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Smart.AutoDjStop}"
+                            Command="{Binding StopAutoDjCommand}" />
+                  </Grid>
+                </Border>
                 <ListBox x:Name="PlaylistList" ItemsSource="{Binding Playlist}" SelectedItem="{Binding SelectedPlaylistItem}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="f:PlaylistItemView">

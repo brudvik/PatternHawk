@@ -111,6 +111,8 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
         <li>Find modules online: search all of Modland (or The Mod Archive, with your own API key) and play what you
             find; it is downloaded once and joins the library</li>
         <li>Playlist with repeat (all/one/off) and shuffle, saved between runs; open and save .m3u playlists</li>
+        <li>Smart playlists from rules (formats, artist, stars, not played lately, length), and Auto-DJ that keeps
+            the playlist filled from one</li>
         <li>Gapless playback, or a 3 or 8 second crossfade between modules</li>
         <li>Sample and instrument names and the song message — where the scene hid its greetings</li>
         <li>Zip archives, Amiga-style names (<code>mod.songname</code>), drag and drop</li>

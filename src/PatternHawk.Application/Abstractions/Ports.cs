@@ -16,7 +16,13 @@ public enum LibraryView
     Duplicates,
 }
 
-public sealed record LibraryQuery(string? Text = null, LibraryView View = LibraryView.All, string? Format = null, int Take = 500);
+/// <summary>
+/// A library search. <paramref name="Rules"/> narrows it further (a smart playlist); <paramref name="Random"/> picks
+/// in random order instead of by title.
+/// </summary>
+public sealed record LibraryQuery(
+    string? Text = null, LibraryView View = LibraryView.All, string? Format = null, int Take = 500, SmartRules? Rules = null,
+    bool Random = false);
 
 public sealed record FormatCount(string Format, int Count);
 
@@ -55,6 +61,9 @@ public interface IModuleRepository
     Task<bool> SetRatingAsync(string filePath, int rating, CancellationToken ct = default);
 
     Task<IReadOnlyList<LibraryModule>> SearchAsync(LibraryQuery query, CancellationToken ct = default);
+
+    /// <summary>How many modules a search finds, without its limit.</summary>
+    Task<int> CountAsync(LibraryQuery query, CancellationToken ct = default);
 
     Task<IReadOnlyList<FormatCount>> GetFormatCountsAsync(CancellationToken ct = default);
 
@@ -158,7 +167,9 @@ public sealed record AppSettings(
     string? ModArchiveKey = null,
     MiniVisual MiniVisual = MiniVisual.Spectrum,
     bool GlobalHotkeys = true,
-    int Mp3Kbps = 320)
+    int Mp3Kbps = 320,
+    IReadOnlyList<SmartPlaylist>? SmartPlaylists = null,
+    string? AutoDj = null)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

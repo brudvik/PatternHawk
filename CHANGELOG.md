@@ -30,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   forever, so short chiptunes can fill a few minutes each. The progress bar and crossfade count to the limit, the
   library keeps each module's own length, and exports follow the same rule (with no limit, Loop still exports once
   through).
+- Smart playlists: playlists made from rules (formats, part of the artist name, text, at least 3, 4 or 5 stars,
+  favourites only, never played or not for N days, length between two bounds) instead of by hand, under SMART
+  PLAYLISTS in the side bar. Choosing one lists its matches in the library; the editor counts the matches as the
+  rules change. Right-click to play one shuffled or to start Auto-DJ, which keeps adding modules from it, without
+  repeats, as the playlist plays, until it is stopped. Three to start with: Never played, Forgotten favourites and
+  Short tunes.
 
 ### Changed
 

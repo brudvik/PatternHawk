@@ -286,6 +286,33 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task Auto_dj_keeps_the_playlist_topped_up_from_a_smart_playlist_without_repeats()
+    {
+        await _mediator.Send(new ImportFolder(Music));
+        var all = SmartPlaylist.New("All", new SmartRules());
+        await _mediator.Send(new SaveSmartPlaylist(all));
+
+        // Off: nothing happens.
+        Assert.Equal(0, await _mediator.Send(new TopUpAutoDj()));
+
+        Assert.Equal(3, await _mediator.Send(new PlaySmartPlaylist(all.Rules)));
+        var first = await _mediator.Send(new GetPlaylist());
+        Assert.Equal(3, first.Items.Count);
+        Assert.Equal(0, first.CurrentIndex); // and the first one plays
+
+        await _mediator.Send(new ClearPlaylist());
+        await _mediator.Send(new AddToPlaylist([Path.Combine(Music, "first.mod")]));
+        await _mediator.Send(new SetAutoDj(all.Id));
+        Assert.Equal(2, await _mediator.Send(new TopUpAutoDj())); // all the library has left
+        var topped = await _mediator.Send(new GetPlaylist());
+        Assert.Equal(3, topped.Items.Select(i => i.FilePath).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+
+        await _mediator.Send(new DeleteSmartPlaylist(all.Id));
+        Assert.Null(_sp.GetRequiredService<ISettingsStore>().Current.AutoDj); // deleting it turns Auto-DJ off
+        Assert.Empty((await _mediator.Send(new GetSmartPlaylists()))!);
+    }
+
+    [Fact]
     public void Target_names_are_unique_and_safe()
     {
         var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("o", "a.mp3") };

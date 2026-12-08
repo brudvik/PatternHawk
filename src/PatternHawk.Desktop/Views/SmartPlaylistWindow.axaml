@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatternHawk.Desktop.ViewModels"
+        xmlns:l="using:PatternHawk.Desktop.Localization"
+        x:Class="PatternHawk.Desktop.Views.SmartPlaylistWindow"
+        x:DataType="vm:SmartPlaylistEditorViewModel"
+        Title="{Binding Title}"
+        Icon="/Assets/patternhawk.ico"
+        Width="580" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        CanMinimize="False">
+
+  <StackPanel Margin="28,24" Spacing="14">
+    <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="Bold" />
+
+    <StackPanel Spacing="6">
+      <TextBlock Classes="label" Text="{l:Tr Smart.Name}" />
+      <TextBox Text="{Binding Name}" />
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <TextBlock Classes="label" Text="{l:Tr Smart.Formats}" />
+      <ItemsControl ItemsSource="{Binding Formats}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FormatToggle">
+            <ToggleButton Classes="chrome mono" Content="{Binding Label}" IsChecked="{Binding IsOn}" Margin="0,0,6,6" MinWidth="52" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock Text="{l:Tr Smart.FormatsHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+    </StackPanel>
+
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="label" Text="{l:Tr Smart.Artist}" />
+        <TextBox Text="{Binding Artist}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Spacing="6">
+        <TextBlock Classes="label" Text="{l:Tr Smart.Text}" />
+        <TextBox Text="{Binding Text}" />
+      </StackPanel>
+    </Grid>
+
+    <StackPanel Spacing="6">
+      <TextBlock Classes="label" Text="{l:Tr Smart.Rating}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <Border Classes="segments">
+          <UniformGrid Columns="4">
+            <Button Classes="segment" Classes.selected="{Binding IsRatingAny}" Content="{l:Tr Smart.RatingAny}"
+                    Command="{Binding ChangeRatingCommand}" CommandParameter="0" />
+            <Button Classes="segment" Classes.selected="{Binding IsRating3}" Content="★★★+"
+                    Command="{Binding ChangeRatingCommand}" CommandParameter="3" />
+            <Button Classes="segment" Classes.selected="{Binding IsRating4}" Content="★★★★+"
+                    Command="{Binding ChangeRatingCommand}" CommandParameter="4" />
+            <Button Classes="segment" Classes.selected="{Binding IsRating5}" Content="★★★★★"
+                    Command="{Binding ChangeRatingCommand}" CommandParameter="5" />
+          </UniformGrid>
+        </Border>
+        <CheckBox Grid.Column="1" Content="{l:Tr Smart.FavouritesOnly}" IsChecked="{Binding FavouritesOnly}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <TextBlock Classes="label" Text="{l:Tr Smart.Played}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <Border Classes="segments">
+          <UniformGrid Columns="3">
+            <Button Classes="segment" Classes.selected="{Binding IsPlayedAny}" Content="{l:Tr Smart.PlayedAny}"
+                    Command="{Binding ChangePlayedCommand}" CommandParameter="Any" />
+            <Button Classes="segment" Classes.selected="{Binding IsPlayedNever}" Content="{l:Tr Smart.PlayedNever}"
+                    Command="{Binding ChangePlayedCommand}" CommandParameter="Never" />
+            <Button Classes="segment" Classes.selected="{Binding IsPlayedNotRecently}" Content="{l:Tr Smart.PlayedNotRecently}"
+                    Command="{Binding ChangePlayedCommand}" CommandParameter="NotRecently" />
+          </UniformGrid>
+        </Border>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" IsEnabled="{Binding IsPlayedNotRecently}">
+          <NumericUpDown Value="{Binding NotPlayedDays}" Minimum="1" Maximum="3650" Increment="1" FormatString="0" Width="110" />
+          <TextBlock Text="{l:Tr Smart.Days}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <TextBlock Classes="label" Text="{l:Tr Smart.Length}" />
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{l:Tr Smart.LengthFrom}" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding MinMinutes}" Minimum="0" Maximum="600" Increment="1" FormatString="0" Width="110" />
+        <TextBlock Text="{l:Tr Smart.LengthTo}" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding MaxMinutes}" Minimum="0" Maximum="600" Increment="1" FormatString="0" Width="110" />
+        <TextBlock Text="{l:Tr Smart.Minutes}" VerticalAlignment="Center" />
+      </StackPanel>
+      <TextBlock Text="{l:Tr Smart.LengthHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+    </StackPanel>
+
+    <Border Height="1" Background="{StaticResource BorderBrush}" />
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBlock Text="{Binding Matches}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+        <Button Classes="chrome" Content="{l:Tr Batch.CancelEdit}" Command="{Binding CancelCommand}" IsCancel="True" />
+        <Button Classes="accent" Content="{l:Tr Smart.Save}" Command="{Binding SaveCommand}" IsDefault="True" />
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</Window>

@@ -175,9 +175,42 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
 
     public async Task<IReadOnlyList<LibraryModule>> SearchAsync(LibraryQuery query, CancellationToken ct = default)
     {
-        var where = new List<string>();
         using var cmd = _db.CreateCommand();
+        var (where, order) = Filter(query, cmd);
+        var sql = new StringBuilder($"SELECT {string.Join(", ", Columns.Split(", ").Select(c => "m." + c))} FROM modules m");
+        if (where.Count > 0) sql.Append(" WHERE ").Append(string.Join(" AND ", where));
+        sql.Append(" ORDER BY ").Append(query.Random ? "random()" : order).Append(" LIMIT $take");
+        cmd.Parameters.AddWithValue("$take", Math.Clamp(query.Take, 1, 100_000));
+        cmd.CommandText = sql.ToString();
 
+        await _gate.WaitAsync(ct);
+        try
+        {
+            var list = new List<LibraryModule>();
+            using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) list.Add(Map(r));
+            return list;
+        }
+        finally { _gate.Release(); }
+    }
+
+    public async Task<int> CountAsync(LibraryQuery query, CancellationToken ct = default)
+    {
+        using var cmd = _db.CreateCommand();
+        var (where, _) = Filter(query, cmd);
+        cmd.CommandText = "SELECT COUNT(*) FROM modules m" + (where.Count > 0 ? " WHERE " + string.Join(" AND ", where) : "");
+        await _gate.WaitAsync(ct);
+        try
+        {
+            return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
+        }
+        finally { _gate.Release(); }
+    }
+
+    /// <summary>The WHERE clauses and ORDER BY of a search, with their parameters added to <paramref name="cmd"/>.</summary>
+    private static (List<string> Where, string Order) Filter(LibraryQuery query, SqliteCommand cmd)
+    {
+        var where = new List<string>();
         var match = ToFtsQuery(query.Text);
         if (match is not null)
         {
@@ -212,22 +245,56 @@ public sealed class SqliteModuleRepository : IModuleRepository, IDisposable
                 order = "m.play_count DESC, m.title COLLATE NOCASE";
                 break;
         }
+        if (query.Rules is { } rules) AddRules(rules, where, cmd);
+        return (where, order);
+    }
 
-        var sql = new StringBuilder($"SELECT {string.Join(", ", Columns.Split(", ").Select(c => "m." + c))} FROM modules m");
-        if (where.Count > 0) sql.Append(" WHERE ").Append(string.Join(" AND ", where));
-        sql.Append(" ORDER BY ").Append(order).Append(" LIMIT $take");
-        cmd.Parameters.AddWithValue("$take", Math.Clamp(query.Take, 1, 100_000));
-        cmd.CommandText = sql.ToString();
-
-        await _gate.WaitAsync(ct);
-        try
+    private static void AddRules(SmartRules rules, List<string> where, SqliteCommand cmd)
+    {
+        var formats = (rules.Formats ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Select(f => f.Trim().ToLowerInvariant()).Distinct().ToList();
+        if (formats.Count > 0)
         {
-            var list = new List<LibraryModule>();
-            using var r = await cmd.ExecuteReaderAsync(ct);
-            while (await r.ReadAsync(ct)) list.Add(Map(r));
-            return list;
+            where.Add("m.format IN (" + string.Join(", ", formats.Select((_, i) => "$rf" + i)) + ")");
+            for (var i = 0; i < formats.Count; i++) cmd.Parameters.AddWithValue("$rf" + i, formats[i]);
         }
-        finally { _gate.Release(); }
+        if (!string.IsNullOrWhiteSpace(rules.Artist))
+        {
+            where.Add(@"m.artist LIKE $rartist ESCAPE '\'");
+            var escaped = rules.Artist.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
+            cmd.Parameters.AddWithValue("$rartist", "%" + escaped + "%");
+        }
+        if (ToFtsQuery(rules.Text) is { } text)
+        {
+            where.Add("m.id IN (SELECT rowid FROM modules_fts WHERE modules_fts MATCH $rtext)");
+            cmd.Parameters.AddWithValue("$rtext", text);
+        }
+        if (rules.MinRating > 0)
+        {
+            where.Add("m.rating >= $rrating");
+            cmd.Parameters.AddWithValue("$rrating", Math.Clamp(rules.MinRating, 1, LibraryModule.MaxRating));
+        }
+        if (rules.FavouritesOnly) where.Add("m.favourite = 1");
+        switch (rules.Played)
+        {
+            case PlayedFilter.Never:
+                where.Add("m.play_count = 0");
+                break;
+            case PlayedFilter.NotRecently:
+                where.Add("(m.last_played_utc IS NULL OR m.last_played_utc < $rcutoff)");
+                cmd.Parameters.AddWithValue("$rcutoff",
+                    DateTimeOffset.UtcNow.AddDays(-Math.Max(1, rules.NotPlayedDays)).ToString("O", CultureInfo.InvariantCulture));
+                break;
+        }
+        if (rules.MinMinutes > 0)
+        {
+            where.Add("m.duration_ms >= $rmin");
+            cmd.Parameters.AddWithValue("$rmin", rules.MinMinutes * 60_000L);
+        }
+        if (rules.MaxMinutes > 0)
+        {
+            where.Add("m.duration_ms > 0 AND m.duration_ms <= $rmax");
+            cmd.Parameters.AddWithValue("$rmax", rules.MaxMinutes * 60_000L);
+        }
     }
 
     public async Task<IReadOnlyList<FormatCount>> GetFormatCountsAsync(CancellationToken ct = default)

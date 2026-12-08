@@ -298,4 +298,44 @@
   <data name="Menu.LengthHeader" xml:space="preserve"><value>LONGEST PLAY</value></data>
   <data name="Length.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Length.Tip" xml:space="preserve"><value>The longest a module plays before it fades out and the next one starts. With Loop on, a module repeats up to this length instead of forever. Exports follow it too.</value></data>
+  <data name="Nav.Smart" xml:space="preserve"><value>SMART PLAYLISTS</value></data>
+  <data name="Smart.New" xml:space="preserve"><value>+ New</value></data>
+  <data name="Smart.NewTip" xml:space="preserve"><value>Make a playlist from rules: formats, artist, stars, how long since it was played ...</value></data>
+  <data name="Smart.Hint" xml:space="preserve"><value>Right-click for Play, Auto-DJ, Edit.</value></data>
+  <data name="Smart.Play" xml:space="preserve"><value>Play (shuffled)</value></data>
+  <data name="Smart.AutoDj" xml:space="preserve"><value>Start Auto-DJ</value></data>
+  <data name="Smart.Edit" xml:space="preserve"><value>Edit ...</value></data>
+  <data name="Smart.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Smart.AutoDjOn" xml:space="preserve"><value>Auto-DJ keeps adding modules from this smart playlist as the playlist plays.</value></data>
+  <data name="Smart.AutoDjStop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Smart.Deleted" xml:space="preserve"><value>Deleted the smart playlist {0}</value></data>
+  <data name="Smart.Empty" xml:space="preserve"><value>Nothing in the library matches {0} yet</value></data>
+  <data name="Smart.StarterNever" xml:space="preserve"><value>Never played</value></data>
+  <data name="Smart.StarterForgotten" xml:space="preserve"><value>Forgotten favourites</value></data>
+  <data name="Smart.StarterShort" xml:space="preserve"><value>Short tunes</value></data>
+  <data name="Smart.NewName" xml:space="preserve"><value>New smart playlist</value></data>
+  <data name="Smart.NewTitle" xml:space="preserve"><value>New smart playlist</value></data>
+  <data name="Smart.EditTitle" xml:space="preserve"><value>Edit smart playlist</value></data>
+  <data name="Smart.Name" xml:space="preserve"><value>NAME</value></data>
+  <data name="Smart.Formats" xml:space="preserve"><value>FORMATS</value></data>
+  <data name="Smart.FormatsHint" xml:space="preserve"><value>None chosen: every format.</value></data>
+  <data name="Smart.Artist" xml:space="preserve"><value>ARTIST (PART OF THE NAME)</value></data>
+  <data name="Smart.Text" xml:space="preserve"><value>TEXT (TITLE, SAMPLES, MESSAGE)</value></data>
+  <data name="Smart.Rating" xml:space="preserve"><value>STARS</value></data>
+  <data name="Smart.RatingAny" xml:space="preserve"><value>Any</value></data>
+  <data name="Smart.FavouritesOnly" xml:space="preserve"><value>Favourites only</value></data>
+  <data name="Smart.Played" xml:space="preserve"><value>PLAYED</value></data>
+  <data name="Smart.PlayedAny" xml:space="preserve"><value>Any</value></data>
+  <data name="Smart.PlayedNever" xml:space="preserve"><value>Never</value></data>
+  <data name="Smart.PlayedNotRecently" xml:space="preserve"><value>Not lately</value></data>
+  <data name="Smart.Days" xml:space="preserve"><value>days</value></data>
+  <data name="Smart.Length" xml:space="preserve"><value>LENGTH</value></data>
+  <data name="Smart.LengthFrom" xml:space="preserve"><value>From</value></data>
+  <data name="Smart.LengthTo" xml:space="preserve"><value>to</value></data>
+  <data name="Smart.Minutes" xml:space="preserve"><value>minutes</value></data>
+  <data name="Smart.LengthHint" xml:space="preserve"><value>0 means no bound.</value></data>
+  <data name="Smart.Matches" xml:space="preserve"><value>{0} modules match</value></data>
+  <data name="Smart.MatchOne" xml:space="preserve"><value>1 module matches</value></data>
+  <data name="Smart.Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Batch.CancelEdit" xml:space="preserve"><value>Cancel</value></data>
 </root>

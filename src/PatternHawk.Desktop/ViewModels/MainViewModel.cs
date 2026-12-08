@@ -37,6 +37,8 @@ public interface IDialogService
 
     Task ShowBatchExportAsync(BatchExportViewModel export);
 
+    Task ShowSmartPlaylistEditorAsync(SmartPlaylistEditorViewModel editor);
+
     /// <summary>Opens the online search window, or brings it forward.</summary>
     void ShowOnline(OnlineViewModel online);
 }
@@ -57,6 +59,16 @@ public sealed record SampleRow(string Number, string Name);
 public sealed record FormatChip(string Format, int Count)
 {
     public string Label => $"{Format.ToUpperInvariant()}  {Count}";
+}
+
+/// <summary>A smart playlist in the side bar.</summary>
+public sealed partial class SmartListItem(SmartPlaylist playlist) : ObservableObject
+{
+    public SmartPlaylist Playlist { get; } = playlist;
+
+    public string Name => Playlist.Name;
+
+    [ObservableProperty] private bool _isAutoDj;
 }
 
 /// <summary>Translated text that follows language changes (the non-generic part, for XAML templates).</summary>
@@ -479,6 +491,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedLibraryViewChanged(LocalizedItem<LibraryView>? value)
     {
+        if (value is null) return; // a smart playlist was chosen instead
+        SelectedSmartList = null;
         SelectedTab = 1;
         IsDuplicatesView = value?.Value == LibraryView.Duplicates;
         _ = IsDuplicatesView ? ShowDuplicatesAsync() : RefreshLibraryAsync();
@@ -521,6 +535,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public async Task InitializeAsync()
     {
+        await LoadSmartListsAsync();
         await RefreshPlaylistAsync();
         SelectedLibraryView = LibraryViews[0];
         SelectedTab = 0;
@@ -685,6 +700,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private async Task OnTrackEnded()
     {
+        await _mediator.Send(new TopUpAutoDj());
         Report(await _mediator.Send(new PlayNext(FromTrackEnd: true)));
     }
 
@@ -692,7 +708,111 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private async Task OnTrackAdvanced(string path)
     {
         await _mediator.Send(new ConfirmAdvance(path));
+        await _mediator.Send(new TopUpAutoDj());
         await RefreshPlaylistAsync();
+    }
+
+    // ---------------- Smart playlists and Auto-DJ ----------------
+
+    public ObservableCollection<SmartListItem> SmartLists { get; } = [];
+
+    [ObservableProperty] private SmartListItem? _selectedSmartList;
+
+    /// <summary>The smart playlist Auto-DJ keeps the playlist filled from, or null when it is off.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAutoDjOn))]
+    private string? _autoDjName;
+
+    public bool IsAutoDjOn => AutoDjName is not null;
+
+    partial void OnSelectedSmartListChanged(SmartListItem? value)
+    {
+        if (value is null) return;
+        SelectedLibraryView = null;
+        IsDuplicatesView = false;
+        SelectedTab = 1;
+        _ = RefreshLibraryAsync();
+    }
+
+    /// <summary>Shows the saved smart playlists; on the first run, saves a starter set of three.</summary>
+    private async Task LoadSmartListsAsync()
+    {
+        var lists = await _mediator.Send(new GetSmartPlaylists());
+        if (lists is null)
+        {
+            lists =
+            [
+                SmartPlaylist.New(_loc.Get("Smart.StarterNever"), SmartRules.NeverPlayed),
+                SmartPlaylist.New(_loc.Get("Smart.StarterForgotten"), SmartRules.ForgottenFavourites),
+                SmartPlaylist.New(_loc.Get("Smart.StarterShort"), SmartRules.Short),
+            ];
+            await _mediator.Send(new SaveSmartPlaylists(lists));
+        }
+        var selected = SelectedSmartList?.Playlist.Id;
+        var autoDj = _settings.Current.AutoDj;
+        SmartLists.Clear();
+        foreach (var l in lists) SmartLists.Add(new SmartListItem(l) { IsAutoDj = l.Id == autoDj });
+        AutoDjName = lists.FirstOrDefault(l => l.Id == autoDj)?.Name;
+        if (selected is not null) SelectedSmartList = SmartLists.FirstOrDefault(l => l.Playlist.Id == selected);
+    }
+
+    [RelayCommand]
+    private Task NewSmartList() => EditSmartListAsync(null);
+
+    [RelayCommand]
+    private Task EditSmartList(SmartListItem? item) => item is null ? Task.CompletedTask : EditSmartListAsync(item.Playlist);
+
+    private async Task EditSmartListAsync(SmartPlaylist? existing)
+    {
+        var editor = new SmartPlaylistEditorViewModel(_mediator, existing, Formats.Select(f => f.Format));
+        await Dialogs.ShowSmartPlaylistEditorAsync(editor);
+        if (editor.Result is not { } saved) return;
+        await LoadSmartListsAsync();
+        SelectedSmartList = SmartLists.FirstOrDefault(l => l.Playlist.Id == saved.Id);
+        await RefreshLibraryAsync();
+    }
+
+    [RelayCommand]
+    private async Task DeleteSmartList(SmartListItem? item)
+    {
+        if (item is null) return;
+        if (ReferenceEquals(SelectedSmartList, item)) SelectedLibraryView = LibraryViews[0];
+        await _mediator.Send(new DeleteSmartPlaylist(item.Playlist.Id));
+        await LoadSmartListsAsync();
+        StatusMessage = _loc.Format("Smart.Deleted", item.Name);
+    }
+
+    [RelayCommand]
+    private async Task PlaySmartList(SmartListItem? item)
+    {
+        if (item is null) return;
+        var added = await _mediator.Send(new PlaySmartPlaylist(item.Playlist.Rules));
+        StatusMessage = added == 0 ? _loc.Format("Smart.Empty", item.Name) : null;
+        SelectedTab = 0;
+        await RefreshPlaylistAsync();
+    }
+
+    [RelayCommand]
+    private async Task StartAutoDj(SmartListItem? item)
+    {
+        if (item is null) return;
+        var added = await _mediator.Send(new PlaySmartPlaylist(item.Playlist.Rules, TopUpAutoDj.Batch));
+        if (added == 0)
+        {
+            StatusMessage = _loc.Format("Smart.Empty", item.Name);
+            return;
+        }
+        await _mediator.Send(new SetAutoDj(item.Playlist.Id));
+        await LoadSmartListsAsync();
+        SelectedTab = 0;
+        await RefreshPlaylistAsync();
+    }
+
+    [RelayCommand]
+    private async Task StopAutoDj()
+    {
+        await _mediator.Send(new SetAutoDj(null));
+        await LoadSmartListsAsync();
     }
 
     // ---------------- Global keys ----------------
@@ -1181,7 +1301,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         try
         {
             if (debounce) await Task.Delay(180, cts.Token);
-            var query = new LibraryQuery(SearchText, SelectedLibraryView?.Value ?? LibraryView.All, SelectedFormat?.Format, 2000);
+            var query = new LibraryQuery(SearchText, SelectedLibraryView?.Value ?? LibraryView.All, SelectedFormat?.Format, 2000,
+                SelectedSmartList?.Playlist.Rules);
             var items = await _mediator.Send(new SearchLibrary(query), cts.Token);
             if (cts.IsCancellationRequested) return;
             LibraryItems.Clear();

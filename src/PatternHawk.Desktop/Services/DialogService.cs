@@ -84,6 +84,8 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task ShowBatchExportAsync(BatchExportViewModel export) => new BatchExportWindow(export).ShowDialog(owner);
 
+    public Task ShowSmartPlaylistEditorAsync(SmartPlaylistEditorViewModel editor) => new SmartPlaylistWindow(editor).ShowDialog(owner);
+
     private OnlineWindow? _online;
 
     public void ShowOnline(OnlineViewModel online)
