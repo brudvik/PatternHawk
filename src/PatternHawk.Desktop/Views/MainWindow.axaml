@@ -423,7 +423,7 @@
                             ScrollText="{Binding ScrollText}" IsVisible="{Binding SceneBehind}" />
               <c:PatternView x:Name="Pattern" Pattern="{Binding Pattern}" CurrentRow="{Binding CurrentRow}" Levels="{Binding ChannelLevels}"
                              Frame="{Binding Frame}" MutedChannels="{Binding MutedChannels}" SceneBehind="{Binding SceneBehind}"
-                             EmptyText="{l:Tr Pattern.Empty}" ChannelLabel="{l:Tr Pattern.Channel}" MutedLabel="{l:Tr Pattern.Muted}" />
+                             EmptyText="{Binding PatternEmptyText}" ChannelLabel="{l:Tr Pattern.Channel}" MutedLabel="{l:Tr Pattern.Muted}" />
               <!-- Empty state: the hawk, above the drawn hint text -->
               <Image Source="{StaticResource LogoMark}" IsVisible="{Binding !HasModule}" IsHitTestVisible="False"
                      MaxHeight="200" MaxWidth="320" Margin="40" Opacity="0.85"

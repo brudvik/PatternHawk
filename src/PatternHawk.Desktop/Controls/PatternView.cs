@@ -121,7 +121,9 @@ public sealed class PatternView : Control
         if (pattern is null || pattern.Channels == 0)
         {
             var hint = Text(EmptyText, Palette.Muted, Palette.Sans);
-            ctx.DrawText(hint, new Point((bounds.Width - hint.Width) / 2, bounds.Height * 0.72));
+            hint.MaxTextWidth = Math.Max(40, Math.Min(520, bounds.Width - Pad * 4));
+            hint.TextAlignment = TextAlignment.Center;
+            ctx.DrawText(hint, new Point((bounds.Width - hint.MaxTextWidth) / 2, bounds.Height * 0.72));
             return;
         }
 

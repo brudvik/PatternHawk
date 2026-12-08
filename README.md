@@ -16,7 +16,8 @@
 
 <p align="center">
   <b>A modern player for tracker music.</b><br>
-  MOD, S3M, XM, IT, MPTM, AHX, HVL and everything else libopenmpt understands, with a live pattern view,
+  MOD, S3M, XM, IT, MPTM, AHX, HVL and everything else libopenmpt understands — and game music (NSF, SPC, VGM ...) —
+  with a live pattern view,
   instant library search, a mini player — and a demoscene that plays along.<br>
   Think Winamp, rebuilt for the pattern view generation.
 </p>
@@ -131,6 +132,9 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 - Resampling: none, linear, cubic or sinc; Amiga filter emulation; stereo separation; loop
 - libopenmpt for MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and about sixty more formats
 - AHX and HVL played by PatternHawk's own C# port of the HivelyTracker replayer, bit-exact with the original
+- Game music through Game_Music_Emu (libgme): NSF and NSFE (NES), SPC (SNES), VGM and VGZ (Mega Drive, Master
+  System and more), GBS (Game Boy), GYM, HES (PC Engine), KSS (MSX), AY (Spectrum, Amstrad) and SAP (Atari);
+  every track of a multi-track file is a subsong
 - Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the
   library or playlist, tagged with title, artist and song message and with the logo as cover; or a whole playlist,
   library view or folder at once
@@ -197,12 +201,14 @@ Requires the .NET 10 SDK.
 ```powershell
 ./build/fetch-native.ps1          # Windows: downloads libopenmpt into native/
 ./build/fetch-lame.ps1            # Windows: builds the LAME MP3 encoder from source (needs the C++ build tools)
+./build/fetch-gme.ps1             # Windows: builds libgme (game music) from source, the same way
 dotnet test
 dotnet run --project src/PatternHawk.Desktop
 ```
 
-Linux: `sudo apt install libopenmpt0 libmp3lame0` (or your distro's packages). macOS: `brew install libopenmpt lame`.
-Without LAME everything works except MP3 export, which is then not offered.
+Linux: `sudo apt install libopenmpt0 libmp3lame0 libgme0` (or your distro's packages). macOS:
+`brew install libopenmpt lame game-music-emu`. Without LAME everything works except MP3 export, which is then not
+offered; without libgme the game music formats are not offered.
 SDL3 comes with the ppy.SDL3-CS package for every platform.
 
 `PATTERNHAWK_DATA` overrides the data folder (default: `%LOCALAPPDATA%\PatternHawk`,

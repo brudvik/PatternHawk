@@ -631,7 +631,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         var duration = snap.Module.Duration.TotalSeconds;
         Progress = duration > 0 ? Math.Clamp(pos.Time.TotalSeconds / duration, 0, 1) : 0;
-        PositionDetail = _loc.Format("Position.Detail", pos.Order, pos.Pattern, pos.Row, pos.Speed, pos.Tempo);
+        // Game music has no orders, patterns or rows: its line names the machine instead.
+        PositionDetail = snap.Module.Orders > 0
+            ? _loc.Format("Position.Detail", pos.Order, pos.Pattern, pos.Row, pos.Speed, pos.Tempo)
+            : _loc.Format("Position.NoPatterns", snap.Module.Tracker.ToUpperInvariant(), snap.Module.Channels);
 
         var n = _engine.ReadScope(_scopeBuffer);
         if (n < _scopeBuffer.Length) Array.Clear(_scopeBuffer, n, _scopeBuffer.Length - n);
@@ -658,6 +661,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ = LoadCurrentRatingAsync(m is null ? null : snap.FilePath);
         SubsongText = m is null ? "" : $"{m.Subsong + 1} / {m.Subsongs}";
         ScrollText = BuildScrollText(m);
+        PatternEmptyText = m is { Orders: 0 } ? _loc.Format("Pattern.NoPatterns", m.Tracker) : _loc.Get("Pattern.Empty");
         if (m is null)
         {
             InfoRows.Clear();
@@ -772,6 +776,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private async Task EditSmartListAsync(SmartPlaylist? existing)
     {
+        if (Dialogs is null) return;
         var editor = new SmartPlaylistEditorViewModel(_mediator, existing, Formats.Select(f => f.Format));
         await Dialogs.ShowSmartPlaylistEditorAsync(editor);
         if (editor.Result is not { } saved) return;
@@ -1124,13 +1129,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ExportFolder()
     {
-        if (await Dialogs.PickFolderAsync(_loc.Get("Library.ExportFolder")) is not { } folder) return;
+        if (Dialogs is null || await Dialogs.PickFolderAsync(_loc.Get("Library.ExportFolder")) is not { } folder) return;
         var files = await Task.Run(() => _modules.Expand(folder).ToList());
         await ExportManyAsync(files, "Batch.FromFolder", Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar)));
     }
 
     private async Task ExportManyAsync(IReadOnlyList<string> files, string descriptionKey, string? where = null)
     {
+        if (Dialogs is null) return;
         if (files.Count == 0)
         {
             StatusMessage = _loc.Get("Batch.Nothing");
@@ -1249,6 +1255,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         await _mediator.Send(new QueueNext());
         if (IsRadioOn) _ = TopUpRadioAsync();
     }
+
+    /// <summary>The text in the pattern view when there is no pattern: a hint, or why game music has none.</summary>
+    [ObservableProperty] private string _patternEmptyText = Loc.Instance.Get("Pattern.Empty");
 
     // ---------------- Waveform ----------------
 

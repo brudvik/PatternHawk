@@ -44,6 +44,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The seek bar shows the module's waveform: the part played in amber, the rest dimmed, so quiet intros, breaks and
   the loud parts are easy to find and jump to. It is rendered in the background when a module starts (quickly, at
   a low sample rate) and follows the length limit and loop setting. The mini player keeps its thin bar.
+- Game music: NSF and NSFE (NES), SPC (SNES), VGM and VGZ (Mega Drive, Master System and more), GBS (Game Boy), GYM,
+  HES (PC Engine), KSS (MSX), AY (Spectrum, Amstrad) and SAP (Atari) play, join the library and export like modules,
+  through Game_Music_Emu (libgme, LGPL), loaded as a separate library: on Windows libgme 0.6.6 built from the
+  official source by the new `build/fetch-gme.ps1` (with the LGPL Nuked YM2612 core), on Linux and macOS taken from
+  the system (`libgme0`, `brew install game-music-emu`) and bundled in the release packages. Each track of a
+  multi-track file is a subsong. A track ends after the length its file gives (or 2½ minutes) with an 8-second fade;
+  with Loop on it plays on to the length limit. Instead of patterns the view names the machine and its voices, and
+  voices can be muted. libgme is listed in About with its licence.
 
 ### Changed
 

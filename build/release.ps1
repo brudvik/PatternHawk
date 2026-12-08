@@ -39,6 +39,9 @@ if ($Rid -like 'win-*' -and -not (Test-Path (Join-Path $root "native/runtimes/$R
 if ($Rid -like 'win-*' -and -not (Test-Path (Join-Path $root "native/runtimes/$Rid/native/libmp3lame.dll"))) {
     & (Join-Path $PSScriptRoot 'fetch-lame.ps1') -Rids $Rid
 }
+if ($Rid -like 'win-*' -and -not (Test-Path (Join-Path $root "native/runtimes/$Rid/native/libgme.dll"))) {
+    & (Join-Path $PSScriptRoot 'fetch-gme.ps1') -Rids $Rid
+}
 
 $feedArg = if ($UpdateFeed) { "-p:PatternHawkUpdateFeed=$UpdateFeed" } else { $null }
 dotnet publish src/PatternHawk.Desktop -c Release -r $Rid --self-contained true $feedArg `
@@ -54,6 +57,10 @@ if ($Rid -like 'linux-*') {
     $lame = @('/usr/lib/x86_64-linux-gnu/libmp3lame.so.0', '/usr/lib/aarch64-linux-gnu/libmp3lame.so.0', '/usr/lib64/libmp3lame.so.0', '/usr/lib/libmp3lame.so.0') |
         Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($lame) { Copy-Item (Resolve-Path $lame) (Join-Path $publish 'libmp3lame.so.0') } else { Write-Warning 'libmp3lame not found: MP3 export needs apt install libmp3lame0.' }
+    # libgme for game music; without it those formats are not offered.
+    $gme = @('/usr/lib/x86_64-linux-gnu/libgme.so.0', '/usr/lib/aarch64-linux-gnu/libgme.so.0', '/usr/lib64/libgme.so.0', '/usr/lib/libgme.so.0') |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($gme) { Copy-Item (Resolve-Path $gme) (Join-Path $publish 'libgme.so.0') } else { Write-Warning 'libgme not found: game music needs apt install libgme0.' }
 }
 if ($Rid -like 'osx-*') {
     $dylib = @('/opt/homebrew/lib/libopenmpt.0.dylib', '/usr/local/lib/libopenmpt.0.dylib') | Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -64,6 +71,8 @@ if ($Rid -like 'osx-*') {
     $lame = @('/opt/homebrew/lib/libmp3lame.0.dylib', '/usr/local/lib/libmp3lame.0.dylib') | Where-Object { Test-Path $_ } | Select-Object -First 1
     # The app loads it by path, so its install name and signature stay as Homebrew made them.
     if ($lame) { Copy-Item $lame (Join-Path $publish 'libmp3lame.0.dylib') } else { Write-Warning 'libmp3lame not found: MP3 export needs brew install lame.' }
+    $gme = @('/opt/homebrew/lib/libgme.0.dylib', '/usr/local/lib/libgme.0.dylib') | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($gme) { Copy-Item $gme (Join-Path $publish 'libgme.0.dylib') } else { Write-Warning 'libgme not found: game music needs brew install game-music-emu.' }
 }
 
 $exe = if ($Rid -like 'win-*') { 'PatternHawk.exe' } else { 'PatternHawk' }

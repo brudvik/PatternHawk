@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/PatternHawk.Application/PatternHawk.Application.csproj" />
     <Project Path="src/PatternHawk.Audio/PatternHawk.Audio.csproj" />
+    <Project Path="src/PatternHawk.Decoding.Gme/PatternHawk.Decoding.Gme.csproj" />
     <Project Path="src/PatternHawk.Decoding.Hively/PatternHawk.Decoding.Hively.csproj" />
     <Project Path="src/PatternHawk.Decoding.OpenMpt/PatternHawk.Decoding.OpenMpt.csproj" />
     <Project Path="src/PatternHawk.Desktop/PatternHawk.Desktop.csproj" />

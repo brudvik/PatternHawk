@@ -9,6 +9,7 @@ using PatternHawk.Application.Decoding;
 using PatternHawk.Application.Playback;
 using PatternHawk.Audio;
 using PatternHawk.Audio.Sdl;
+using PatternHawk.Decoding.Gme;
 using PatternHawk.Decoding.Hively;
 using PatternHawk.Decoding.OpenMpt;
 using PatternHawk.Desktop.Localization;
@@ -77,6 +78,7 @@ public sealed class App : Avalonia.Application
 
         services.AddSingleton<IModuleDecoderFactory, HivelyDecoderFactory>();
         services.AddSingleton<IModuleDecoderFactory, OpenMptDecoderFactory>();
+        services.AddSingleton<IModuleDecoderFactory, GmeDecoderFactory>();
         services.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(CreateSink()));
 
         services.AddSingleton<UpdateService>();

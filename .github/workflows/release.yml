@@ -47,12 +47,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
-      - name: Native libopenmpt and LAME (Linux)
+      - name: Native libopenmpt, LAME and libgme (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libopenmpt0 libmp3lame0
-      - name: Native libopenmpt and LAME (macOS)
+        run: sudo apt-get update && sudo apt-get install -y libopenmpt0 libmp3lame0 libgme0
+      - name: Native libopenmpt, LAME and libgme (macOS)
         if: runner.os == 'macOS'
-        run: brew install libopenmpt lame dylibbundler
+        run: brew install libopenmpt lame game-music-emu dylibbundler
       - name: Version
         id: v
         shell: pwsh

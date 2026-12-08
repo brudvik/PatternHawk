@@ -74,6 +74,7 @@ public sealed partial class AboutViewModel : ObservableObject
         new(".NET", "MIT", "https://dot.net", "dotnet"),
         new("mpg123", "LGPL-2.1", "https://mpg123.de", "mpg123"),
         new("LAME", "LGPL-2.0-or-later", "https://lame.sourceforge.io", "LAME"),
+        new("Game_Music_Emu (libgme)", "LGPL-2.1-or-later", "https://github.com/libgme/game-music-emu", "libgme"),
         new("libogg", "BSD-3-Clause", "https://xiph.org/ogg/", "libogg"),
         new("libvorbis", "BSD-3-Clause", "https://xiph.org/vorbis/", "libvorbis"),
         new("zlib", "Zlib", "https://zlib.net", "zlib"),

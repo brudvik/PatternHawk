@@ -53,7 +53,7 @@
   <data name="Nav.MostPlayed" xml:space="preserve"><value>Mest spilt</value></data>
   <data name="Nav.Formats" xml:space="preserve"><value>FORMATER</value></data>
   <data name="Nav.AllFormats" xml:space="preserve"><value>Alle</value></data>
-  <data name="Nav.FormatsHint" xml:space="preserve"><value>MOD · S3M · XM · IT · MPTM · 669 · MTM · MED · OKT · AHX · HVL og mange flere.</value></data>
+  <data name="Nav.FormatsHint" xml:space="preserve"><value>MOD · S3M · XM · IT · MPTM · MED · AHX · HVL, spillmusikk som NSF · SPC · VGM og mange flere.</value></data>
   <data name="NowPlaying.Label" xml:space="preserve"><value>SPILLES NÅ</value></data>
   <data name="NowPlaying.Hint" xml:space="preserve"><value>Slipp MOD-, S3M-, XM-, IT-, AHX- eller HVL-filer her</value></data>
   <data name="Pattern.Empty" xml:space="preserve"><value>Slipp en modul her, eller åpne en fra biblioteket.</value></data>
@@ -352,4 +352,6 @@
   <data name="Radio.Channel.s3m" xml:space="preserve"><value>Scream Tracker 3 (S3M)</value></data>
   <data name="Radio.Channel.octamed" xml:space="preserve"><value>OctaMED (MED)</value></data>
   <data name="Radio.Channel.ahx" xml:space="preserve"><value>AHX og HivelyTracker</value></data>
+  <data name="Position.NoPatterns" xml:space="preserve"><value>{0} · {1} STEMMER</value></data>
+  <data name="Pattern.NoPatterns" xml:space="preserve"><value>{0}-musikk: spilles av en emulator av maskinens lydbrikker, så det er ingen patterns å vise.</value></data>
 </root>
