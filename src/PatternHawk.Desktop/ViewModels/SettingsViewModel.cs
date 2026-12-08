@@ -166,18 +166,30 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (int.TryParse(minutes, out var value)) MaxLengthMinutes = Math.Max(0, value);
     }
 
+    // One apply at a time: each compares the options before and after it, and two that overlapped could both see
+    // the change already made, so neither would say the length rules changed.
+    private readonly SemaphoreSlim _applyRender = new(1, 1);
+
     /// <summary>Applies the render choices; done when they are saved and in use.</summary>
     public async Task ApplyRenderAsync()
     {
-        var before = _settings.Current.Render;
-        await _mediator.Send(new ApplyRenderOptions(new RenderOptions(
-            SelectedInterpolation?.Value ?? InterpolationMode.Sinc,
-            StereoSeparation,
-            AmigaFilter ? DecoderAmigaFilter.Auto : DecoderAmigaFilter.Off,
-            LoopModule,
-            TimeSpan.FromMinutes(MaxLengthMinutes))));
-        var after = _settings.Current.Render;
-        if (before.Loop != after.Loop || before.MaxLength != after.MaxLength) LengthRulesChanged?.Invoke(this, EventArgs.Empty);
+        await _applyRender.WaitAsync();
+        try
+        {
+            var before = _settings.Current.Render;
+            await _mediator.Send(new ApplyRenderOptions(new RenderOptions(
+                SelectedInterpolation?.Value ?? InterpolationMode.Sinc,
+                StereoSeparation,
+                AmigaFilter ? DecoderAmigaFilter.Auto : DecoderAmigaFilter.Off,
+                LoopModule,
+                TimeSpan.FromMinutes(MaxLengthMinutes))));
+            var after = _settings.Current.Render;
+            if (before.Loop != after.Loop || before.MaxLength != after.MaxLength) LengthRulesChanged?.Invoke(this, EventArgs.Empty);
+        }
+        finally
+        {
+            _applyRender.Release();
+        }
     }
 
     // ---------------- Transition ----------------
