@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Commodore 64 SID tunes (.sid, PSID and RSID) play next to the modules and game music. Each song in a file is a
+  subsong, each SID voice a channel that can be muted, and tunes for two, three or four SIDs play in stereo.
+  PatternHawk plays them on its own cycle-exact C64 (6510 CPU, CIA timers, VIC-II raster and bad lines), so tunes
+  that run their own interrupts, sample players and raster tricks (RSID) work, not only the classic ones. The SID
+  chip is ported from cRSID by Hermit, with a new mixer that makes $D418 sample playback and 8580 tunes sound as
+  they should. Compared with sidplayfp on 45 hard tunes from HVSC, all but one play the same notes.
+- Song lengths for SID tunes come from HVSC's Songlengths.md5 when it lies next to the tunes (as in an unpacked
+  HVSC) or in PatternHawk's data folder; other tunes play three minutes and fade.
+- Open files offers every format PatternHawk plays, game music and SID included, and the hint in an empty player
+  names them.
+
 ### Accessibility
 
 - The context menus of the playlist, the library and the smart playlists open from the keyboard too: Shift+F10 or

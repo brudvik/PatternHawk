@@ -55,7 +55,7 @@
   <data name="Nav.AllFormats" xml:space="preserve"><value>All</value></data>
   <data name="Nav.FormatsHint" xml:space="preserve"><value>MOD · S3M · XM · IT · MPTM · MED · AHX · HVL, game music like NSF · SPC · VGM and many more.</value></data>
   <data name="NowPlaying.Label" xml:space="preserve"><value>NOW PLAYING</value></data>
-  <data name="NowPlaying.Hint" xml:space="preserve"><value>Drop MOD, S3M, XM, IT, AHX or HVL files here</value></data>
+  <data name="NowPlaying.Hint" xml:space="preserve"><value>Drop modules, game music or SID files here</value></data>
   <data name="Pattern.Empty" xml:space="preserve"><value>Drop a module here, or open one from the library.</value></data>
   <data name="Pattern.Channel" xml:space="preserve"><value>CH</value></data>
   <data name="Pattern.Muted" xml:space="preserve"><value>MUTED</value></data>
@@ -114,6 +114,7 @@
   <data name="Third.libvorbis" xml:space="preserve"><value>Vorbis decoding inside libopenmpt (Windows build)</value></data>
   <data name="Third.zlib" xml:space="preserve"><value>Compression inside libopenmpt (Windows build)</value></data>
   <data name="Third.HivelyTracker" xml:space="preserve"><value>AHX and HVL replayer, ported to C#</value></data>
+  <data name="Third.cRSID" xml:space="preserve"><value>SID chip emulation for C64 music, ported to C# and adapted by PatternHawk (new mixer, cycle-exact C64)</value></data>
   <data name="Third.SDL3" xml:space="preserve"><value>Sound output</value></data>
   <data name="Third.SDL3-CS" xml:space="preserve"><value>Ships the SDL3 library</value></data>
   <data name="Third.Avalonia" xml:space="preserve"><value>User interface</value></data>

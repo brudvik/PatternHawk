@@ -1,0 +1,34 @@
+PatternHawk's SID chip emulation is ported from cRSID 1.4 (lightweight RealSID player) by Hermit
+(Mihaly Horvath), https://csdb.dk/release/?id=248030
+
+cRSID licence, as stated in its source (libcRSID.c) and README:
+
+  License: WTF - do what the fuck you want with the code, but please mention me as the original author
+
+What comes from cRSID (Hermit's work, ported to C#):
+- SidChip.cs: the envelope generator (cRSID_emulateADSRs), the oversampled waveform generator
+  (cRSID_emulateHQwaves, HQcombinedWF) and the filter (from cRSID_emulateSIDoutputStage). These parts are
+  marked "From cRSID" in the source. cRSID's $D418 digi handling in that function is replaced (see below).
+- SidTables.cs: all tables (combined waveforms, the 6581 envelope DAC, the filter cutoff and resonance curves),
+  converted from SIDwaves.h and SIDfilter.h.
+- C64Machine.cs: the idea of replacing the Commodore ROMs with a few small routines and RTS (cRSID's
+  cRSID_setROMcontent); the routines themselves are written for PatternHawk.
+
+What PatternHawk adds and changes (PatternHawk's own code, MIT licence, marked "PatternHawk:" in SidChip.cs,
+whose header describes each change, why it was made and what it measured):
+- clocking the SID by the machine's cycle counter, catching up on every register write and sample;
+- a new mixer and volume model in place of cRSID's $D418 handling: the volume multiplies the mix at every
+  oversampling step together with a mixer DC offset per chip model, and the filter outputs are weighted by
+  volume x mode bits over the sample; this made 8-bit digis and 8580 tunes match reference renders;
+- a 16 Hz high-pass at the output (the C64's output capacitor), removing the DC that cRSID leaves;
+- muting voices; filter coefficients scaled to the output rate;
+- the C64 around the SID: a cycle-exact 6510 CPU (Cpu6510.cs), the CIA 6526 (Cia6526.cs), the VIC-II raster and
+  bad-line timing (VicII.cs), the memory map (C64Machine.cs), the SID file reader (SidTune.cs), the PSID driver
+  and player (SidPlayer.cs) and the decoder (SidDecoder.cs). cRSID's own CPU, CIA and VIC code is not used.
+
+Reusing this code:
+The SID chip emulation (SidChip.cs, SidTables.cs) is a joint work: Hermit's cRSID code as ported and changed by
+PatternHawk. Anyone reusing it should credit both: "based on cRSID by Hermit (Mihaly Horvath) and PatternHawk's
+C# port". PatternHawk's part is Copyright (c) 2026 Kjell Arne Brudvik under the MIT licence (see LICENSE in the
+repository root); Hermit's part stays under the cRSID licence quoted above. The other files in this folder are
+PatternHawk's own, under the MIT licence only.

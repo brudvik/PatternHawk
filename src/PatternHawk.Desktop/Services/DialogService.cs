@@ -6,12 +6,15 @@ using PatternHawk.Desktop.Views;
 
 namespace PatternHawk.Desktop.Services;
 
-public sealed class DialogService(Window owner) : IDialogService
+/// <param name="owner">The window dialogs belong to.</param>
+/// <param name="extensions">Every extension the decoders play (libopenmpt, HivelyTracker, libgme, SID).</param>
+public sealed class DialogService(Window owner, IEnumerable<string> extensions) : IDialogService
 {
-    private static readonly string[] ModulePatterns =
+    // Amiga-style prefixes, archives and playlists come on top of what the decoders list.
+    private readonly string[] _modulePatterns =
     [
-        "*.mod", "*.s3m", "*.xm", "*.it", "*.mptm", "*.ahx", "*.hvl", "*.669", "*.mtm", "*.stm", "*.ult",
-        "*.med", "*.okt", "*.far", "*.dbm", "*.mo3", "*.umx", "*.zip", "mod.*", "ahx.*", "*.m3u", "*.m3u8",
+        .. extensions.Select(e => "*." + e).Order(StringComparer.Ordinal),
+        "*.zip", "mod.*", "ahx.*", "*.m3u", "*.m3u8",
     ];
 
     private static readonly string[] PlaylistPatterns = ["*.m3u", "*.m3u8"];
@@ -65,7 +68,7 @@ public sealed class DialogService(Window owner) : IDialogService
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType(loc.Get("Dialog.ModuleFiles")) { Patterns = ModulePatterns },
+                new FilePickerFileType(loc.Get("Dialog.ModuleFiles")) { Patterns = _modulePatterns },
                 new FilePickerFileType(loc.Get("Dialog.AllFiles")) { Patterns = ["*"] },
             ],
         });

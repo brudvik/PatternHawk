@@ -52,7 +52,7 @@ public sealed class DecoderRegistry
             if (!factory.CanDecode(header, format)) continue;
             try
             {
-                return factory.Open(file.Data, file.ModuleName);
+                return factory.Open(file);
             }
             catch (ModuleLoadException ex)
             {

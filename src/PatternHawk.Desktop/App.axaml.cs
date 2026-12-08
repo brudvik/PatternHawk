@@ -12,11 +12,13 @@ using PatternHawk.Audio.Sdl;
 using PatternHawk.Decoding.Gme;
 using PatternHawk.Decoding.Hively;
 using PatternHawk.Decoding.OpenMpt;
+using PatternHawk.Decoding.Sid;
 using PatternHawk.Desktop.Localization;
 using PatternHawk.Desktop.Services;
 using PatternHawk.Desktop.ViewModels;
 using PatternHawk.Desktop.Views;
 using PatternHawk.Infrastructure;
+using PatternHawk.Infrastructure.Storage;
 
 namespace PatternHawk.Desktop;
 
@@ -45,7 +47,7 @@ public sealed class App : Avalonia.Application
 
             var vm = _services.GetRequiredService<MainViewModel>();
             var window = new MainWindow { DataContext = vm };
-            vm.Dialogs = new DialogService(window);
+            vm.Dialogs = new DialogService(window, _services.GetRequiredService<DecoderRegistry>().Extensions);
             desktop.MainWindow = window;
             // An exception on the UI thread is written down and the player goes on, rather than vanishing.
             Dispatcher.UIThread.UnhandledException += (_, e) =>
@@ -79,6 +81,12 @@ public sealed class App : Avalonia.Application
         services.AddSingleton<IModuleDecoderFactory, HivelyDecoderFactory>();
         services.AddSingleton<IModuleDecoderFactory, OpenMptDecoderFactory>();
         services.AddSingleton<IModuleDecoderFactory, GmeDecoderFactory>();
+        services.AddSingleton<IModuleDecoderFactory>(sp =>
+        {
+            // HVSC's Songlengths.md5 is found next to the tunes; a copy in the app's data folder serves the rest.
+            SidDecoderFactory.SongLengthFolders.Add(sp.GetRequiredService<AppPaths>().Root);
+            return new SidDecoderFactory();
+        });
         services.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(CreateSink()));
 
         services.AddSingleton<UpdateService>();

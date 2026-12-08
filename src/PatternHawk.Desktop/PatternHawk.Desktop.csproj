@@ -55,6 +55,7 @@
     <ProjectReference Include="..\PatternHawk.Decoding.OpenMpt\PatternHawk.Decoding.OpenMpt.csproj" />
     <ProjectReference Include="..\PatternHawk.Decoding.Hively\PatternHawk.Decoding.Hively.csproj" />
     <ProjectReference Include="..\PatternHawk.Decoding.Gme\PatternHawk.Decoding.Gme.csproj" />
+    <ProjectReference Include="..\PatternHawk.Decoding.Sid\PatternHawk.Decoding.Sid.csproj" />
     <ProjectReference Include="..\PatternHawk.Infrastructure\PatternHawk.Infrastructure.csproj" />
   </ItemGroup>
 

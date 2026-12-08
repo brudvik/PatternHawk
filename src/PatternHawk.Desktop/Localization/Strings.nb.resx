@@ -55,7 +55,7 @@
   <data name="Nav.AllFormats" xml:space="preserve"><value>Alle</value></data>
   <data name="Nav.FormatsHint" xml:space="preserve"><value>MOD · S3M · XM · IT · MPTM · MED · AHX · HVL, spillmusikk som NSF · SPC · VGM og mange flere.</value></data>
   <data name="NowPlaying.Label" xml:space="preserve"><value>SPILLES NÅ</value></data>
-  <data name="NowPlaying.Hint" xml:space="preserve"><value>Slipp MOD-, S3M-, XM-, IT-, AHX- eller HVL-filer her</value></data>
+  <data name="NowPlaying.Hint" xml:space="preserve"><value>Slipp moduler, spillmusikk eller SID-filer her</value></data>
   <data name="Pattern.Empty" xml:space="preserve"><value>Slipp en modul her, eller åpne en fra biblioteket.</value></data>
   <data name="Pattern.Channel" xml:space="preserve"><value>KAN</value></data>
   <data name="Pattern.Muted" xml:space="preserve"><value>DEMPET</value></data>
@@ -114,6 +114,7 @@
   <data name="Third.libvorbis" xml:space="preserve"><value>Vorbis-dekoding i libopenmpt (Windows-utgaven)</value></data>
   <data name="Third.zlib" xml:space="preserve"><value>Komprimering i libopenmpt (Windows-utgaven)</value></data>
   <data name="Third.HivelyTracker" xml:space="preserve"><value>Avspiller for AHX og HVL, portert til C#</value></data>
+  <data name="Third.cRSID" xml:space="preserve"><value>SID-brikke for C64-musikk, portert til C# og tilpasset av PatternHawk (ny mikser, syklusnøyaktig C64)</value></data>
   <data name="Third.SDL3" xml:space="preserve"><value>Lydutgang</value></data>
   <data name="Third.SDL3-CS" xml:space="preserve"><value>Leverer SDL3-biblioteket</value></data>
   <data name="Third.Avalonia" xml:space="preserve"><value>Brukergrensesnitt</value></data>

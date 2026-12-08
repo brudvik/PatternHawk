@@ -178,6 +178,9 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 - Game music through Game_Music_Emu (libgme): NSF and NSFE (NES), SPC (SNES), VGM and VGZ (Mega Drive, Master
   System and more), GBS (Game Boy), GYM, HES (PC Engine), KSS (MSX), AY (Spectrum, Amstrad) and SAP (Atari);
   every track of a multi-track file is a subsong
+- Commodore 64 SID tunes (PSID and RSID, up to four SIDs in stereo) on PatternHawk's own cycle-exact C64, with the
+  SID chip ported from Hermit's cRSID and adapted (a new mixer for $D418 digis and the 8580); song lengths from
+  HVSC's Songlengths.md5 when it is found next to the tunes or in the app's data folder
 - Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the
   library or playlist, tagged with title, artist and song message and with the logo as cover; or a whole playlist,
   library view or folder at once, optionally with every track of a game music file as its own file
@@ -227,6 +230,7 @@ src/
   PatternHawk.Decoding.OpenMpt  libopenmpt via P/Invoke (MOD/S3M/XM/IT and ~60 more formats)
   PatternHawk.Decoding.Hively   C# port of the HivelyTracker replayer (AHX, HVL), bit-exact with the C original
   PatternHawk.Decoding.Gme      Game_Music_Emu (libgme) via function pointers: NSF, SPC, VGM, GBS and more
+  PatternHawk.Decoding.Sid      C64 SID tunes: cycle-exact 6510, CIA, VIC-II timing, SID chip from cRSID (adapted)
   PatternHawk.Infrastructure    SQLite library, zip-aware file reader, JSON playlist/settings, online catalogs
                                 (Modland, The Mod Archive), FLAC/WAV writers and the LAME MP3 encoder
   PatternHawk.Desktop           Avalonia 12 UI (MVVM), Velopack bootstrap
@@ -237,7 +241,7 @@ User actions are commands and queries sent through the mediator. Realtime data (
 scope) deliberately bypasses it: the audio thread publishes an immutable `PlaybackSnapshot`, timed to
 when its audio is actually heard, and the UI reads it each frame.
 
-Decoders are chosen by priority and header probe: HivelyTracker (100), then libgme (50), then libopenmpt (10).
+Decoders are chosen by priority and header probe: HivelyTracker (100), SID (60), libgme (50), then libopenmpt (10).
 LAME and libgme are loaded at run time when present, so the app runs without them, only without MP3 export or
 game music.
 
@@ -334,5 +338,6 @@ PatternHawk is © 2026 Kjell Arne Brudvik (kjell.arne@brudvik.org), released und
 The third-party licence texts are in `src/PatternHawk.Desktop/Licenses`. They are shown in the app's About
 dialog and shipped in the `licenses` folder next to the program: libopenmpt (BSD-3-Clause, with mpg123 LGPL-2.1,
 libogg, libvorbis and zlib in the Windows build), HivelyTracker replayer (BSD-3-Clause, Pete Gordon),
+cRSID by Hermit (its licence asks to credit him; PatternHawk's port and changes are MIT),
 SDL 3 (zlib), SDL3-CS, Avalonia, SkiaSharp, HarfBuzzSharp, .NET Community Toolkit, Mediator, Microsoft.Data.Sqlite,
 Velopack and .NET (MIT), SQLitePCLRaw (Apache-2.0), SQLite (public domain) and the Inter typeface (OFL-1.1).

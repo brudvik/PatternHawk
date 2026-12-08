@@ -141,6 +141,13 @@ public interface IModuleDecoderFactory
 
     /// <exception cref="ModuleLoadException">The data is not a module this factory can play.</exception>
     IModuleDecoder Open(ReadOnlyMemory<byte> data, string fileName);
+
+    /// <summary>
+    /// Opens a file knowing where it came from, for decoders that look for files next to it (such as the SID song
+    /// length database). By default the same as <see cref="Open(ReadOnlyMemory{byte}, string)"/>.
+    /// </summary>
+    /// <exception cref="ModuleLoadException">The data is not a module this factory can play.</exception>
+    IModuleDecoder Open(PatternHawk.Application.Abstractions.ModuleFile file) => Open(file.Data, file.ModuleName);
 }
 
 public sealed class ModuleLoadException(string message, Exception? inner = null) : Exception(message, inner);
