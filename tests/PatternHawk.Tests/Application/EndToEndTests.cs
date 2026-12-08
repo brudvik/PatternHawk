@@ -374,6 +374,34 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task A_waveform_covers_the_module_and_follows_the_length_limit()
+    {
+        var path = Path.Combine(Music, "first.mod");
+        var wave = await _mediator.Send(new GetWaveform(path, 100));
+        Assert.NotNull(wave);
+        Assert.Equal(100, wave.Peaks.Length);
+        Assert.Equal(1f, wave.Peaks.Max(), 3);
+        Assert.All(wave.Peaks, p => Assert.InRange(p, 0f, 1f));
+        Assert.InRange(wave.Length.TotalSeconds, 7.0, 9.5); // one pass of the 8-second test module
+
+        await _mediator.Send(new ApplyRenderOptions(new RenderOptions(Loop: true, MaxLength: TimeSpan.FromSeconds(20))));
+        var looped = await _mediator.Send(new GetWaveform(path, 100));
+        Assert.InRange(looped!.Length.TotalSeconds, 19.9, 20.1); // looped up to the limit
+
+        Assert.Null(await _mediator.Send(new GetWaveform(Path.Combine(Music, "readme.txt"))));
+    }
+
+    [Fact]
+    public void Waveform_buckets_take_the_peak_and_lift_quiet_parts()
+    {
+        float[] blocks = [0.1f, 0.2f, 0.8f, 0.4f, 0f, 0f];
+        var shape = GetWaveformHandler.Shape(blocks, 3);
+        Assert.Equal([MathF.Sqrt(0.25f), 1f, 0f], shape);
+        Assert.Equal(6, GetWaveformHandler.Shape(blocks, 600).Length); // never more buckets than blocks
+        Assert.Equal([0f, 0f], GetWaveformHandler.Shape([0f, 0f], 2)); // silence stays silent
+    }
+
+    [Fact]
     public void Target_names_are_unique_and_safe()
     {
         var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("o", "a.mp3") };

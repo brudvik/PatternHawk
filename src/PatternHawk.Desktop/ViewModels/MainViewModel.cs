@@ -444,13 +444,20 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
     partial void OnVolumeChanged(double value) => _ = _mediator.Send(new SetVolume((float)(value / 100))).AsTask();
 
-    private async Task ApplyRenderAsync() =>
+    private async Task ApplyRenderAsync()
+    {
+        var before = _settings.Current.Render;
         await _mediator.Send(new ApplyRenderOptions(new RenderOptions(
             SelectedInterpolation?.Value ?? InterpolationMode.Sinc,
             StereoSeparation,
             AmigaFilter ? DecoderAmigaFilter.Auto : DecoderAmigaFilter.Off,
             LoopModule,
             TimeSpan.FromMinutes(MaxLengthMinutes))));
+        var after = _settings.Current.Render;
+        if (before.Loop == after.Loop && before.MaxLength == after.MaxLength) return;
+        _waveformPath = null; // the module now plays for a different length
+        await LoadWaveformAsync(_engine.Snapshot.FilePath);
+    }
 
     // ---------------- Playlist ----------------
 
@@ -664,6 +671,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         FileName = Path.GetFileName(snap.FilePath ?? "");
         DurationText = Format(m.Duration);
         Duration = m.Duration;
+        _ = LoadWaveformAsync(snap.FilePath);
         SongMessage = m.Message;
 
         for (var o = 0; o < m.Orders && o < 256; o++)
@@ -1240,6 +1248,45 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         // Every change to what plays or to the list lands here: line up the next module for a gapless change.
         await _mediator.Send(new QueueNext());
         if (IsRadioOn) _ = TopUpRadioAsync();
+    }
+
+    // ---------------- Waveform ----------------
+
+    /// <summary>The playing module's waveform for the seek bar, or null (none yet, or turned off).</summary>
+    [ObservableProperty] private float[]? _waveform;
+
+    private string? _waveformPath;
+    private CancellationTokenSource? _waveformCts;
+    private readonly Dictionary<string, float[]> _waveforms = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Queue<string> _waveformOrder = new();
+
+    /// <summary>Renders the waveform in the background (a few kept, for going back and forth in a playlist).</summary>
+    private async Task LoadWaveformAsync(string? path)
+    {
+        if (path == _waveformPath) return;
+        _waveformPath = path;
+        _waveformCts?.Cancel();
+        Waveform = null;
+        if (path is null) return;
+        var key = path + "|" + _settings.Current.Render.MaxLength.Ticks + "|" + _settings.Current.Render.Loop;
+        if (_waveforms.TryGetValue(key, out var cached))
+        {
+            Waveform = cached;
+            return;
+        }
+        var cts = _waveformCts = new CancellationTokenSource();
+        try
+        {
+            var data = await Task.Run(async () => await _mediator.Send(new GetWaveform(path), cts.Token), cts.Token);
+            if (cts.IsCancellationRequested || data is null) return;
+            _waveforms[key] = data.Peaks;
+            _waveformOrder.Enqueue(key);
+            if (_waveformOrder.Count > 30) _waveforms.Remove(_waveformOrder.Dequeue());
+            Waveform = data.Peaks;
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     // ---------------- Modland radio ----------------

@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   narrowed by any words in the search box. It keeps two modules downloaded ahead, skips files that fail, and each
   module joins the library. A RADIO bar over the playlist shows the channel and stops it; emptying the playlist or
   starting Auto-DJ stops it too.
+- The seek bar shows the module's waveform: the part played in amber, the rest dimmed, so quiet intros, breaks and
+  the loud parts are easy to find and jump to. It is rendered in the background when a module starts (quickly, at
+  a low sample rate) and follows the length limit and loop setting. The mini player keeps its thin bar.
 
 ### Changed
 

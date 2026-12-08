@@ -115,6 +115,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
         <li>Smart playlists from rules (formats, artist, stars, not played lately, length), and Auto-DJ that keeps
             the playlist filled from one</li>
         <li>Gapless playback, or a 3 or 8 second crossfade between modules</li>
+        <li>Waveform in the seek bar: see the quiet and loud parts, and jump to them</li>
         <li>Sample and instrument names and the song message — where the scene hid its greetings</li>
         <li>Zip archives, Amiga-style names (<code>mod.songname</code>), drag and drop</li>
         <li>Mini player (Ctrl+M) that stays out of the way; click its picture for spectrum, scope, channel meters or

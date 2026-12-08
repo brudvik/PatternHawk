@@ -272,7 +272,8 @@
 
           <Grid Grid.Column="1" ColumnDefinitions="Auto,*,Auto" Margin="24,0" VerticalAlignment="Center">
             <TextBlock Classes="mono" Text="{Binding PositionText}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" FontSize="12" />
-            <c:SeekBar x:Name="Seek" Grid.Column="1" Margin="12,0" Value="{Binding Progress}" Duration="{Binding Duration}" />
+            <c:SeekBar x:Name="Seek" Grid.Column="1" Margin="12,0" Height="30" Value="{Binding Progress}" Duration="{Binding Duration}"
+                       Peaks="{Binding Waveform}" />
             <TextBlock Grid.Column="2" Classes="mono" Text="{Binding DurationText}" Foreground="{StaticResource SubtleBrush}" VerticalAlignment="Center" FontSize="12" />
           </Grid>
 

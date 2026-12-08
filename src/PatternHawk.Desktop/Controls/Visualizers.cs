@@ -124,7 +124,8 @@ public sealed class ScopeView : Control
 /// <summary>
 /// A thin progress bar the user can click or drag to seek. Raises <see cref="SeekRequested"/> with 0..1, also while
 /// dragging (a few times a second) so the music follows the pointer. With <see cref="Duration"/> set, the time under
-/// the pointer shows as a tooltip.
+/// the pointer shows as a tooltip. With <see cref="Peaks"/> set (and room for it), it draws the module's waveform
+/// instead of a plain bar: the part played in <see cref="Fill"/>, the rest dimmed.
 /// </summary>
 public sealed class SeekBar : Control
 {
@@ -137,13 +138,17 @@ public sealed class SeekBar : Control
     public static readonly StyledProperty<TimeSpan> DurationProperty =
         AvaloniaProperty.Register<SeekBar, TimeSpan>(nameof(Duration));
 
+    public static readonly StyledProperty<float[]?> PeaksProperty =
+        AvaloniaProperty.Register<SeekBar, float[]?>(nameof(Peaks));
+
     private const long ScrubIntervalMs = 90;
+    private const double ColumnPitch = 3;
 
     private double? _drag;
     private double _lastSought = -1;
     private long _lastScrub;
 
-    static SeekBar() => AffectsRender<SeekBar>(ValueProperty, FillProperty);
+    static SeekBar() => AffectsRender<SeekBar>(ValueProperty, FillProperty, PeaksProperty);
 
     public SeekBar()
     {
@@ -161,15 +166,45 @@ public sealed class SeekBar : Control
 
     public TimeSpan Duration { get => GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
 
+    /// <summary>The waveform, 0..1 evenly over the module; null for the plain bar.</summary>
+    public float[]? Peaks { get => GetValue(PeaksProperty); set => SetValue(PeaksProperty, value); }
+
     public override void Render(DrawingContext ctx)
     {
         ctx.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
+        if (Peaks is { Length: > 0 } peaks && Bounds.Height >= 16 && Bounds.Width >= 40)
+        {
+            RenderWaveform(ctx, peaks);
+            return;
+        }
         var track = new Rect(0, (Bounds.Height - 6) / 2, Bounds.Width, 6);
         ctx.FillRectangle(Palette.Border, track, 3);
         var v = Math.Clamp(_drag ?? Value, 0, 1);
         ctx.FillRectangle(Fill ?? Palette.Accent, track.WithWidth(Math.Max(6, track.Width * v)), 3);
         if (_drag is not null || IsPointerOver)
             ctx.DrawEllipse(Palette.Text, null, new Point(track.Width * v, Bounds.Height / 2), 6, 6);
+    }
+
+    private void RenderWaveform(DrawingContext ctx, float[] peaks)
+    {
+        var v = Math.Clamp(_drag ?? Value, 0, 1);
+        var width = Bounds.Width;
+        var mid = Bounds.Height / 2;
+        var half = mid - 1;
+        var columns = (int)(width / ColumnPitch);
+        var played = Fill ?? Palette.Accent;
+        for (var c = 0; c < columns; c++)
+        {
+            var from = c * peaks.Length / columns;
+            var to = Math.Max(from + 1, (c + 1) * peaks.Length / columns);
+            var peak = 0f;
+            for (var i = from; i < to && i < peaks.Length; i++) peak = Math.Max(peak, peaks[i]);
+            var h = Math.Max(1.5, peak * half);
+            var x = c * ColumnPitch;
+            ctx.FillRectangle(x + ColumnPitch / 2 <= width * v ? played : Palette.Empty, new Rect(x, mid - h, ColumnPitch - 1, h * 2), 1);
+        }
+        if (_drag is not null || IsPointerOver)
+            ctx.FillRectangle(Palette.Text, new Rect(Math.Clamp(width * v - 1, 0, width - 2), 0, 2, Bounds.Height), 1);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
