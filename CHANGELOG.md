@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Changing Loop or the length limit quickly in a row no longer risks the playlist keeping its old lengths: two
+  changes applied at the same moment could each miss the other.
+
 ## [0.4.0] - 2026-12-08
 
 ### Added
@@ -85,8 +90,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Changing Loop or the length limit quickly in a row no longer risks the playlist keeping its old lengths: two
-  changes applied at the same moment could each miss the other.
 - After exporting one module, the status line says "Exported …" every time; a late progress report could cover it
   with "Exporting … %" before.
 - The Sound window lights the preset in use, as the menu does; its preset buttons all looked the same before.
