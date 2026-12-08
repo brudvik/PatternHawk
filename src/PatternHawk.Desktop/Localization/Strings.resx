@@ -292,6 +292,11 @@
   <data name="Hotkeys.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Hotkeys.On" xml:space="preserve"><value>Ctrl+Alt+Home …</value></data>
   <data name="Hotkeys.Tip" xml:space="preserve"><value>Work while other programs have focus: Ctrl+Alt+Home play/pause, Ctrl+Alt+End stop, Ctrl+Alt+Page Up previous, Ctrl+Alt+Page Down next (Ctrl+Option on a Mac)</value></data>
+  <data name="Menu.DiscordHeader" xml:space="preserve"><value>DISCORD</value></data>
+  <data name="A11y.Discord" xml:space="preserve"><value>Show what plays in Discord</value></data>
+  <data name="Discord.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Discord.On" xml:space="preserve"><value>Show what plays</value></data>
+  <data name="Discord.Tip" xml:space="preserve"><value>Your Discord status shows "Listening to PatternHawk" with the title, artist and time, while Discord runs on this computer. Your friends see it.</value></data>
   <data name="Status.HotkeysBusy" xml:space="preserve"><value>{0} of the global keys are taken by another program</value></data>
   <data name="Status.UnexpectedError" xml:space="preserve"><value>Something went wrong ({0}). The details are in the crash log (About ▸ Crash logs).</value></data>
   <data name="Status.CrashedLastTime" xml:space="preserve"><value>PatternHawk closed unexpectedly last time. The crash log is under About ▸ Crash logs.</value></data>

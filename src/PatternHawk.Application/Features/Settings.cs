@@ -114,6 +114,18 @@ public sealed class SetWindowPlacementHandler(ISettingsStore settings) : IComman
     }
 }
 
+/// <summary>Saves whether what plays shows as the user's status in Discord (off unless chosen: friends see it).</summary>
+public sealed record SetDiscordPresence(bool Enabled) : ICommand;
+
+public sealed class SetDiscordPresenceHandler(ISettingsStore settings) : ICommandHandler<SetDiscordPresence>
+{
+    public async ValueTask<Unit> Handle(SetDiscordPresence command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with { DiscordPresence = command.Enabled }, ct);
+        return Unit.Value;
+    }
+}
+
 /// <summary>Saves whether the mini player stays on top of other windows.</summary>
 public sealed record SetMiniOnTop(bool OnTop) : ICommand;
 

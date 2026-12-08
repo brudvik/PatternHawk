@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Modules without patterns (SID, game music) show their channels' levels and the waveform. Made faster than real
   time, out of sight, and can be stopped from the status line. On Windows with its own Media Foundation; on Linux and
   macOS with an installed ffmpeg (nothing is shipped for it).
+- Discord: show what plays as your status ("Listening to PatternHawk", with the title, artist, format and time),
+  chosen in the ☰ menu and off until you turn it on. It talks to the Discord app on the same computer and finds it
+  again if it starts later or restarts.
 - PatternHawk opens where it was: the window's place and size, whether it was maximized, the mini player's place,
   and whether it was in the mini player. A place on a screen that is gone is not used.
 

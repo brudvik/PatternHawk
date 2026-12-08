@@ -228,6 +228,18 @@
                                 Command="{Binding Settings.ChangeGlobalHotkeysCommand}" CommandParameter="1" />
                       </UniformGrid>
                     </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding CanUseDiscord}">
+                      <PathIcon Data="{StaticResource IconGlobe}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
+                      <TextBlock Classes="label" Text="{l:Tr Menu.DiscordHeader}" AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Border Classes="segments" AutomationProperties.Name="{l:Tr A11y.Discord}" IsVisible="{Binding CanUseDiscord}" ToolTip.Tip="{l:Tr Discord.Tip}">
+                      <UniformGrid Columns="2">
+                        <RadioButton Classes="segment" IsChecked="{Binding Settings.IsDiscordPresenceOff, Mode=OneWay}" Content="{l:Tr Discord.Off}"
+                                Command="{Binding Settings.ChangeDiscordPresenceCommand}" CommandParameter="0" />
+                        <RadioButton Classes="segment" IsChecked="{Binding Settings.DiscordPresence, Mode=OneWay}" Content="{l:Tr Discord.On}"
+                                Command="{Binding Settings.ChangeDiscordPresenceCommand}" CommandParameter="1" />
+                      </UniformGrid>
+                    </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding Settings.CanDownloadHvsc}">
                       <PathIcon Data="{StaticResource IconInfo}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
                       <TextBlock Classes="label" Text="{l:Tr Menu.HvscHeader}" AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center" />

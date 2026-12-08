@@ -173,7 +173,8 @@ public sealed record AppSettings(
     Playback.SoundSettings? Sound = null,
     WindowPlacement? Window = null,
     ScreenPoint? MiniPosition = null,
-    bool MiniOnTop = true)
+    bool MiniOnTop = true,
+    bool DiscordPresence = false)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }
@@ -191,4 +192,20 @@ public interface ISettingsStore
     Task LoadAsync(CancellationToken ct = default);
 
     Task SaveAsync(AppSettings settings, CancellationToken ct = default);
+}
+
+/// <summary>What plays, for a "Listening to" status elsewhere (Discord).</summary>
+public sealed record PresenceInfo(string Title, string Artist, string Format, TimeSpan Position, TimeSpan Duration);
+
+/// <summary>
+/// Shows what plays as the user's status in a chat program (Discord's Rich Presence), when it runs. Nothing happens
+/// when it does not; it is looked for again now and then.
+/// </summary>
+public interface IRichPresence : IDisposable
+{
+    /// <summary>False when this build has no application id for it (the setting is then hidden).</summary>
+    bool IsConfigured { get; }
+
+    /// <summary>Shows this, or clears the status (null). Only the newest call counts.</summary>
+    void Show(PresenceInfo? info);
 }

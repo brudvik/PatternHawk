@@ -145,8 +145,9 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
 
     public MainViewModel(
         IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher, IMp3Encoder mp3,
-        ModuleService modules, IHvscDocuments hvsc, ISoundPreview preview, VideoExporter? video = null)
+        ModuleService modules, IHvscDocuments hvsc, ISoundPreview preview, VideoExporter? video = null, IRichPresence? presence = null)
     {
+        _presence = presence;
         _preview = preview;
         _mediator = mediator;
         _engine = engine;
@@ -415,6 +416,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
     {
         var snap = _engine.Snapshot;
         if (!ReferenceEquals(snap.Module, _shownModule) || snap.FilePath != _shownPath) ShowModule(snap);
+        UpdatePresence(snap);
         if (snap.Module is null) return;
 
         IsPlaying = snap.State == PlaybackState.Playing;
@@ -543,6 +545,43 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
     public void ReportGlobalHotkeys(int registered, int wanted)
     {
         if (registered < wanted) StatusMessage = _loc.Format("Status.HotkeysBusy", wanted - registered);
+    }
+
+    // ---------------- Discord ----------------
+
+    private readonly IRichPresence? _presence;
+    private bool _presenceShown;
+    private string? _presencePath;
+    private int _presenceSubsong;
+    private DateTime _presenceStart;
+
+    /// <summary>Whether the Discord setting is offered (this build has an application id for it).</summary>
+    public bool CanUseDiscord => _presence?.IsConfigured == true;
+
+    /// <summary>
+    /// Keeps the Discord status in step: shown while a module plays, cleared on pause and stop. Sent again only when
+    /// the module, its song or its place in time changes (a seek, a loop), not on every tick.
+    /// </summary>
+    private void UpdatePresence(PlaybackSnapshot snap)
+    {
+        if (_presence is not { IsConfigured: true }) return;
+        if (!Settings.DiscordPresence || snap.State != PlaybackState.Playing || snap.Module is not { } m)
+        {
+            if (_presenceShown) _presence.Show(null);
+            _presenceShown = false;
+            return;
+        }
+        var start = DateTime.UtcNow - snap.Position.Time;
+        if (_presenceShown && snap.FilePath == _presencePath && m.Subsong == _presenceSubsong
+            && Math.Abs((start - _presenceStart).TotalSeconds) < 2) return;
+        _presenceShown = true;
+        _presencePath = snap.FilePath;
+        _presenceSubsong = m.Subsong;
+        _presenceStart = start;
+        var title = m.Title.Length > 0 ? m.Title : Path.GetFileNameWithoutExtension(snap.FilePath ?? "");
+        var format = (m.FormatId.Length > 0 ? m.FormatId : m.FormatName).ToUpperInvariant();
+        if (m.Subsongs > 1) format += $" {m.Subsong + 1}/{m.Subsongs}";
+        _presence.Show(new PresenceInfo(title, m.Artist, format, snap.Position.Time, m.Duration));
     }
 
     // ---------------- Samples: instruments heard alone ----------------

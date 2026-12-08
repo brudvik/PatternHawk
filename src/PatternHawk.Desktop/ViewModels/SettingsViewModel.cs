@@ -54,6 +54,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _scroller = s.Scroller;
         _crossfadeSeconds = s.CrossfadeSeconds;
         _globalHotkeys = s.GlobalHotkeys;
+        _discordPresence = s.DiscordPresence;
         _mp3Kbps = Mp3Bitrate.Normalize(s.Mp3Kbps);
         engine.Crossfade = TimeSpan.FromSeconds(s.CrossfadeSeconds);
         engine.Volume = s.Volume;
@@ -304,6 +305,24 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (value == GlobalHotkeys) return;
         GlobalHotkeys = value;
         await _mediator.Send(new SetGlobalHotkeys(value));
+    }
+
+    // ---------------- Discord ----------------
+
+    /// <summary>Whether what plays shows as the user's status in Discord ("Listening to PatternHawk").</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsDiscordPresenceOff))]
+    private bool _discordPresence;
+
+    public bool IsDiscordPresenceOff => !DiscordPresence;
+
+    [RelayCommand]
+    private async Task ChangeDiscordPresence(string on)
+    {
+        var value = on == "1";
+        if (value == DiscordPresence) return;
+        DiscordPresence = value;
+        await _mediator.Send(new SetDiscordPresence(value));
     }
 
     // ---------------- Sound: equalizer, crossfeed, reverb ----------------
