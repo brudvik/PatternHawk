@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
 ### Added
 
 - Scroller text setting — off, smart or everything — in the menu, and with T in demo mode. Smart (the default)
@@ -86,5 +88,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Form controls (resampling list, search field) share one style, and the menu was redrawn.
 - The real-time playback test no longer fails on a busy build machine.
 
-[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/brudvik/PatternHawk/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/brudvik/PatternHawk/releases/tag/v0.1.0
