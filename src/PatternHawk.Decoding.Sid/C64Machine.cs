@@ -319,6 +319,9 @@ internal sealed partial class C64Machine : ICpuBus
         // Default IRQ handler: count the jiffy clock at $A0-$A2 (high to low, as the KERNAL's UDTIM; TI in BASIC
         // and some tunes read it), acknowledge CIA 1, restore the registers, return.
         Put(0xEA31, 0xE6, 0xA2, 0xD0, 0x06, 0xE6, 0xA1, 0xD0, 0x02, 0xE6, 0xA0, 0x4C, 0x7E, 0xEA); // INC $A2/$A1/$A0, JMP $EA7E
+        // $EA7B is where the KERNAL's handler scans the keyboard (JSR $EA87) before acknowledging CIA 1; tunes end
+        // their own handlers there (JMP $EA7B). There is no keyboard: it goes straight on.
+        Put(0xEA7B, 0xEA, 0xEA, 0xEA); // NOP NOP NOP
         Put(0xEA7E, 0xAD, 0x0D, 0xDC); // LDA $DC0D
         Put(0xEA81, 0x68, 0xA8, 0x68, 0xAA, 0x68, 0x40); // PLA TAY PLA TAX PLA RTI
         Put(0xFE66, 0x4C, 0x81, 0xEA); // BRK: just return

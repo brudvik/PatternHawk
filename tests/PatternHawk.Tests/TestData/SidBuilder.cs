@@ -118,6 +118,20 @@ public static class SidBuilder
         return result;
     }
 
+    /// <summary>An RSID of the given machine code, loaded at $1000 and started there.</summary>
+    public static byte[] Rsid(params byte[] code)
+    {
+        var header = new byte[0x7C];
+        Encoding.ASCII.GetBytes("RSID").CopyTo(header, 0);
+        Big(header, 0x04, 2);
+        Big(header, 0x06, 0x7C);
+        Big(header, 0x0A, 0x1000); // init
+        Big(header, 0x0E, 1);
+        Big(header, 0x10, 1);
+        header[0x77] = 0x14; // 6581, PAL
+        return [.. header, 0x00, 0x10, .. code];
+    }
+
     private static void Big(byte[] b, int at, int value)
     {
         b[at] = (byte)(value >> 8);

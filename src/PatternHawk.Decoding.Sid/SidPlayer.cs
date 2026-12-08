@@ -146,18 +146,23 @@ internal sealed class SidPlayer
     // ---------------- RSID ----------------
 
     /// <summary>
-    /// RSID: init is entered as if called by JSR from the reset loop at $FCE2, with interrupts on and the KERNAL's
-    /// 60 Hz timer interrupt running (<see cref="C64Machine.Reset"/>). The return address points into ROM (and the
-    /// copy of it in the RAM below), so nothing of ours sits in RAM where the tune may overwrite it.
+    /// RSID: init is entered as if called by JSR, with interrupts on and the KERNAL's 60 Hz timer interrupt running
+    /// (<see cref="C64Machine.Reset"/>). Should it return, it returns to an idle loop (JMP *) in a page the tune does
+    /// not load into (<see cref="DriverAddress"/>), where sidplayfp's driver also waits. PatternHawk used to return to
+    /// the KERNAL's reset loop at $FCE2, but tunes that bank the KERNAL out and copy code under it (HVSC's Hot Rod by
+    /// Jeroen Tel, Red October by King Fisher) then returned into their own code and stopped.
     /// </summary>
     private void StartRsid(int song)
     {
         var cpu = _machine.Cpu;
         var ram = _machine.Ram;
-        const ushort returnTo = 0xFCE2 - 1;
-        cpu.S = 0xFF;
-        ram[0x01FF] = returnTo >> 8;
-        ram[0x01FE] = returnTo & 0xFF;
+        var idle = DriverAddress();
+        ram[idle] = 0x4C; // JMP idle
+        ram[idle + 1] = (byte)idle;
+        ram[idle + 2] = (byte)(idle >> 8);
+        var returnTo = idle - 1;
+        ram[0x01FF] = (byte)(returnTo >> 8);
+        ram[0x01FE] = (byte)returnTo;
         cpu.S = 0xFD;
         cpu.A = (byte)song;
         cpu.P &= unchecked((byte)~0x04); // CLI

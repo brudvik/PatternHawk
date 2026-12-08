@@ -115,6 +115,42 @@ public class SidDecoderTests
     }
 
     [Fact]
+    public void An_rsid_handler_may_end_where_the_kernal_scans_the_keyboard()
+    {
+        // The handler counts at $2000 and ends with JMP $EA7B, as several HVSC tunes' handlers do.
+        byte[] code =
+        [
+            0x78, 0xA9, 0x0E, 0x8D, 0x14, 0x03, 0xA9, 0x10, 0x8D, 0x15, 0x03, // SEI; $0314 = $100E
+            0x58, 0x60, 0xEA, // CLI RTS
+            0xEE, 0x00, 0x20, 0x4C, 0x7B, 0xEA, // $100E: INC $2000, JMP $EA7B
+        ];
+        var player = new SidPlayer(SidTune.Parse(SidBuilder.Rsid(code)), Rate);
+        player.Start(0);
+        player.SkipTo(TimeSpan.FromSeconds(2));
+        Assert.InRange(player.Machine.Ram[0x2000] / 2.0, 55, 65); // the KERNAL's 60 Hz timer
+    }
+
+    [Fact]
+    public void An_rsid_init_that_returns_with_its_own_code_under_the_kernal_plays_on()
+    {
+        // Init banks the KERNAL out, puts SEI and a loop where the KERNAL's reset loop is ($FCE2), takes the
+        // interrupt itself ($FFFE) and returns. A return to $FCE2 ran that loop and the tune stopped.
+        byte[] code =
+        [
+            0x78, 0xA9, 0x35, 0x85, 0x01, // SEI; $01 = $35
+            0xA9, 0x78, 0x8D, 0xE2, 0xFC, 0xA9, 0x4C, 0x8D, 0xE3, 0xFC, // $FCE2: SEI, JMP $FCE3
+            0xA9, 0xE3, 0x8D, 0xE4, 0xFC, 0xA9, 0xFC, 0x8D, 0xE5, 0xFC,
+            0xA9, 0x28, 0x8D, 0xFE, 0xFF, 0xA9, 0x10, 0x8D, 0xFF, 0xFF, // $FFFE = $1028
+            0x58, 0x60, 0xEA, 0xEA, 0xEA, // CLI RTS
+            0x48, 0xEE, 0x00, 0x20, 0xAD, 0x0D, 0xDC, 0x68, 0x40, // $1028: PHA, INC $2000, LDA $DC0D, PLA, RTI
+        ];
+        var player = new SidPlayer(SidTune.Parse(SidBuilder.Rsid(code)), Rate);
+        player.Start(0);
+        player.SkipTo(TimeSpan.FromSeconds(2));
+        Assert.InRange(player.Machine.Ram[0x2000] / 2.0, 55, 65);
+    }
+
+    [Fact]
     public void A_muted_voice_is_silent()
     {
         using var decoder = SidDecoder.Open(SidBuilder.Tune(), "test.sid");

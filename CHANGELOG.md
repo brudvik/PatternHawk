@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Impossible Mission's was nearly gone), and 8580 tunes were about a quarter louder than 6581 tunes. Both are now
   measured against sidplayfp on 300 HVSC tunes: digis play as loud as the music around them, tunes that mix digis
   and voices follow it more closely, and the two chip models play at the same loudness.
+- More RSID tunes play: those whose interrupt handler ends where the C64's KERNAL scans the keyboard ($EA7B), and
+  those whose init returns after putting their own code under the KERNAL (Hot Rod by Jeroen Tel). Init now returns
+  to an idle loop in free memory, as on sidplayfp. Of 700 more tunes picked at random from HVSC, these were the five
+  that stayed silent; all five play now.
 
 ## [0.4.1] - 2026-12-08
 
