@@ -543,6 +543,8 @@
                             <MenuItem Header="{l:Tr Menu.Remove}" InputGesture="Delete" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Playlist.RemovePlaylistItemCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportPlaylistItemCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.ExportStems}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportPlaylistItemStemsCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.ExportVideo}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportPlaylistItemVideoCommand}" CommandParameter="{Binding}"
+                                      IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.CanExportVideo}" />
                           </ContextMenu>
                         </Template>
                       </Setter>
@@ -626,6 +628,8 @@
                             <Separator />
                             <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportLibraryItemCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.ExportStems}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportLibraryItemStemsCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.ExportVideo}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportLibraryItemVideoCommand}" CommandParameter="{Binding}"
+                                      IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.CanExportVideo}" />
                             <MenuItem Header="{l:Tr Menu.ShowInFolder}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.ShowInFolderCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.RemoveFromLibrary}" InputGesture="Delete" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.RemoveFromLibraryCommand}" CommandParameter="{Binding}" />
                           </ContextMenu>
@@ -723,7 +727,11 @@
           <!-- Screen readers hear each new line; long jobs announce only now and then (IsStatusLive) -->
           <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                      AutomationProperties.LiveSetting="{Binding IsStatusLive, Converter={x:Static vm:AccessibleText.Live}}" />
-          <Button Grid.Column="1" Classes="flat" MinHeight="24" Padding="8,2" Content="{l:Tr Status.Dismiss}" Command="{Binding DismissStatusCommand}" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+            <Button Classes="flat" MinHeight="24" Padding="8,2" Content="{l:Tr Status.StopVideo}" Command="{Binding Export.CancelVideoCommand}"
+                    IsVisible="{Binding Export.IsExportingVideo}" />
+            <Button Classes="flat" MinHeight="24" Padding="8,2" Content="{l:Tr Status.Dismiss}" Command="{Binding DismissStatusCommand}" />
+          </StackPanel>
         </Grid>
       </Border>
 

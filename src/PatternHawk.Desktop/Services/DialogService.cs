@@ -46,6 +46,19 @@ public sealed class DialogService(Window owner, IEnumerable<string> extensions) 
         return file?.TryGetLocalPath();
     }
 
+    public async Task<string?> PickVideoTargetAsync(string suggestedName)
+    {
+        var loc = Loc.Instance;
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = loc.Get("Menu.ExportVideo"),
+            SuggestedFileName = suggestedName + ".mp4",
+            DefaultExtension = "mp4",
+            FileTypeChoices = [new FilePickerFileType("MP4") { Patterns = ["*.mp4"] }],
+        });
+        return file?.TryGetLocalPath();
+    }
+
     public async Task<string?> PickWavTargetAsync(string suggestedName)
     {
         var loc = Loc.Instance;

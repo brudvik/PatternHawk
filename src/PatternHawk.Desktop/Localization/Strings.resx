@@ -242,6 +242,12 @@
   <data name="Stats.NoArtists" xml:space="preserve"><value>None of the modules played names its artist.</value></data>
   <data name="Menu.Export" xml:space="preserve"><value>Export as audio file ...</value></data>
   <data name="Menu.ExportStems" xml:space="preserve"><value>Export each channel as FLAC ...</value></data>
+  <data name="Menu.ExportVideo" xml:space="preserve"><value>Export as video (MP4) ...</value></data>
+  <data name="Status.ExportingVideo" xml:space="preserve"><value>Making a video of {0} … {1} %</value></data>
+  <data name="Status.VideoBusy" xml:space="preserve"><value>A video is being made already; wait for it, or stop it.</value></data>
+  <data name="Status.VideoUnavailable" xml:space="preserve"><value>Videos need ffmpeg on this system: install it, and PatternHawk finds it.</value></data>
+  <data name="Status.VideoCancelled" xml:space="preserve"><value>The video was stopped.</value></data>
+  <data name="Status.StopVideo" xml:space="preserve"><value>Stop the video</value></data>
   <data name="Status.ExportingStems" xml:space="preserve"><value>Exporting the channels of {0} … {1} %</value></data>
   <data name="Status.StemsExported" xml:space="preserve"><value>Exported {0} channels to the folder {1}</value></data>
   <data name="Status.StemsExportedSilent" xml:space="preserve"><value>Exported {0} channels to the folder {1} ({2} silent, left out)</value></data>

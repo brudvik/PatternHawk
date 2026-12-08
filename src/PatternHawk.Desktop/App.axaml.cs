@@ -89,6 +89,7 @@ public sealed class App : Avalonia.Application
         });
         services.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(CreateSink()));
         services.AddSingleton<ISoundPreview>(_ => new SoundPreview(CreateSink));
+        services.AddSingleton<VideoExporter>();
 
         services.AddSingleton<UpdateService>();
         services.AddSingleton<MainViewModel>();

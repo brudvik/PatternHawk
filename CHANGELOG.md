@@ -21,6 +21,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Export each channel as FLAC (right-click a module in the playlist or library, or the Channels menu): every
   channel to a file of its own, the others muted, in a folder named after the module; channels that stay silent all
   song are left out. For remixing, or to hear how a module is built. Every format whose channels can be muted.
+- Export as video (MP4, 720p, 30 frames a second): a music video of a module as the player shows it, the title,
+  the pattern scrolling over the demoscene effects, the spectrum, the time and a progress line, with its sound (AAC).
+  Modules without patterns (SID, game music) show their channels' levels and the waveform. Made faster than real
+  time, out of sight, and can be stopped from the status line. On Windows with its own Media Foundation; on Linux and
+  macOS with an installed ffmpeg (nothing is shipped for it).
 - PatternHawk opens where it was: the window's place and size, whether it was maximized, the mini player's place,
   and whether it was in the mini player. A place on a screen that is gone is not used.
 

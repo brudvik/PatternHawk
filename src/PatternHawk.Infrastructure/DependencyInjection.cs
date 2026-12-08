@@ -18,6 +18,7 @@ public static class DependencyInjection
         services.AddSingleton<IModuleFileReader, ModuleFileReader>();
         services.AddSingleton<IFolderWatcher, FolderWatcher>();
         services.AddSingleton<IMp3Encoder, LameMp3Encoder>();
+        services.AddSingleton<IVideoEncoder, PatternHawk.Infrastructure.Video.SystemVideoEncoder>();
         services.AddSingleton(_ => new OnlineHttp());
         services.AddSingleton<ModlandCatalog>();
         services.AddSingleton<IOnlineCatalog>(sp => sp.GetRequiredService<ModlandCatalog>());

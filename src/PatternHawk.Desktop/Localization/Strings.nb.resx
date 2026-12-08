@@ -242,6 +242,12 @@
   <data name="Stats.NoArtists" xml:space="preserve"><value>Ingen av modulene som er spilt, oppgir artist.</value></data>
   <data name="Menu.Export" xml:space="preserve"><value>Eksporter som lydfil ...</value></data>
   <data name="Menu.ExportStems" xml:space="preserve"><value>Eksporter hver kanal som FLAC ...</value></data>
+  <data name="Menu.ExportVideo" xml:space="preserve"><value>Eksporter som video (MP4) ...</value></data>
+  <data name="Status.ExportingVideo" xml:space="preserve"><value>Lager video av {0} … {1} %</value></data>
+  <data name="Status.VideoBusy" xml:space="preserve"><value>En video lages allerede; vent til den er ferdig, eller stopp den.</value></data>
+  <data name="Status.VideoUnavailable" xml:space="preserve"><value>Video krever ffmpeg på dette systemet: installer det, så finner PatternHawk det.</value></data>
+  <data name="Status.VideoCancelled" xml:space="preserve"><value>Videoen ble stoppet.</value></data>
+  <data name="Status.StopVideo" xml:space="preserve"><value>Stopp videoen</value></data>
   <data name="Status.ExportingStems" xml:space="preserve"><value>Eksporterer kanalene i {0} … {1} %</value></data>
   <data name="Status.StemsExported" xml:space="preserve"><value>Eksporterte {0} kanaler til mappen {1}</value></data>
   <data name="Status.StemsExportedSilent" xml:space="preserve"><value>Eksporterte {0} kanaler til mappen {1} ({2} stille, utelatt)</value></data>

@@ -54,6 +54,22 @@ public sealed class SceneView : Control
         ClipToBounds = true;
     }
 
+    private float? _steppedTime;
+
+    /// <summary>The scene time: the clock, or the time given to <see cref="Step"/> when drawn frame by frame.</summary>
+    private float Now => _steppedTime ?? (float)_clock.Elapsed.TotalSeconds;
+
+    /// <summary>
+    /// Drawn frame by frame from outside (a video export) rather than on screen: the scene moves to
+    /// <paramref name="time"/> seconds and follows the beat up to it. From the first call the view no longer animates
+    /// by itself.
+    /// </summary>
+    public void Step(float time)
+    {
+        _steppedTime = time;
+        Listen();
+    }
+
     /// <summary>Raised every animation frame with the scene time and the beat (0–1), for things drawn in XAML.</summary>
     public event EventHandler<(float Time, float Kick)>? Animated;
 
@@ -132,7 +148,7 @@ public sealed class SceneView : Control
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == DemoEffectProperty) _effectChanged = (float)_clock.Elapsed.TotalSeconds;
+        if (change.Property == DemoEffectProperty) _effectChanged = Now;
         if (change.Property == ModeProperty || change.Property == IsVisibleProperty) RequestFrame();
     }
 
@@ -151,7 +167,7 @@ public sealed class SceneView : Control
 
     private void RequestFrame()
     {
-        if (_frameRequested || !_attached || Mode == SceneMode.Off) return;
+        if (_frameRequested || !_attached || Mode == SceneMode.Off || _steppedTime is not null) return;
         if (TopLevel.GetTopLevel(this) is not { } top) return;
         _frameRequested = true;
         top.RequestAnimationFrame(OnFrame);
@@ -164,7 +180,7 @@ public sealed class SceneView : Control
 
         var minimized = TopLevel.GetTopLevel(this) is Window { WindowState: WindowState.Minimized };
         var showing = IsEffectivelyVisible && !minimized;
-        if (showing && !_wasShowing) _effectChanged = (float)_clock.Elapsed.TotalSeconds; // shown again: start the part over
+        if (showing && !_wasShowing) _effectChanged = Now; // shown again: start the part over
         _wasShowing = showing;
         if (!showing)
         {
@@ -174,7 +190,7 @@ public sealed class SceneView : Control
         }
 
         Listen();
-        Animated?.Invoke(this, ((float)_clock.Elapsed.TotalSeconds, _kick));
+        Animated?.Invoke(this, (Now, _kick));
         InvalidateVisual();
         RequestFrame();
     }
@@ -182,7 +198,7 @@ public sealed class SceneView : Control
     /// <summary>Bass from the lowest bands; a kick when the bass jumps above its running average.</summary>
     private void Listen()
     {
-        var now = (float)_clock.Elapsed.TotalSeconds;
+        var now = Now;
         var dt = Math.Clamp(now - _lastTime, 0, 0.1f);
         _lastTime = now;
 
@@ -201,7 +217,7 @@ public sealed class SceneView : Control
     public override void Render(DrawingContext context)
     {
         if (Mode == SceneMode.Off) return;
-        var now = (float)_clock.Elapsed.TotalSeconds;
+        var now = Now;
         var levels = Levels is { } l ? (float[])l.Clone() : [];
         var bands = Bands is { } b ? (float[])b.Clone() : null;
         var frame = new SceneFrame(Mode, DemoEffect, now, _bass, _kick, levels, ScrollText, now - _effectChanged, Palette, bands);

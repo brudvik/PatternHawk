@@ -34,6 +34,9 @@ public interface IDialogService
     /// <summary>Where to save a WAV file (an instrument heard alone).</summary>
     Task<string?> PickWavTargetAsync(string suggestedName);
 
+    /// <summary>Where to save a music video (.mp4).</summary>
+    Task<string?> PickVideoTargetAsync(string suggestedName);
+
     Task ShowAboutAsync();
 
     Task ShowStatisticsAsync(StatisticsViewModel statistics);
@@ -142,7 +145,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
 
     public MainViewModel(
         IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher, IMp3Encoder mp3,
-        ModuleService modules, IHvscDocuments hvsc, ISoundPreview preview)
+        ModuleService modules, IHvscDocuments hvsc, ISoundPreview preview, VideoExporter? video = null)
     {
         _preview = preview;
         _mediator = mediator;
@@ -153,7 +156,9 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         Settings = new SettingsViewModel(mediator, engine, settings, mp3, this, hvsc);
         Playlist = new PlaylistViewModel(mediator, this);
         Library = new LibraryViewModel(mediator, watcher, settings, this, Playlist);
-        Export = new ExportViewModel(mediator, engine, modules, this, Settings, Playlist, Library);
+        Export = new ExportViewModel(mediator, engine, modules, this, Settings, Playlist, Library, video,
+            path => new VideoLook(Settings.SceneMode, PaletteIndex,
+                ScrollerText.Build(_engine.Snapshot.FilePath == path ? _engine.Snapshot.Module : null, path, Settings.Scroller, _loc)));
         Settings.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(SettingsViewModel.Scroller)) ScrollText = BuildScrollText(_shownModule);

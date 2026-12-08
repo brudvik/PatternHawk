@@ -47,6 +47,7 @@ public sealed class ViewModelTests : IDisposable
 
         public Task<string?> PickExportTargetAsync(string suggestedName, bool mp3) => Task.FromResult(ExportTarget);
         public Task<string?> PickWavTargetAsync(string suggestedName) => Task.FromResult(ExportTarget);
+        public Task<string?> PickVideoTargetAsync(string suggestedName) => Task.FromResult(ExportTarget);
 
         public Task ShowAboutAsync() => Task.CompletedTask;
 
