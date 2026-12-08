@@ -36,6 +36,11 @@ screen into a demo, with thirteen effects that follow the music.
 Runs on Windows, Linux and macOS, and updates itself. Download it from
 [Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
+### New in 0.4.1
+
+- More SID tunes written in BASIC: machine code that calls Commodore's BASIC routines, and BASIC extensions such
+  as the C64 Speech System, now work; 876 of HVSC's 878 BASIC songs play
+
 ### New in 0.4.0
 
 - **Commodore 64 SID tunes** (PSID and RSID, up to four SIDs in stereo) on PatternHawk's own cycle-exact C64, with
