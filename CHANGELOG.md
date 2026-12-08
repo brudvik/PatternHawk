@@ -43,6 +43,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Ctrl+Alt+Page Up/Down previous/next (Ctrl+Option on macOS). They can be turned off in the menu.
 - Windows taskbar: previous, play/pause and next under the thumbnail, and the song's progress in the taskbar button
   (amber while paused).
+- The tests run on Windows, Linux and macOS for every change (MPRIS against a real D-Bus, Now Playing against macOS),
+  and a release is only built when they pass on all three.
 
 ### Changed
 

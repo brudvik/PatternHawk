@@ -1,0 +1,49 @@
+name: ci
+
+# Builds and runs the tests on Windows, Linux and macOS for every push to main and every pull request.
+# On Linux the tests run inside a D-Bus session, so the MPRIS integration is tested against a real bus;
+# on macOS the now-playing test talks to the real MPNowPlayingInfoCenter.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Native libopenmpt (Windows)
+        if: runner.os == 'Windows'
+        run: ./build/fetch-native.ps1
+        shell: pwsh
+      - name: Native libopenmpt and D-Bus (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libopenmpt0 dbus
+      - name: Native libopenmpt (macOS)
+        if: runner.os == 'macOS'
+        run: brew install libopenmpt
+      - run: dotnet build tests/PatternHawk.Tests -c Release
+      - name: Test (Windows, macOS)
+        if: runner.os != 'Linux'
+        run: dotnet test tests/PatternHawk.Tests -c Release --no-build --logger "console;verbosity=normal"
+      - name: Test (Linux, in a D-Bus session)
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- dotnet test tests/PatternHawk.Tests -c Release --no-build --logger "console;verbosity=normal"

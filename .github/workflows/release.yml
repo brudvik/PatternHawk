@@ -20,16 +20,9 @@ env:
   REPO_URL: ${{ github.server_url }}/${{ github.repository }}
 
 jobs:
+  # The same tests as on every push, on all three operating systems.
   test:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-dotnet@v6
-        with:
-          dotnet-version: '10.0.x'
-      - run: ./build/fetch-native.ps1
-        shell: pwsh
-      - run: dotnet test tests/PatternHawk.Tests -c Release
+    uses: ./.github/workflows/ci.yml
 
   pack:
     needs: test
