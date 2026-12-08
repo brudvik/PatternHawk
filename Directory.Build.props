@@ -8,6 +8,6 @@
     <Authors>Kjell Arne Brudvik</Authors>
     <Copyright>Copyright © 2026 Kjell Arne Brudvik</Copyright>
     <Product>PatternHawk</Product>
-    <Version>0.4.2</Version>
+    <Version>0.5.0</Version>
   </PropertyGroup>
 </Project>

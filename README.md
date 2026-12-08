@@ -36,6 +36,13 @@ screen into a demo, with thirteen effects that follow the music.
 Runs on Windows, Linux and macOS, and updates itself. Download it from
 [Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
+### New in 0.5.0
+
+- Make a music video (MP4) of a module, as the player shows it, and export each channel to a FLAC of its own
+- The Samples tab plays each instrument alone, shows its shape and saves it as WAV
+- A renewed mini player, the window opens where it was, and Discord can show what plays as your status
+- Many fixes from a review: damaged SID files, the seek bar, keyboard focus in lists, HVSC downloads
+
 ### New in 0.4.2
 
 - HVSC's song lengths and tune information (STIL) can be downloaded from the menu, so SID files anywhere get their
