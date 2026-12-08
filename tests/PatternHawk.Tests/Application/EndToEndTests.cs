@@ -312,6 +312,67 @@ public class EndToEndTests : IDisposable
         Assert.Empty((await _mediator.Send(new GetSmartPlaylists()))!);
     }
 
+    /// <summary>A Modland stand-in: "downloads" copies of a test module, and fails the one named "broken".</summary>
+    private sealed class FakeModland(string folder) : IOnlineRadio, IModuleDownloader
+    {
+        public int Picks { get; private set; }
+
+        public Task<IReadOnlyList<OnlineModule>> PickAsync(RadioChannel channel, int count, CancellationToken ct = default)
+        {
+            var names = new[] { "broken" }.Concat(Enumerable.Range(Picks, count).Select(i => "radio" + i)).Take(count);
+            Picks += count;
+            return Task.FromResult<IReadOnlyList<OnlineModule>>(names
+                .Select(n => new OnlineModule(OnlineSource.Modland, n, "", "Protracker", 1000, n + ".mod", new Uri("https://example.invalid/" + n), n + ".mod"))
+                .ToList());
+        }
+
+        public Task<string> DownloadAsync(OnlineModule module, CancellationToken ct = default)
+        {
+            if (module.Title == "broken") throw new HttpRequestException("404");
+            var path = Path.Combine(folder, module.FileName);
+            File.WriteAllBytes(path, ModBuilder.Simple(module.Title));
+            return Task.FromResult(path);
+        }
+    }
+
+    [Fact]
+    public async Task The_radio_fills_the_playlist_skips_failed_downloads_and_keeps_two_ahead()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "radio")).FullName;
+        var modland = new FakeModland(folder);
+        var services = new ServiceCollection();
+        services.AddPatternHawkApplication();
+        services.AddPatternHawkInfrastructure(new AppPaths(Path.Combine(_dir, "radio-data")));
+        services.AddSingleton<IModuleDecoderFactory, OpenMptDecoderFactory>();
+        services.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(new NullAudioSink()));
+        services.AddSingleton<IOnlineRadio>(modland);
+        services.AddSingleton<IModuleDownloader>(modland);
+        await using var sp = services.BuildServiceProvider();
+        var mediator = sp.GetRequiredService<IMediator>();
+
+        await mediator.Send(new SaveSmartPlaylist(new SmartPlaylist("dj", "DJ", new SmartRules())));
+        await mediator.Send(new SetAutoDj("dj"));
+        Assert.Equal(0, await mediator.Send(new TopUpRadio())); // off
+
+        Assert.Equal(RadioOutcome.Playing, await mediator.Send(new StartRadio(RadioChannel.All[0])));
+        Assert.Null(sp.GetRequiredService<ISettingsStore>().Current.AutoDj); // the radio took over from Auto-DJ
+        var list = await mediator.Send(new GetPlaylist());
+        Assert.Equal(["radio0", "radio1", "radio2"], list.Items.Select(i => i.Title)); // "broken" skipped
+        Assert.Equal(0, list.CurrentIndex);
+        Assert.Equal(PlaybackState.Playing, sp.GetRequiredService<IPlaybackEngine>().Snapshot.State);
+        Assert.Equal(3, (await mediator.Send(new SearchLibrary(new LibraryQuery("radio")))).Count); // in the library
+
+        Assert.Equal(0, await mediator.Send(new TopUpRadio())); // two ahead already
+        await mediator.Send(new PlayNext());
+        Assert.Equal(1, await mediator.Send(new TopUpRadio()));
+        Assert.Equal(4, (await mediator.Send(new GetPlaylist())).Items.Count);
+
+        await mediator.Send(new SetAutoDj("dj")); // and Auto-DJ takes it back
+        await mediator.Send(new PlayNext());
+        await mediator.Send(new PlayNext());
+        Assert.Equal(0, await mediator.Send(new TopUpRadio()));
+    }
+
     [Fact]
     public void Target_names_are_unique_and_safe()
     {

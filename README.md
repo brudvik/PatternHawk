@@ -109,7 +109,8 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
         <li>Watched folders: new and removed modules show up in the library by themselves</li>
         <li>Star ratings (Ctrl+1–5), statistics about what you have and what you play</li>
         <li>Find modules online: search all of Modland (or The Mod Archive, with your own API key) and play what you
-            find; it is downloaded once and joins the library</li>
+            find; it is downloaded once and joins the library. Or start the radio: random modules from Modland,
+            nonstop, by format channel</li>
         <li>Playlist with repeat (all/one/off) and shuffle, saved between runs; open and save .m3u playlists</li>
         <li>Smart playlists from rules (formats, artist, stars, not played lately, length), and Auto-DJ that keeps
             the playlist filled from one</li>

@@ -15,6 +15,7 @@ public static class DependencyInjection
         services.AddMediator();
         services.AddSingleton<DecoderRegistry>();
         services.AddSingleton<ModuleService>();
+        services.AddSingleton<Features.RadioState>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

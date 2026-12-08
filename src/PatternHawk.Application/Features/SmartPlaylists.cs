@@ -25,7 +25,7 @@ public sealed record PlaySmartPlaylist(SmartRules Rules, int Count = 50) : IComm
 
 /// <summary>
 /// Auto-DJ: while a smart playlist is set here, the playlist is topped up from it as it plays, so it never runs dry.
-/// Null turns it off.
+/// Null turns it off; turning it on stops the radio.
 /// </summary>
 public sealed record SetAutoDj(string? Id) : ICommand;
 
@@ -95,10 +95,11 @@ public sealed class PlaySmartPlaylistHandler(IModuleRepository repository, IMedi
     }
 }
 
-public sealed class SetAutoDjHandler(ISettingsStore settings) : ICommandHandler<SetAutoDj>
+public sealed class SetAutoDjHandler(ISettingsStore settings, RadioState radio) : ICommandHandler<SetAutoDj>
 {
     public async ValueTask<Unit> Handle(SetAutoDj command, CancellationToken ct)
     {
+        if (command.Id is not null) radio.Channel = null; // one source of new modules at a time
         await settings.SaveAsync(settings.Current with { AutoDj = command.Id }, ct);
         return Unit.Value;
     }

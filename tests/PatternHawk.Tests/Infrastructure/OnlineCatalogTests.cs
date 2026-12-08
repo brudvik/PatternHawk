@@ -63,6 +63,33 @@ public sealed class OnlineCatalogTests : IDisposable
     }
 
     [Fact]
+    public void The_radio_picks_distinct_modules_on_the_channel_and_skips_huge_files()
+    {
+        (long, string)[] index =
+        [
+            (26000, "Protracker/16 Beat/arcadian.mod"),
+            (30000, "Protracker/Lizardking/l.k's theme.mod"),
+            (ModlandCatalog.RadioMaxSize + 1, "Protracker/Huge/samples.mod"),
+            (26327, "AHX/451/aces high.ahx"),
+            (2000, "HivelyTracker/AceMan/lanterns.hvl"),
+            (4000, "Ad Lib/Screamtracker 3 AdLib/Purple Motion/starport.s3m"),
+        ];
+        RadioChannel Channel(string id) => RadioChannel.All.Single(c => c.Id == id);
+
+        var mods = ModlandCatalog.Pick(index, Channel("protracker"), 10, new Random(1));
+        Assert.Equal(["arcadian", "l.k's theme"], mods.Select(m => m.Title).Order());
+
+        Assert.Equal(["aces high", "lanterns"], ModlandCatalog.Pick(index, Channel("ahx"), 10, new Random(2)).Select(m => m.Title).Order());
+        Assert.Equal("starport", Assert.Single(ModlandCatalog.Pick(index, Channel("s3m"), 10, new Random(3))).Title); // under Ad Lib
+        Assert.Equal(5, ModlandCatalog.Pick(index, Channel("all"), 10, new Random(4)).Count);
+        Assert.Equal(2, ModlandCatalog.Pick(index, Channel("all"), 2, new Random(5)).Count);
+
+        var lizard = ModlandCatalog.Pick(index, Channel("all") with { Words = "lizardking theme" }, 10, new Random(6));
+        Assert.Equal("l.k's theme", Assert.Single(lizard).Title);
+        Assert.Empty(ModlandCatalog.Pick(index, Channel("it"), 10, new Random(7)));
+    }
+
+    [Fact]
     public async Task Modland_is_searched_from_a_list_fetched_once()
     {
         var handler = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(Zip("allmods.txt", Index)) });

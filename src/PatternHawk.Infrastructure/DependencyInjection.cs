@@ -19,7 +19,9 @@ public static class DependencyInjection
         services.AddSingleton<IFolderWatcher, FolderWatcher>();
         services.AddSingleton<IMp3Encoder, LameMp3Encoder>();
         services.AddSingleton(_ => new OnlineHttp());
-        services.AddSingleton<IOnlineCatalog, ModlandCatalog>();
+        services.AddSingleton<ModlandCatalog>();
+        services.AddSingleton<IOnlineCatalog>(sp => sp.GetRequiredService<ModlandCatalog>());
+        services.AddSingleton<IOnlineRadio>(sp => sp.GetRequiredService<ModlandCatalog>());
         services.AddSingleton<IOnlineCatalog, ModArchiveCatalog>();
         services.AddSingleton<IModuleDownloader, ModuleDownloader>();
         services.AddSingleton<IPlaylistStore, JsonPlaylistStore>();

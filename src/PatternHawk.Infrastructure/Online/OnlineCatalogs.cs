@@ -26,8 +26,11 @@ public sealed class OnlineHttp
 /// Modland: its file list (allmods.zip, about 6 MB, renewed daily) is downloaded at most once a week and searched
 /// here. Each line is "size TAB Format/Artist/.../file"; only files PatternHawk can play are offered.
 /// </summary>
-public sealed class ModlandCatalog(OnlineHttp http, AppPaths paths, DecoderRegistry registry) : IOnlineCatalog
+public sealed class ModlandCatalog(OnlineHttp http, AppPaths paths, DecoderRegistry registry) : IOnlineCatalog, IOnlineRadio
 {
+    /// <summary>The radio skips files larger than this: slow to fetch, and mostly sample-heavy oddities.</summary>
+    public const long RadioMaxSize = 3 * 1024 * 1024;
+
     public static readonly Uri IndexUrl = new("https://modland.com/allmods.zip");
     public const string FilesUrl = "https://modland.com/pub/modules/";
     private static readonly TimeSpan IndexAge = TimeSpan.FromDays(7);
@@ -63,6 +66,27 @@ public sealed class ModlandCatalog(OnlineHttp http, AppPaths paths, DecoderRegis
             if (found.Count >= take) break;
         }
         return new OnlineSearchResult(found);
+    }
+
+    public async Task<IReadOnlyList<OnlineModule>> PickAsync(RadioChannel channel, int count, CancellationToken ct = default)
+    {
+        var index = await LoadAsync(ct);
+        return Pick(index, channel, count, Random.Shared);
+    }
+
+    /// <summary>Random, distinct picks from the file list that are on the channel.</summary>
+    public static IReadOnlyList<OnlineModule> Pick((long Size, string Path)[] index, RadioChannel channel, int count, Random random)
+    {
+        var candidates = index.Where(e => e.Size is > 0 and <= RadioMaxSize).Select(e => ToModule(e.Size, e.Path)).Where(channel.Matches).ToList();
+        var picks = new List<OnlineModule>();
+        while (picks.Count < count && candidates.Count > 0)
+        {
+            var i = random.Next(candidates.Count);
+            picks.Add(candidates[i]);
+            candidates[i] = candidates[^1];
+            candidates.RemoveAt(candidates.Count - 1);
+        }
+        return picks;
     }
 
     public static OnlineModule ToModule(long size, string path)

@@ -346,7 +346,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ShowOnline()
     {
-        _online ??= new OnlineViewModel(_mediator, _settings, AddPathsAsync);
+        _online ??= new OnlineViewModel(_mediator, _settings, AddPathsAsync, StartRadioAsync);
         Dialogs?.ShowOnline(_online);
     }
 
@@ -786,6 +786,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private async Task PlaySmartList(SmartListItem? item)
     {
         if (item is null) return;
+        await StopRadio();
         var added = await _mediator.Send(new PlaySmartPlaylist(item.Playlist.Rules));
         StatusMessage = added == 0 ? _loc.Format("Smart.Empty", item.Name) : null;
         SelectedTab = 0;
@@ -803,6 +804,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             return;
         }
         await _mediator.Send(new SetAutoDj(item.Playlist.Id));
+        RadioName = null; // Auto-DJ took over
         await LoadSmartListsAsync();
         SelectedTab = 0;
         await RefreshPlaylistAsync();
@@ -1218,6 +1220,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ClearPlaylist()
     {
+        await StopRadio(); // emptied on purpose: the radio would only fill it again
         await _mediator.Send(new ClearPlaylist());
         await RefreshPlaylistAsync();
     }
@@ -1236,6 +1239,45 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             : _loc.Format(view.Items.Count == 1 ? "Playlist.SummaryOne" : "Playlist.Summary", view.Items.Count, Format(view.TotalDuration));
         // Every change to what plays or to the list lands here: line up the next module for a gapless change.
         await _mediator.Send(new QueueNext());
+        if (IsRadioOn) _ = TopUpRadioAsync();
+    }
+
+    // ---------------- Modland radio ----------------
+
+    /// <summary>The radio channel playing, or null when the radio is off.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRadioOn))]
+    private string? _radioName;
+
+    public bool IsRadioOn => RadioName is not null;
+
+    private async Task<RadioOutcome> StartRadioAsync(RadioChannel channel)
+    {
+        var outcome = await _mediator.Send(new StartRadio(channel));
+        if (outcome != RadioOutcome.Playing) return outcome;
+        var name = _loc.Get("Radio.Channel." + channel.Id);
+        RadioName = channel.Words is null ? name : $"{name} · {channel.Words}";
+        await LoadSmartListsAsync(); // Auto-DJ is off now
+        SelectedTab = 0;
+        await RefreshPlaylistAsync();
+        await RefreshFormatsAsync(); // what it fetched joined the library
+        return outcome;
+    }
+
+    [RelayCommand]
+    private async Task StopRadio()
+    {
+        if (!IsRadioOn) return;
+        await _mediator.Send(new StopRadio());
+        RadioName = null;
+    }
+
+    /// <summary>Downloads the next modules in the background, so the radio never runs dry.</summary>
+    private async Task TopUpRadioAsync()
+    {
+        if (await _mediator.Send(new TopUpRadio()) == 0) return;
+        await RefreshPlaylistAsync();
+        await RefreshFormatsAsync();
     }
 
     // ---------------- Library ----------------

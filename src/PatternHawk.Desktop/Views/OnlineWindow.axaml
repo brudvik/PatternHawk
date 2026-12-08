@@ -25,6 +25,20 @@
                  AutomationProperties.Name="{l:Tr Online.Watermark}" />
         <Button Grid.Column="2" Classes="chrome" Content="{l:Tr Online.Search}" Command="{Binding SearchCommand}" IsDefault="True" />
       </Grid>
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsModland}">
+        <TextBlock Classes="label" Text="{l:Tr Radio.Label}" VerticalAlignment="Center" />
+        <ComboBox Grid.Column="1" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" MinWidth="200"
+                  AutomationProperties.Name="{l:Tr Radio.Label}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:LocalizedLabel">
+              <TextBlock Text="{Binding Label}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Grid.Column="2" Text="{l:Tr Radio.Hint}" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                   VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="3" Classes="accent" Content="{l:Tr Radio.Start}" Command="{Binding StartRadioCommand}" />
+      </Grid>
       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" IsVisible="{Binding IsModArchive}">
         <TextBlock Classes="label" Text="{l:Tr Online.Key}" VerticalAlignment="Center" />
         <TextBox Grid.Column="1" Text="{Binding ModArchiveKey}" PasswordChar="•" Watermark="{l:Tr Online.KeyWatermark}"

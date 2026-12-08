@@ -17,17 +17,55 @@ public sealed partial class OnlineViewModel : ObservableObject
     private readonly IMediator _mediator;
     private readonly Loc _loc = Loc.Instance;
     private readonly Func<IReadOnlyList<string>, bool, Task> _addToPlayer;
+    private readonly Func<RadioChannel, Task<RadioOutcome>>? _startRadio;
     private CancellationTokenSource? _search;
 
-    public OnlineViewModel(IMediator mediator, ISettingsStore settings, Func<IReadOnlyList<string>, bool, Task> addToPlayer)
+    public OnlineViewModel(IMediator mediator, ISettingsStore settings, Func<IReadOnlyList<string>, bool, Task> addToPlayer,
+        Func<RadioChannel, Task<RadioOutcome>>? startRadio = null)
     {
         _mediator = mediator;
         _addToPlayer = addToPlayer;
+        _startRadio = startRadio;
+        Channels = RadioChannel.All.Select(c => new LocalizedItem<RadioChannel>(c, "Radio.Channel." + c.Id)).ToList();
+        _selectedChannel = Channels[0];
         _modArchiveKey = settings.Current.ModArchiveKey ?? "";
         _status = _loc.Get("Online.Hint");
     }
 
     public ObservableCollection<OnlineRow> Results { get; } = [];
+
+    /// <summary>The radio's channels (Modland only). The search words narrow the chosen one.</summary>
+    public IReadOnlyList<LocalizedItem<RadioChannel>> Channels { get; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(StartRadioCommand))]
+    private LocalizedItem<RadioChannel>? _selectedChannel;
+
+    private bool CanStartRadio() => _startRadio is not null && SelectedChannel is not null && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanStartRadio))]
+    private async Task StartRadio()
+    {
+        if (_startRadio is null || SelectedChannel is null) return;
+        var channel = SelectedChannel.Value with { Words = string.IsNullOrWhiteSpace(Query) ? null : Query.Trim() };
+        IsBusy = true;
+        Status = _loc.Get("Radio.Tuning");
+        try
+        {
+            Status = await _startRadio(channel) switch
+            {
+                RadioOutcome.Playing => _loc.Format("Radio.Playing", SelectedChannel.Label),
+                RadioOutcome.NothingMatches => _loc.Get("Radio.NothingMatches"),
+                _ => _loc.Get("Online.Unreachable"),
+            };
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    partial void OnIsBusyChanged(bool value) => StartRadioCommand.NotifyCanExecuteChanged();
 
     [ObservableProperty] private string _query = "";
     [ObservableProperty] private string _status;

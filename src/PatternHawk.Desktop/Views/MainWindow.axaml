@@ -490,6 +490,15 @@
                             Command="{Binding StopAutoDjCommand}" />
                   </Grid>
                 </Border>
+                <Border DockPanel.Dock="Top" Classes="chip" Margin="6,0,6,6" Padding="8,3" IsVisible="{Binding IsRadioOn}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <TextBlock Classes="mono" Text="RADIO" FontSize="11" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding RadioName}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{l:Tr Radio.On}" />
+                    <Button Grid.Column="2" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Smart.AutoDjStop}"
+                            Command="{Binding StopRadioCommand}" />
+                  </Grid>
+                </Border>
                 <ListBox x:Name="PlaylistList" ItemsSource="{Binding Playlist}" SelectedItem="{Binding SelectedPlaylistItem}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="f:PlaylistItemView">

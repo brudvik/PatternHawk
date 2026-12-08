@@ -338,4 +338,18 @@
   <data name="Smart.MatchOne" xml:space="preserve"><value>1 modul passer</value></data>
   <data name="Smart.Save" xml:space="preserve"><value>Lagre</value></data>
   <data name="Batch.CancelEdit" xml:space="preserve"><value>Avbryt</value></data>
+  <data name="Radio.Label" xml:space="preserve"><value>RADIO</value></data>
+  <data name="Radio.Start" xml:space="preserve"><value>Start radio</value></data>
+  <data name="Radio.Hint" xml:space="preserve"><value>Tilfeldige moduler fra Modland, uten stopp. Ord i søkefeltet snevrer inn (en artist, for eksempel).</value></data>
+  <data name="Radio.Tuning" xml:space="preserve"><value>Stiller inn: henter de første modulene ...</value></data>
+  <data name="Radio.Playing" xml:space="preserve"><value>Radioen er på: {0}. Den henter flere mens den spiller.</value></data>
+  <data name="Radio.NothingMatches" xml:space="preserve"><value>Ingenting på Modland passer til den kanalen og de ordene.</value></data>
+  <data name="Radio.On" xml:space="preserve"><value>Modland-radio: tilfeldige moduler, hentet mens spillelisten spiller. Hver av dem havner i biblioteket.</value></data>
+  <data name="Radio.Channel.all" xml:space="preserve"><value>Alle formater</value></data>
+  <data name="Radio.Channel.protracker" xml:space="preserve"><value>ProTracker (MOD)</value></data>
+  <data name="Radio.Channel.ft2" xml:space="preserve"><value>FastTracker 2 (XM)</value></data>
+  <data name="Radio.Channel.it" xml:space="preserve"><value>Impulse Tracker (IT)</value></data>
+  <data name="Radio.Channel.s3m" xml:space="preserve"><value>Scream Tracker 3 (S3M)</value></data>
+  <data name="Radio.Channel.octamed" xml:space="preserve"><value>OctaMED (MED)</value></data>
+  <data name="Radio.Channel.ahx" xml:space="preserve"><value>AHX og HivelyTracker</value></data>
 </root>

@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rules change. Right-click to play one shuffled or to start Auto-DJ, which keeps adding modules from it, without
   repeats, as the playlist plays, until it is stopped. Three to start with: Never played, Forgotten favourites and
   Short tunes.
+- Modland radio: Start radio in Find modules online plays random modules from Modland nonstop, on a channel (all
+  formats, ProTracker, FastTracker 2, Impulse Tracker, Scream Tracker 3, OctaMED, or AHX and HivelyTracker),
+  narrowed by any words in the search box. It keeps two modules downloaded ahead, skips files that fail, and each
+  module joins the library. A RADIO bar over the playlist shows the channel and stops it; emptying the playlist or
+  starting Auto-DJ stops it too.
 
 ### Changed
 
