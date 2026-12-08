@@ -241,6 +241,10 @@
   <data name="Stats.Note" xml:space="preserve"><value>Bars show plays; the time under each is plays × module length.</value></data>
   <data name="Stats.NoArtists" xml:space="preserve"><value>None of the modules played names its artist.</value></data>
   <data name="Menu.Export" xml:space="preserve"><value>Export as audio file ...</value></data>
+  <data name="Menu.ExportStems" xml:space="preserve"><value>Export each channel as FLAC ...</value></data>
+  <data name="Status.ExportingStems" xml:space="preserve"><value>Exporting the channels of {0} … {1} %</value></data>
+  <data name="Status.StemsExported" xml:space="preserve"><value>Exported {0} channels to the folder {1}</value></data>
+  <data name="Status.StemsExportedSilent" xml:space="preserve"><value>Exported {0} channels to the folder {1} ({2} silent, left out)</value></data>
   <data name="Dialog.FlacFiles" xml:space="preserve"><value>FLAC (lossless, smaller)</value></data>
   <data name="Dialog.WavFiles" xml:space="preserve"><value>WAV</value></data>
   <data name="Dialog.Mp3Files" xml:space="preserve"><value>MP3 (smallest, plays everywhere)</value></data>

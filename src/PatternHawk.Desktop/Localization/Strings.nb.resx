@@ -241,6 +241,10 @@
   <data name="Stats.Note" xml:space="preserve"><value>Stolpene viser avspillinger; tiden under er avspillinger × modulens lengde.</value></data>
   <data name="Stats.NoArtists" xml:space="preserve"><value>Ingen av modulene som er spilt, oppgir artist.</value></data>
   <data name="Menu.Export" xml:space="preserve"><value>Eksporter som lydfil ...</value></data>
+  <data name="Menu.ExportStems" xml:space="preserve"><value>Eksporter hver kanal som FLAC ...</value></data>
+  <data name="Status.ExportingStems" xml:space="preserve"><value>Eksporterer kanalene i {0} … {1} %</value></data>
+  <data name="Status.StemsExported" xml:space="preserve"><value>Eksporterte {0} kanaler til mappen {1}</value></data>
+  <data name="Status.StemsExportedSilent" xml:space="preserve"><value>Eksporterte {0} kanaler til mappen {1} ({2} stille, utelatt)</value></data>
   <data name="Dialog.FlacFiles" xml:space="preserve"><value>FLAC (tapsfri, mindre)</value></data>
   <data name="Dialog.WavFiles" xml:space="preserve"><value>WAV</value></data>
   <data name="Dialog.Mp3Files" xml:space="preserve"><value>MP3 (minst, spilles overalt)</value></data>

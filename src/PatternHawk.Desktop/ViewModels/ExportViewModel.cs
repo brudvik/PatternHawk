@@ -38,6 +38,48 @@ public sealed partial class ExportViewModel(
     private Task ExportPlaylistItem(PlaylistItemView? item) => item is null ? Task.CompletedTask : ExportAsync(item.FilePath, item.Title);
 
     [RelayCommand]
+    private Task ExportLibraryItemStems(ModuleSummary? item) => item is null ? Task.CompletedTask : ExportStemsAsync(item.FilePath, item.Title);
+
+    [RelayCommand]
+    private Task ExportPlaylistItemStems(PlaylistItemView? item) => item is null ? Task.CompletedTask : ExportStemsAsync(item.FilePath, item.Title);
+
+    /// <summary>The module playing, channel by channel (from the Channels menu).</summary>
+    [RelayCommand]
+    private Task ExportPlayingStems() =>
+        engine.Snapshot is { FilePath: { } path, Module: { } m } ? ExportStemsAsync(path, m.Title) : Task.CompletedTask;
+
+    /// <summary>
+    /// Each channel to a FLAC file of its own (lossless, for remixing), in a folder named after the module inside the
+    /// folder chosen.
+    /// </summary>
+    private async Task ExportStemsAsync(string source, string title)
+    {
+        if (shell.Dialogs is null || await shell.Dialogs.PickFolderAsync(_loc.Get("Menu.ExportStems")) is not { } folder) return;
+        title = title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source);
+        var announcer = new ProgressAnnouncer();
+        var gate = new object();
+        var finished = false;
+        var progress = new Progress<double>(p =>
+        {
+            lock (gate)
+                if (!finished) shell.ShowProgress(_loc.Format("Status.ExportingStems", title, (int)(p * 100)), announcer.ShouldAnnounce(p));
+        });
+        var snap = engine.Snapshot;
+        var subsong = string.Equals(snap.FilePath, source, StringComparison.OrdinalIgnoreCase) ? snap.Module?.Subsong ?? 0 : 0;
+        var result = await Task.Run(async () => await mediator.Send(
+            new ExportStems(source, folder, ExportFormat.Flac, progress, settings.Mp3Kbps, CoverArt.Value, subsong)));
+        lock (gate)
+        {
+            finished = true;
+            shell.StatusMessage = !result.Success
+                ? _loc.Format("Status.ExportFailed", title, result.Error ?? "")
+                : result.SilentChannels > 0
+                    ? _loc.Format("Status.StemsExportedSilent", result.Files, Path.GetFileName(result.Folder), result.SilentChannels)
+                    : _loc.Format("Status.StemsExported", result.Files, Path.GetFileName(result.Folder));
+        }
+    }
+
+    [RelayCommand]
     private Task ExportPlaylist() =>
         ExportManyAsync(playlist.Items.Select(p => p.FilePath).ToList(), "Batch.FromPlaylist");
 

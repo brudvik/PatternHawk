@@ -542,6 +542,7 @@
                             <MenuItem Header="{l:Tr Menu.Play}" InputGesture="Enter" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Playlist.PlayPlaylistItemCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.Remove}" InputGesture="Delete" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Playlist.RemovePlaylistItemCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportPlaylistItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.ExportStems}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportPlaylistItemStemsCommand}" CommandParameter="{Binding}" />
                           </ContextMenu>
                         </Template>
                       </Setter>
@@ -624,6 +625,7 @@
                             <MenuItem Header="{l:Tr Menu.ToggleFavourite}" InputGesture="F" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
                             <Separator />
                             <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportLibraryItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.ExportStems}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportLibraryItemStemsCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.ShowInFolder}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.ShowInFolderCommand}" CommandParameter="{Binding}" />
                             <MenuItem Header="{l:Tr Menu.RemoveFromLibrary}" InputGesture="Delete" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.RemoveFromLibraryCommand}" CommandParameter="{Binding}" />
                           </ContextMenu>

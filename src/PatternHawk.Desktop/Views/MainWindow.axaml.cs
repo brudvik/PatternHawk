@@ -277,11 +277,14 @@ public partial class MainWindow : Window
                 Items = { mute, solo },
             });
         }
-        if (!anyMuted) return;
-        var allOn = new MenuItem { Header = loc.Get("Channels.AllOn") };
-        allOn.Click += async (_, _) => await vm.UnmuteAllChannels();
         menu.Items.Add(new Separator());
-        menu.Items.Add(allOn);
+        if (anyMuted)
+        {
+            var allOn = new MenuItem { Header = loc.Get("Channels.AllOn") };
+            allOn.Click += async (_, _) => await vm.UnmuteAllChannels();
+            menu.Items.Add(allOn);
+        }
+        menu.Items.Add(new MenuItem { Header = loc.Get("Menu.ExportStems"), Command = vm.Export.ExportPlayingStemsCommand });
     }
 
     private void OnDemoClick(object? sender, RoutedEventArgs e)

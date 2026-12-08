@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   beside the music (held, then released, so an envelope fades as written), its shape shows in the row, and WAV saves
   it as heard. For the formats libopenmpt plays (MOD, XM, S3M, IT and the rest); in a module with instruments, the
   instruments.
+- Export each channel as FLAC (right-click a module in the playlist or library, or the Channels menu): every
+  channel to a file of its own, the others muted, in a folder named after the module; channels that stay silent all
+  song are left out. For remixing, or to hear how a module is built. Every format whose channels can be muted.
 - PatternHawk opens where it was: the window's place and size, whether it was maximized, the mini player's place,
   and whether it was in the mini player. A place on a screen that is gone is not used.
 

@@ -397,6 +397,34 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task Each_channel_exports_to_a_file_of_its_own_and_silent_ones_are_left_out()
+    {
+        var path = Path.Combine(_dir, "two.mod");
+        File.WriteAllBytes(path, new ModBuilder("Two Voices").AddSquareSample().AddPattern((0, 0, 428, 1), (16, 2, 214, 1)).Build());
+        var reports = new List<double>();
+        var result = await _mediator.Send(new ExportStems(path, _dir, ExportFormat.Wav, new SyncProgress(reports.Add)));
+
+        Assert.True(result.Success, result.Error);
+        Assert.Equal(2, result.Files);
+        Assert.Equal(2, result.SilentChannels); // channels 2 and 4 play nothing
+        Assert.Equal(Path.Combine(_dir, "Two Voices"), result.Folder);
+        Assert.Equal(["01 Two Voices.wav", "03 Two Voices.wav"],
+            Directory.GetFiles(result.Folder!).Select(f => Path.GetFileName(f)!).Order().ToArray());
+        Assert.Equal(1, reports[^1]);
+        Assert.True(reports.Zip(reports.Skip(1)).All(p => p.Second >= p.First)); // overall progress only rises
+
+        // Alone, each holds only its own note: channel 1 the low one, channel 3 the octave above.
+        var low = await _mediator.Send(new ExportModule(path, Path.Combine(_dir, "low.wav"), ExportFormat.Wav, SoloChannel: 0));
+        var all = await _mediator.Send(new ExportModule(path, Path.Combine(_dir, "all.wav"), ExportFormat.Wav));
+        Assert.True(low.Peak > 0 && low.Peak < all.Peak);
+    }
+
+    private sealed class SyncProgress(Action<double> report) : IProgress<double>
+    {
+        public void Report(double value) => report(value);
+    }
+
+    [Fact]
     public async Task An_instrument_renders_alone_and_saves_as_a_wav_file()
     {
         var path = Path.Combine(Music, "first.mod");
