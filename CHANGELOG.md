@@ -7,7 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The mini player, renewed: the same seek bar as the full window (the waveform, and the length beside it); title,
+  artist, format and position in a frame like the pattern view's, with the same scene effects behind; a title too
+  long for it scrolls; a format line ("XM · 8 channels") with the subsong buttons for tunes that have several; the
+  mouse wheel sets the volume and shows it; double-click the frame for the full view, or drag it to move the
+  window; and a pin button that chooses whether it stays on top of other windows (saved).
+- PatternHawk opens where it was: the window's place and size, whether it was maximized, the mini player's place,
+  and whether it was in the mini player. A place on a screen that is gone is not used.
+
+### Changed
+
+- The previous, play and next buttons in the mini player have more room between them.
+
 ### Fixed
+
+- Leaving the mini player brings a maximized window back maximized, not as a window the size of the screen.
 
 - A SID tune written in BASIC played garbage or nothing when it was started again (seeking back, or choosing its
   song again) after its program had ended.

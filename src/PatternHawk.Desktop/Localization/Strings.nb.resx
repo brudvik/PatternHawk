@@ -266,6 +266,10 @@
   <data name="Online.Queue" xml:space="preserve"><value>Legg i spillelisten</value></data>
   <data name="Online.Results" xml:space="preserve"><value>Søkeresultater</value></data>
   <data name="Mini.VisualTip" xml:space="preserve"><value>Klikk for å bytte bilde: spektrum, oscilloskop, kanaler, demo</value></data>
+  <data name="Mini.Format" xml:space="preserve"><value>{0} · {1} kanaler</value></data>
+  <data name="Mini.OnTop" xml:space="preserve"><value>Hold over andre vinduer</value></data>
+  <data name="Mini.InfoTip" xml:space="preserve"><value>Dobbeltklikk for full visning, dra for å flytte, rull for å endre volumet. Slipp moduler her for å spille dem.</value></data>
+  <data name="Mini.Volume" xml:space="preserve"><value>Volum {0} %</value></data>
   <data name="Menu.HotkeysHeader" xml:space="preserve"><value>GLOBALE TASTER</value></data>
   <data name="Hotkeys.Off" xml:space="preserve"><value>Av</value></data>
   <data name="Hotkeys.On" xml:space="preserve"><value>Ctrl+Alt+Home …</value></data>

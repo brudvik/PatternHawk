@@ -94,6 +94,38 @@ public sealed class SetMiniVisualHandler(ISettingsStore settings) : ICommandHand
     }
 }
 
+/// <summary>
+/// Saves where the windows are, for the next start: the main window's place and size, the mini player's place, and
+/// whether the app was in the mini player.
+/// </summary>
+public sealed record SetWindowPlacement(WindowPlacement? Window, ScreenPoint? MiniPosition, bool MiniMode) : ICommand;
+
+public sealed class SetWindowPlacementHandler(ISettingsStore settings) : ICommandHandler<SetWindowPlacement>
+{
+    public async ValueTask<Unit> Handle(SetWindowPlacement command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with
+        {
+            Window = command.Window ?? settings.Current.Window,
+            MiniPosition = command.MiniPosition ?? settings.Current.MiniPosition,
+            MiniMode = command.MiniMode,
+        }, ct);
+        return Unit.Value;
+    }
+}
+
+/// <summary>Saves whether the mini player stays on top of other windows.</summary>
+public sealed record SetMiniOnTop(bool OnTop) : ICommand;
+
+public sealed class SetMiniOnTopHandler(ISettingsStore settings) : ICommandHandler<SetMiniOnTop>
+{
+    public async ValueTask<Unit> Handle(SetMiniOnTop command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with { MiniOnTop = command.OnTop }, ct);
+        return Unit.Value;
+    }
+}
+
 /// <summary>Saves what the sine scroller shows.</summary>
 public sealed record SetScrollerMode(ScrollerMode Mode) : ICommand;
 

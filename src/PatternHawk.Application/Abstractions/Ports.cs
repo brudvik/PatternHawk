@@ -170,10 +170,19 @@ public sealed record AppSettings(
     int Mp3Kbps = 320,
     IReadOnlyList<SmartPlaylist>? SmartPlaylists = null,
     string? AutoDj = null,
-    Playback.SoundSettings? Sound = null)
+    Playback.SoundSettings? Sound = null,
+    WindowPlacement? Window = null,
+    ScreenPoint? MiniPosition = null,
+    bool MiniOnTop = true)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }
+
+/// <summary>Where the main window was and how large, in screen pixels, and whether it was maximized.</summary>
+public sealed record WindowPlacement(int X, int Y, int Width, int Height, bool Maximized);
+
+/// <summary>A place on the screen, in pixels (the mini player's top left corner).</summary>
+public sealed record ScreenPoint(int X, int Y);
 
 public interface ISettingsStore
 {

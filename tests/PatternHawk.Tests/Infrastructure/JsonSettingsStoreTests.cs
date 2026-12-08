@@ -23,6 +23,29 @@ public sealed class JsonSettingsStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Window_places_survive_a_save_and_load_and_an_older_file_keeps_the_mini_player_on_top()
+    {
+        var paths = new AppPaths(_dir);
+        await File.WriteAllTextAsync(paths.Settings, """{"volume":0.5}""");
+        var old = new JsonSettingsStore(paths);
+        await old.LoadAsync();
+        Assert.True(old.Current.MiniOnTop);
+        Assert.Null(old.Current.Window);
+
+        await old.SaveAsync(old.Current with
+        {
+            Window = new WindowPlacement(-1900, 40, 1200, 800, Maximized: true),
+            MiniPosition = new ScreenPoint(300, 200),
+            MiniOnTop = false,
+        });
+        var store = new JsonSettingsStore(paths);
+        await store.LoadAsync();
+        Assert.Equal(new WindowPlacement(-1900, 40, 1200, 800, true), store.Current.Window);
+        Assert.Equal(new ScreenPoint(300, 200), store.Current.MiniPosition);
+        Assert.False(store.Current.MiniOnTop);
+    }
+
+    [Fact]
     public async Task Scene_effects_survive_a_save_and_load()
     {
         var paths = new AppPaths(_dir);

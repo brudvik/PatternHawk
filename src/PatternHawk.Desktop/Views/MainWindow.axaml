@@ -768,14 +768,19 @@
     </Grid>
 
     <!-- ======================= MINI MODE ======================= -->
-    <!-- The whole mini player is a title bar: drag it anywhere that is not a control. -->
-    <Border IsVisible="{Binding IsMiniMode}" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource Border2Brush}" BorderThickness="1"
+    <!-- The whole mini player is a title bar: drag it anywhere that is not a control. The wheel sets the volume. -->
+    <Border x:Name="MiniPlayer" IsVisible="{Binding IsMiniMode}" Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource Border2Brush}" BorderThickness="1"
             chrome:WindowDecorationProperties.ElementRole="TitleBar">
       <Grid RowDefinitions="32,*,Auto" Margin="0,0,0,12">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
           <Image Source="{StaticResource LogoCombined}" Height="16" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
                  AutomationProperties.Name="PatternHawk" />
           <StackPanel Grid.Column="2" Classes="captions" Orientation="Horizontal">
+            <ToggleButton Classes="caption mini" IsChecked="{Binding MiniOnTop, Mode=OneWay}" Command="{Binding ToggleMiniOnTopCommand}"
+                          ToolTip.Tip="{l:Tr Mini.OnTop}" AutomationProperties.Name="{l:Tr Mini.OnTop}"
+                          chrome:WindowDecorationProperties.ElementRole="User">
+              <PathIcon Data="{StaticResource IconPin}" Width="13" Height="13" />
+            </ToggleButton>
             <Button Classes="caption mini" Command="{Binding ToggleMiniModeCommand}" ToolTip.Tip="{l:Tr Mini.Expand}" AutomationProperties.Name="{l:Tr Mini.Expand}"
                     chrome:WindowDecorationProperties.ElementRole="User">
               <PathIcon Data="{StaticResource IconExpand}" Width="13" Height="13" />
@@ -790,7 +795,7 @@
             </Button>
           </StackPanel>
         </Grid>
-        <Grid Grid.Row="1" ColumnDefinitions="130,*" ColumnSpacing="12" Margin="16,6,16,10">
+        <Grid Grid.Row="1" ColumnDefinitions="118,*" ColumnSpacing="10" Margin="14,4,14,8">
           <Button Classes="flat" Padding="0" CornerRadius="8" Command="{Binding CycleMiniVisualCommand}" Cursor="Hand"
                   HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                   HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
@@ -807,13 +812,50 @@
               </Panel>
             </Border>
           </Button>
-          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" IsHitTestVisible="False">
-            <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="18" TextTrimming="CharacterEllipsis" />
-            <TextBlock Text="{Binding Artist}" FontSize="13" Foreground="{StaticResource SubtleBrush}" TextTrimming="CharacterEllipsis" />
-            <TextBlock Classes="mono" Text="{Binding PositionText}" FontSize="22" Foreground="{StaticResource AccentBrush}" />
-          </StackPanel>
+          <!-- Title, artist, format and position in a frame like the pattern view's, the same scene behind them.
+               Drag it to move the window, double-click it for the full view; drops land here too. -->
+          <Border x:Name="MiniInfo" Grid.Column="1" CornerRadius="8" Background="{StaticResource SurfaceBrush}"
+                  BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True"
+                  ToolTip.Tip="{l:Tr Mini.InfoTip}" chrome:WindowDecorationProperties.ElementRole="User">
+            <Panel>
+              <sc:SceneView Palette="{Binding PaletteIndex}" Mode="{Binding Settings.SceneMode}" Bands="{Binding SpectrumBands}"
+                            Levels="{Binding ChannelLevels}" ScrollText="{Binding ScrollText}" Opacity="0.55" IsHitTestVisible="False"
+                            AutomationProperties.AccessibilityView="Raw">
+                <sc:SceneView.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="Settings.SceneBehind" />
+                    <Binding Path="IsMiniMode" />
+                  </MultiBinding>
+                </sc:SceneView.IsVisible>
+              </sc:SceneView>
+              <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="10,5,8,4">
+                <c:MarqueeText Text="{Binding Title}" Frame="{Binding Frame}" FontSize="17" FontWeight="Bold" IsHitTestVisible="False"
+                               AutomationProperties.Name="{Binding Title}" />
+                <TextBlock Grid.Row="1" Text="{Binding Artist}" FontSize="12" Foreground="{StaticResource SubtleBrush}"
+                           TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+                <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,1,0,0">
+                  <TextBlock Classes="mono" Text="{Binding MiniFormatText}" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"
+                             IsVisible="{Binding MiniNotice, Converter={x:Static ObjectConverters.IsNull}}" />
+                  <TextBlock Classes="mono" Text="{Binding MiniNotice}" FontSize="11" Foreground="{StaticResource AccentBrush}"
+                             VerticalAlignment="Center" IsHitTestVisible="False"
+                             IsVisible="{Binding MiniNotice, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" IsVisible="{Binding HasSubsongs}" ToolTip.Tip="{l:Tr Subsong.Tip}">
+                    <Button Classes="chrome" Content="‹" Padding="6,0" MinHeight="0" Command="{Binding PreviousSubsongCommand}"
+                            AutomationProperties.Name="{l:Tr Subsong.Previous}" />
+                    <TextBlock Classes="mono" Text="{Binding SubsongText}" FontSize="11" MinWidth="40" TextAlignment="Center"
+                               VerticalAlignment="Center" />
+                    <Button Classes="chrome" Content="›" Padding="6,0" MinHeight="0" Command="{Binding NextSubsongCommand}"
+                            AutomationProperties.Name="{l:Tr Subsong.Next}" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Grid.Row="3" Classes="mono" Text="{Binding PositionText}" FontSize="22" Foreground="{StaticResource AccentBrush}"
+                           VerticalAlignment="Bottom" IsHitTestVisible="False" />
+              </Grid>
+            </Panel>
+          </Border>
         </Grid>
-        <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="4" Margin="16,0" chrome:WindowDecorationProperties.ElementRole="User">
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,Auto,*,Auto" ColumnSpacing="12" Margin="14,0" chrome:WindowDecorationProperties.ElementRole="User">
           <Button Classes="flat" Command="{Binding PreviousCommand}" AutomationProperties.Name="{l:Tr Transport.Previous}"
                   AutomationProperties.AcceleratorKey="Ctrl+Left"><PathIcon Data="{StaticResource IconPrev}" /></Button>
           <Button Grid.Column="1" Classes="play" Width="44" Height="44" CornerRadius="22" Command="{Binding PlayPauseCommand}" AutomationProperties.AcceleratorKey="Space">
@@ -830,8 +872,10 @@
           </Button>
           <Button Grid.Column="2" Classes="flat" Command="{Binding NextCommand}" AutomationProperties.Name="{l:Tr Transport.Next}"
                   AutomationProperties.AcceleratorKey="Ctrl+Right"><PathIcon Data="{StaticResource IconNext}" /></Button>
-          <c:SeekBar x:Name="MiniSeek" Grid.Column="3" Margin="10,0,0,0" Value="{Binding Progress}" Duration="{Binding Duration}" VerticalAlignment="Center"
-                     AutomationProperties.Name="{l:Tr Transport.Seek}" />
+          <c:SeekBar x:Name="MiniSeek" Grid.Column="3" Margin="4,0,0,0" Height="30" Value="{Binding Progress}" Duration="{Binding Duration}"
+                     Peaks="{Binding Waveform}" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr Transport.Seek}" />
+          <TextBlock Grid.Column="4" Classes="mono" Text="{Binding DurationText}" Foreground="{StaticResource SubtleBrush}"
+                     VerticalAlignment="Center" FontSize="12" />
         </Grid>
       </Grid>
     </Border>

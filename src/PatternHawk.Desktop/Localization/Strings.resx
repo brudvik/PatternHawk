@@ -266,6 +266,10 @@
   <data name="Online.Queue" xml:space="preserve"><value>Add to playlist</value></data>
   <data name="Online.Results" xml:space="preserve"><value>Search results</value></data>
   <data name="Mini.VisualTip" xml:space="preserve"><value>Click to change the picture: spectrum, scope, channels, demo</value></data>
+  <data name="Mini.Format" xml:space="preserve"><value>{0} · {1} channels</value></data>
+  <data name="Mini.OnTop" xml:space="preserve"><value>Keep on top of other windows</value></data>
+  <data name="Mini.InfoTip" xml:space="preserve"><value>Double-click for the full view, drag to move, scroll to change the volume. Drop modules here to play them.</value></data>
+  <data name="Mini.Volume" xml:space="preserve"><value>Volume {0} %</value></data>
   <data name="Menu.HotkeysHeader" xml:space="preserve"><value>GLOBAL KEYS</value></data>
   <data name="Hotkeys.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Hotkeys.On" xml:space="preserve"><value>Ctrl+Alt+Home …</value></data>

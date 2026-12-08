@@ -140,6 +140,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         watcher.Changed += (_, paths) => Dispatcher.UIThread.Post(async () => await Library.OnFoldersChangedAsync(paths));
 
         _miniVisual = settings.Current.MiniVisual;
+        _miniOnTop = settings.Current.MiniOnTop;
         _artist = _loc.Get("NowPlaying.Hint");
         _scrollText = BuildScrollText(null);
 
@@ -219,6 +220,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         else BuildInfoRows(_shownModule);
         ScrollText = BuildScrollText(_shownModule);
         PatternEmptyText = PatternHint(_shownModule);
+        OnPropertyChanged(nameof(MiniFormatText));
         OnPropertyChanged(nameof(DemoEffectName));
         StatusMessage = null;
         _ = Playlist.RefreshAsync();
@@ -440,6 +442,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         SubsongText = m is null ? "" : $"{m.Subsong + 1} / {m.Subsongs}";
         ScrollText = BuildScrollText(m);
         PatternEmptyText = PatternHint(m);
+        OnPropertyChanged(nameof(MiniFormatText));
         if (m is null)
         {
             InfoRows.Clear();
@@ -534,6 +537,47 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         MiniVisual = (MiniVisual)(((int)MiniVisual + 1) % 4);
         await _mediator.Send(new SetMiniVisual(MiniVisual));
     }
+
+    /// <summary>The format and channels under the title in the mini player: "XM · 8 channels".</summary>
+    public string MiniFormatText => _shownModule is { } m
+        ? _loc.Format("Mini.Format", (m.FormatId.Length > 0 ? m.FormatId : m.FormatName).ToUpperInvariant(), m.Channels)
+        : "";
+
+    /// <summary>Whether the mini player stays on top of other windows (saved).</summary>
+    [ObservableProperty] private bool _miniOnTop;
+
+    [RelayCommand]
+    private async Task ToggleMiniOnTop()
+    {
+        MiniOnTop = !MiniOnTop;
+        await _mediator.Send(new SetMiniOnTop(MiniOnTop));
+    }
+
+    /// <summary>A short note in place of the format line (the volume, while the wheel turns it); null shows the format.</summary>
+    [ObservableProperty] private string? _miniNotice;
+
+    private DispatcherTimer? _miniNoticeTimer;
+
+    /// <summary>The volume up or down by steps of 5 (the mouse wheel over the mini player), shown there for a moment.</summary>
+    public void StepVolume(double steps)
+    {
+        Settings.Volume = Math.Clamp(Math.Round(Settings.Volume / 5 + Math.Sign(steps)) * 5, 0, 100);
+        MiniNotice = _loc.Format("Mini.Volume", (int)Settings.Volume);
+        _miniNoticeTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(1.5), DispatcherPriority.Normal, (t, _) =>
+        {
+            ((DispatcherTimer)t!).Stop();
+            MiniNotice = null;
+        });
+        _miniNoticeTimer.Stop();
+        _miniNoticeTimer.Start();
+    }
+
+    /// <summary>Where the windows were when the app last closed, and whether it was in the mini player.</summary>
+    public (WindowPlacement? Window, ScreenPoint? Mini, bool MiniMode) SavedPlacement =>
+        (_settings.Current.Window, _settings.Current.MiniPosition, _settings.Current.MiniMode);
+
+    public Task SavePlacementAsync(WindowPlacement? window, ScreenPoint? mini, bool miniMode) =>
+        _mediator.Send(new SetWindowPlacement(window, mini, miniMode)).AsTask();
 
     // ---------------- Transport ----------------
 

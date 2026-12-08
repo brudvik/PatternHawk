@@ -7,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PatternHawk.Application.Abstractions;
 using PatternHawk.Desktop.Controls;
 using PatternHawk.Desktop.Localization;
 using PatternHawk.Desktop.Platform;
@@ -20,8 +21,12 @@ public partial class MainWindow : Window
     private readonly TranslateTransform _logoMove = new();
     private readonly ScaleTransform _logoScale = new();
     private WindowState _stateBeforeDemo = WindowState.Normal;
+    // The full window's place and size while it was last neither maximized nor the mini player (what it returns to),
+    // whether it was maximized when the mini player opened, and where the mini player was.
     private Size _fullSize = new(1280, 860);
     private PixelPoint? _fullPosition;
+    private bool _fullMaximized;
+    private PixelPoint? _miniPosition;
     private MediaSessionBridge? _media;
     private IGlobalHotkeys? _hotkeys;
     private WindowsTaskbar? _taskbar;
@@ -50,6 +55,27 @@ public partial class MainWindow : Window
 
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
+
+        // The mini player: the wheel sets the volume; its info frame moves the window and opens the full view.
+        this.FindControl<Border>("MiniPlayer")!.PointerWheelChanged += (_, e) =>
+        {
+            if (Vm is not { } vm || e.Delta.Y == 0) return;
+            vm.StepVolume(e.Delta.Y);
+            e.Handled = true;
+        };
+        this.FindControl<Border>("MiniInfo")!.PointerPressed += (s, e) =>
+        {
+            if (!e.GetCurrentPoint((Visual?)s).Properties.IsLeftButtonPressed) return;
+            if (e.ClickCount >= 2) Vm?.ToggleMiniModeCommand.Execute(null);
+            else BeginMoveDrag(e);
+            e.Handled = true;
+        };
+
+        // Remember the full window's normal place and size as it moves (maximized, the size is the screen's).
+        // Later, not at once: maximizing moves and resizes the window before WindowState says Maximized.
+        PositionChanged += (_, _) => Dispatcher.UIThread.Post(RememberNormalBounds, DispatcherPriority.Background);
+        Resized += (_, _) => Dispatcher.UIThread.Post(RememberNormalBounds, DispatcherPriority.Background);
+        Closing += (_, _) => SavePlacement();
 
         this.FindControl<SeekBar>("Seek")!.SeekRequested += async (_, v) => await Vm?.SeekToFraction(v)!;
         this.FindControl<SeekBar>("MiniSeek")!.SeekRequested += async (_, v) => await Vm?.SeekToFraction(v)!;
@@ -344,35 +370,103 @@ public partial class MainWindow : Window
             vm.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(MainViewModel.IsMiniMode)) ApplyMiniMode(vm.IsMiniMode);
+                if (args.PropertyName == nameof(MainViewModel.MiniOnTop) && vm.IsMiniMode) Topmost = vm.MiniOnTop;
                 if (args.PropertyName == nameof(MainViewModel.IsDemoMode)) ApplyDemoMode(vm.IsDemoMode);
             };
             vm.Settings.PropertyChanged += (_, args) =>
             {
                 if (args.PropertyName == nameof(SettingsViewModel.GlobalHotkeys) && IsVisible) ApplyGlobalHotkeys();
             };
+            if (!IsVisible) RestorePlacement(vm);
         }
     }
 
+    private bool _applyingMini;
+
     private void ApplyMiniMode(bool mini)
     {
-        if (mini)
+        _applyingMini = true;
+        try
         {
-            _fullSize = ClientSize;
+            if (mini)
+            {
+                RememberNormalBounds();
+                _fullMaximized = WindowState == WindowState.Maximized;
+                WindowState = WindowState.Normal;
+                Width = 480;
+                Height = 232;
+                CanResize = false;
+                Topmost = Vm?.MiniOnTop ?? true;
+                if (_miniPosition is { } m && OnScreen(m, 480, 232)) Position = m;
+            }
+            else
+            {
+                _miniPosition = Position;
+                CanResize = true;
+                Topmost = false;
+                Width = _fullSize.Width;
+                Height = _fullSize.Height;
+                if (_fullPosition is { } p) Position = p;
+                // Maximized before the mini player: maximized again (it came back as a window of the screen's size).
+                // After the normal size has been laid out, so that Windows restores the window to it, not the mini size.
+                if (_fullMaximized)
+                    Dispatcher.UIThread.Post(() => { if (Vm is { IsMiniMode: false }) WindowState = WindowState.Maximized; },
+                        DispatcherPriority.Background);
+            }
+        }
+        finally
+        {
+            _applyingMini = false;
+        }
+    }
+
+    private void RememberNormalBounds()
+    {
+        if (_applyingMini || WindowState != WindowState.Normal || Vm is not { IsMiniMode: false, IsDemoMode: false }) return;
+        _fullSize = ClientSize;
+        _fullPosition = Position;
+    }
+
+    /// <summary>Whether a window at this place would show on one of the screens (a screen may be gone since).</summary>
+    private bool OnScreen(PixelPoint p, double width, double height)
+    {
+        var area = new PixelRect(p, new PixelSize((int)Math.Max(width, 100), 40)); // the top edge, where it is dragged from
+        return Screens.All.Any(s => s.WorkingArea.Intersect(area) is { Width: >= 100, Height: >= 20 });
+    }
+
+    /// <summary>Puts the windows back where they were when the app last closed, before it shows.</summary>
+    private void RestorePlacement(MainViewModel vm)
+    {
+        var (window, mini, miniMode) = vm.SavedPlacement;
+        if (window is { Width: >= 420, Height: >= 180 } w && OnScreen(new PixelPoint(w.X, w.Y), w.Width, w.Height))
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Position = new PixelPoint(w.X, w.Y);
+            Width = w.Width;
+            Height = w.Height;
+            _fullSize = new Size(w.Width, w.Height);
             _fullPosition = Position;
-            WindowState = WindowState.Normal;
-            Width = 480;
-            Height = 214;
-            CanResize = false;
-            Topmost = true;
+            if (w.Maximized) WindowState = WindowState.Maximized;
         }
-        else
-        {
-            CanResize = true;
-            Topmost = false;
-            Width = _fullSize.Width;
-            Height = _fullSize.Height;
-            if (_fullPosition is { } p) Position = p;
-        }
+        if (mini is { } m) _miniPosition = new PixelPoint(m.X, m.Y);
+        if (miniMode) vm.IsMiniMode = true;
+    }
+
+    /// <summary>Saves where the windows are, for the next start (waits a moment, as the app is closing).</summary>
+    private void SavePlacement()
+    {
+        if (Vm is not { } vm) return;
+        if (vm.IsMiniMode) _miniPosition = Position;
+        else RememberNormalBounds();
+        var maximized = vm.IsMiniMode ? _fullMaximized
+            : vm.IsDemoMode ? _stateBeforeDemo == WindowState.Maximized
+            : WindowState == WindowState.Maximized;
+        WindowPlacement? window = _fullPosition is { } p
+            ? new WindowPlacement(p.X, p.Y, (int)_fullSize.Width, (int)_fullSize.Height, maximized)
+            : null;
+        ScreenPoint? mini = _miniPosition is { } m ? new ScreenPoint(m.X, m.Y) : null;
+        // Off the UI thread: the save's continuations must not wait for this (blocked) thread.
+        Task.Run(() => vm.SavePlacementAsync(window, mini, vm.IsMiniMode)).Wait(TimeSpan.FromSeconds(2));
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
