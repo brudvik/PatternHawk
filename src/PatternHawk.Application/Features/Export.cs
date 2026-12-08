@@ -19,11 +19,12 @@ public sealed record ExportResult(bool Success, TimeSpan Length, long Bytes, str
 /// Renders a module to a sound file, the way the player sounds now (resampling, stereo separation, Amiga filter),
 /// once through without looping. <paramref name="Progress"/> goes from 0 to 1. <paramref name="Mp3Kbps"/> is the
 /// bitrate of an MP3 file. The file is tagged with the module's title, artist and message, and
-/// <paramref name="CoverPng"/> as its cover.
+/// <paramref name="CoverPng"/> as its cover. <paramref name="Subsong"/> picks the song of a module with several (a track
+/// of a multi-track game music file).
 /// </summary>
 public sealed record ExportModule(
     string SourcePath, string TargetPath, ExportFormat Format, IProgress<double>? Progress = null, int Mp3Kbps = Mp3Bitrate.Default,
-    byte[]? CoverPng = null)
+    byte[]? CoverPng = null, int Subsong = 0)
     : ICommand<ExportResult>
 {
     /// <summary>The format a file name asks for: .flac is FLAC, .mp3 MP3, anything else WAV.</summary>
@@ -50,6 +51,7 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
         // limit a looping module is exported once through.
         var options = engine.Options;
         decoder.Apply(options with { Loop = options.Loop && options.MaxLength > TimeSpan.Zero });
+        if (command.Subsong > 0) decoder.SelectSubsong(command.Subsong);
 
         var temp = command.TargetPath + ".part";
         try
@@ -58,7 +60,18 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
             await Task.Run(() =>
             {
                 var tags = AudioTags.For(decoder.Info, command.SourcePath, command.CoverPng);
-                using var writer = Create(command, File.Create(temp), tags);
+                var stream = File.Create(temp);
+                IAudioFileWriter created;
+                try
+                {
+                    created = Create(command, stream, tags);
+                }
+                catch
+                {
+                    stream.Dispose(); // so the .part file can be deleted below
+                    throw;
+                }
+                using var writer = created;
                 var floats = new float[4096 * 2];
                 var pcm = new short[floats.Length];
                 var total = decoder.Info.Duration.TotalSeconds;

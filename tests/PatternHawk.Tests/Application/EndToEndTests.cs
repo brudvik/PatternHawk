@@ -207,6 +207,11 @@ public class EndToEndTests : IDisposable
 
         var missing = await _mediator.Send(new ExportModule(Path.Combine(Music, "readme.txt"), wav, ExportFormat.Wav));
         Assert.False(missing.Success);
+
+        // A song number the module does not have is ignored: the first song is exported.
+        var other = await _mediator.Send(new ExportModule(source, wav, ExportFormat.Wav, Subsong: 5));
+        Assert.True(other.Success, other.Error);
+        Assert.InRange(other.Length.TotalSeconds, 7.6, 7.8);
     }
 
     [Fact]

@@ -36,7 +36,11 @@ public sealed unsafe class LameMp3Encoder : IMp3Encoder
             _lame = lame;
             _stream = stream;
             _handle = lame.Init();
-            if (_handle == 0) throw new InvalidOperationException("LAME could not start");
+            if (_handle == 0)
+            {
+                Dispose();
+                throw new InvalidOperationException("LAME could not start");
+            }
             // Constant bitrate, joint stereo, quality 2 (LAME's "high quality", as -h), and the Info tag in front so
             // players know the length and can leave out the encoder's padding (gapless).
             if (lame.SetInSampleRate(_handle, sampleRate) < 0 || lame.SetNumChannels(_handle, 2) < 0

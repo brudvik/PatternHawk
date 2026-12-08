@@ -50,6 +50,7 @@ public sealed class PlaybackEngine : IPlaybackEngine
     private long _framesWritten;
     private float _volume = 0.8f;
     private SoundProcessor? _sound;
+    private SoundSettings _soundSettings = SoundSettings.Flat;
     private PlaybackSnapshot _snapshot = PlaybackSnapshot.Empty;
 
     public PlaybackEngine(IAudioSink sink, TimeSpan? bufferLatency = null)
@@ -107,12 +108,17 @@ public sealed class PlaybackEngine : IPlaybackEngine
     {
         get
         {
-            lock (_decoderLock) return _sound?.Settings ?? SoundSettings.Flat;
+            lock (_decoderLock) return _soundSettings;
         }
         set
         {
             var processor = new SoundProcessor(value ?? SoundSettings.Flat, _sink.SampleRate);
-            lock (_decoderLock) _sound = processor.IsFlat ? null : processor;
+            lock (_decoderLock)
+            {
+                // Kept as given even when flat, so a custom room size or preset name is not lost.
+                _soundSettings = processor.Settings;
+                _sound = processor.IsFlat ? null : processor;
+            }
         }
     }
 

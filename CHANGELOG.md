@@ -64,6 +64,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The search and key boxes in Find modules online use `PlaceholderText` instead of the obsolete `Watermark`.
 - The menu item for exporting is now "Export as audio file ...", since there are three formats.
 
+### Fixed
+
+- Exporting the module that plays exports the song of it that plays (a subsong, or a track of a game music file), not always the first.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added

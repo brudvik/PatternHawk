@@ -461,7 +461,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var after = _settings.Current.Render;
         if (before.Loop == after.Loop && before.MaxLength == after.MaxLength) return;
         _waveformPath = null; // the module now plays for a different length
-        await LoadWaveformAsync(_engine.Snapshot.FilePath);
+        await LoadWaveformAsync(_engine.Snapshot.FilePath, _engine.Snapshot.Module?.Subsong ?? 0);
     }
 
     // ---------------- Playlist ----------------
@@ -680,7 +680,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         FileName = Path.GetFileName(snap.FilePath ?? "");
         DurationText = Format(m.Duration);
         Duration = m.Duration;
-        _ = LoadWaveformAsync(snap.FilePath);
+        _ = LoadWaveformAsync(snap.FilePath, m.Subsong);
         SongMessage = m.Message;
 
         for (var o = 0; o < m.Orders && o < 256; o++)
@@ -742,9 +742,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsAutoDjOn => AutoDjName is not null;
 
+    private bool _reloadingSmartLists;
+
     partial void OnSelectedSmartListChanged(SmartListItem? value)
     {
-        if (value is null) return;
+        // Picking the same list again after a reload (Auto-DJ stopped, say) is not the user choosing it: stay put.
+        if (value is null || _reloadingSmartLists) return;
         SelectedLibraryView = null;
         IsDuplicatesView = false;
         SelectedTab = 1;
@@ -767,10 +770,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
         var selected = SelectedSmartList?.Playlist.Id;
         var autoDj = _settings.Current.AutoDj;
-        SmartLists.Clear();
-        foreach (var l in lists) SmartLists.Add(new SmartListItem(l) { IsAutoDj = l.Id == autoDj });
+        _reloadingSmartLists = true;
+        try
+        {
+            SmartLists.Clear();
+            foreach (var l in lists) SmartLists.Add(new SmartListItem(l) { IsAutoDj = l.Id == autoDj });
+            if (selected is not null) SelectedSmartList = SmartLists.FirstOrDefault(l => l.Playlist.Id == selected);
+        }
+        finally
+        {
+            _reloadingSmartLists = false;
+        }
         AutoDjName = lists.FirstOrDefault(l => l.Id == autoDj)?.Name;
-        if (selected is not null) SelectedSmartList = SmartLists.FirstOrDefault(l => l.Playlist.Id == selected);
     }
 
     [RelayCommand]
@@ -805,6 +816,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (item is null) return;
         await StopRadio();
+        // Auto-DJ on another list would soon top this one up with that list's modules.
+        if (_settings.Current.AutoDj is { } autoDj && autoDj != item.Playlist.Id) await StopAutoDj();
         var added = await _mediator.Send(new PlaySmartPlaylist(item.Playlist.Rules));
         StatusMessage = added == 0 ? _loc.Format("Smart.Empty", item.Name) : null;
         SelectedTab = 0;
@@ -1159,7 +1172,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var name = string.Concat((title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source)).Split(Path.GetInvalidFileNameChars())).Trim();
         if (await Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module", CanExportMp3) is not { } target) return;
         var progress = new Progress<double>(p => StatusMessage = _loc.Format("Status.Exporting", title, (int)(p * 100)));
-        var result = await _mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress, Mp3Kbps, CoverArt.Value));
+        // The module playing is exported as heard: the same song of it.
+        var snap = _engine.Snapshot;
+        var subsong = string.Equals(snap.FilePath, source, StringComparison.OrdinalIgnoreCase) ? snap.Module?.Subsong ?? 0 : 0;
+        var result = await _mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress, Mp3Kbps, CoverArt.Value, subsong));
         StatusMessage = result.Success
             ? _loc.Format("Status.Exported", Path.GetFileName(target), Format(result.Length))
             : _loc.Format("Status.ExportFailed", title, result.Error ?? "");
@@ -1302,14 +1318,16 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly Queue<string> _waveformOrder = new();
 
     /// <summary>Renders the waveform in the background (a few kept, for going back and forth in a playlist).</summary>
-    private async Task LoadWaveformAsync(string? path)
+    private async Task LoadWaveformAsync(string? path, int subsong)
     {
-        if (path == _waveformPath) return;
-        _waveformPath = path;
+        // Each subsong (each track of an NSF, say) has its own waveform.
+        var shown = path is null ? null : path + "|" + subsong;
+        if (shown == _waveformPath) return;
+        _waveformPath = shown;
         _waveformCts?.Cancel();
         Waveform = null;
         if (path is null) return;
-        var key = path + "|" + _settings.Current.Render.MaxLength.Ticks + "|" + _settings.Current.Render.Loop;
+        var key = shown + "|" + _settings.Current.Render.MaxLength.Ticks + "|" + _settings.Current.Render.Loop;
         if (_waveforms.TryGetValue(key, out var cached))
         {
             Waveform = cached;
@@ -1318,7 +1336,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var cts = _waveformCts = new CancellationTokenSource();
         try
         {
-            var data = await Task.Run(async () => await _mediator.Send(new GetWaveform(path), cts.Token), cts.Token);
+            var data = await Task.Run(async () => await _mediator.Send(new GetWaveform(path, Subsong: subsong), cts.Token), cts.Token);
             if (cts.IsCancellationRequested || data is null) return;
             _waveforms[key] = data.Peaks;
             _waveformOrder.Enqueue(key);

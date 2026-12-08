@@ -9,9 +9,10 @@ public sealed record WaveformData(float[] Peaks, TimeSpan Length);
 
 /// <summary>
 /// Renders a module once, quickly and quietly, for the waveform in the seek bar. It follows the length limit and
-/// loop setting as playback does (looping without a limit: one pass). Null when the file cannot be played.
+/// loop setting as playback does (looping without a limit: one pass), for <paramref name="Subsong"/> (a track of a
+/// multi-track game music file, say). Null when the file cannot be played.
 /// </summary>
-public sealed record GetWaveform(string Path, int Buckets = 600) : IQuery<WaveformData?>;
+public sealed record GetWaveform(string Path, int Buckets = 600, int Subsong = 0) : IQuery<WaveformData?>;
 
 public sealed class GetWaveformHandler(ModuleService modules, ISettingsStore settings) : IQueryHandler<GetWaveform, WaveformData?>
 {
@@ -28,6 +29,7 @@ public sealed class GetWaveformHandler(ModuleService modules, ISettingsStore set
         var options = settings.Current.Render;
         if (options.MaxLength <= TimeSpan.Zero) options = options with { Loop = false };
         decoder.Apply(options);
+        if (query.Subsong > 0) decoder.SelectSubsong(query.Subsong);
 
         var duration = decoder.Info.Duration;
         var cap = (long)((duration > TimeSpan.Zero && duration < Longest ? duration + TimeSpan.FromSeconds(1) : Longest).TotalSeconds * SampleRate);

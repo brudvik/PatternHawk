@@ -81,10 +81,19 @@ public sealed class StartRadioHandler(RadioState state, IOnlineRadio radio, IPla
         await state.Gate.WaitAsync(ct);
         try
         {
+            // The playlist (and Auto-DJ) stay as they are until a first module is here: when nothing can be fetched,
+            // the radio does not start and nothing is lost.
+            string? first = null;
+            var next = 0;
+            while (first is null && next < picks.Count) first = await mediator.Send(new FetchOnlineModule(picks[next++]), ct);
+            if (first is null) return RadioOutcome.Unreachable;
+
             if (settings.Current.AutoDj is not null) await settings.SaveAsync(settings.Current with { AutoDj = null }, ct);
             state.Channel = command.Channel;
             await mediator.Send(new ClearPlaylist(), ct);
-            var added = await RadioFetch.AddAsync(mediator, store, picks, StartRadio.Ahead + 1, playFirst: true, ct);
+            var added = await mediator.Send(new AddToPlaylist([first], PlayFirstAdded: true), ct) > 0 ? 1 : 0;
+            added += await RadioFetch.AddAsync(
+                mediator, store, picks.Skip(next).ToList(), StartRadio.Ahead + 1 - added, playFirst: added == 0, ct);
             if (added > 0) return RadioOutcome.Playing;
             state.Channel = null;
             return RadioOutcome.Unreachable;
@@ -122,7 +131,8 @@ public sealed class TopUpRadioHandler(RadioState state, IOnlineRadio radio, IPla
             var picks = await radio.PickAsync(channel, want + 4, ct);
             return await RadioFetch.AddAsync(mediator, store, picks, want, playFirst: false, ct);
         }
-        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException)
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException
+                                   || (ex is TaskCanceledException && !ct.IsCancellationRequested)) // a timeout
         {
             return 0; // offline for now: the next change of module tries again
         }

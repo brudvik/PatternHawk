@@ -35,8 +35,16 @@ public sealed unsafe class GmeDecoder : IModuleDecoder
         _data = data;
         _formatId = formatId;
         OpenEmu(44100);
-        Info = ReadInfo(0);
-        StartTrack(0);
+        try
+        {
+            Info = ReadInfo(0);
+            StartTrack(0);
+        }
+        catch
+        {
+            Dispose(); // the emulator is native memory: not left behind for a file that will not play
+            throw;
+        }
     }
 
     /// <exception cref="ModuleLoadException">libgme is missing, or the file is not one it can play.</exception>
