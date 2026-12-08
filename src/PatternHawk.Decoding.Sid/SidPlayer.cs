@@ -241,24 +241,34 @@ internal sealed class SidPlayer
     }
 
     /// <summary>
-    /// Where the driver goes, as the PSID format describes it: the pages the file names as free; else, for a file
-    /// that says nothing (0), the start of the largest run of pages it does not load into, among $04-$9F and
-    /// $C0-$CF (page zero to $03FF is the tune's to use: many clear the cassette buffer at $0334, and $A000-$BFFF
-    /// and $D000-$FFFF are the ROMs and I/O). Only when there is no such page (or the file says there is none, $FF)
-    /// does it go into the cassette buffer, or under the top of RAM.
+    /// Where the driver goes, as the PSID format describes it: the pages the file names as free, when they are free
+    /// RAM; else the start of the largest run of pages the tune does not load into, among $04-$9F and $C0-$CF (page
+    /// zero to $03FF is the tune's to use: many clear the cassette buffer at $0334, and $A000-$BFFF and $D000-$FFFF
+    /// are the ROMs and I/O). Only when there is no such page (or the file says there is none, $FF) does it go into
+    /// the cassette buffer or a smaller gap; a tune that leaves no room at all cannot be played (as on sidplayfp).
     /// </summary>
     private int DriverAddress()
     {
         const int size = 0xC0; // the driver is about 130 bytes
         bool Free(int at) => at + size <= _tune.LoadAddress || at >= _tune.EndAddress;
-        if (_tune.RelocStartPage is not (0 or 0xFF) && _tune.RelocPages > 0) return _tune.RelocStartPage << 8;
-        if (_tune.RelocStartPage == 0)
+        // RAM the CPU sees with the bank the driver runs in: not page zero to $03FF (the tune's and the KERNAL's),
+        // not BASIC, I/O or the KERNAL, where the ROM is read instead.
+        static bool InRam(int page) => page is >= 0x04 and < 0xA0 or >= 0xC0 and < 0xD0;
+        bool PageOutsideTune(int page) => (page + 1) << 8 <= _tune.LoadAddress || page << 8 >= _tune.EndAddress;
+        if (_tune.RelocStartPage is not (0 or 0xFF) && _tune.RelocPages > 0)
+        {
+            // The file's free pages, when they are such pages: a damaged header is not trusted with the tune's code.
+            var first = _tune.RelocStartPage;
+            var last = first + _tune.RelocPages - 1;
+            if (last <= 0xFF && Enumerable.Range(first, last - first + 1).All(p => InRam(p) && PageOutsideTune(p)))
+                return first << 8;
+        }
+        if (_tune.RelocStartPage != 0xFF)
         {
             int bestStart = 0, bestLength = 0, start = -1;
             for (var page = 0x04; page <= 0xD0; page++)
             {
-                var outsideTune = (page + 1) << 8 <= _tune.LoadAddress || page << 8 >= _tune.EndAddress;
-                var usable = page is < 0xA0 or (>= 0xC0 and < 0xD0) && outsideTune;
+                var usable = InRam(page) && PageOutsideTune(page);
                 if (usable && start < 0) start = page;
                 if (!usable && start >= 0)
                 {
@@ -269,7 +279,11 @@ internal sealed class SidPlayer
             if (bestLength > 0) return bestStart << 8;
         }
         if (Free(0x0334)) return 0x0334;
-        return 0xFF00 - size; // the tune fills everything below I/O: use the top of RAM
+        // No free page: the driver fits in a smaller gap next to the tune, if there is one in RAM the CPU can run.
+        foreach (var at in new[] { _tune.EndAddress, _tune.LoadAddress - size, 0x0200, 0xC000 })
+            if (at >= 0x0200 && Free(at) && (at + size <= 0xA000 || at >= 0xC000 && at + size <= 0xD000))
+                return at;
+        throw new FormatException("The tune leaves no memory free for the player.");
     }
 
     /// <summary>

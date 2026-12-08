@@ -151,6 +151,35 @@ public class SidDecoderTests
     }
 
     [Fact]
+    public void A_damaged_song_length_is_skipped_not_thrown()
+    {
+        var db = new SongLengths.Database();
+        SongLengths.Parse("0123456789abcdef0123456789abcdef=0:99999999999999 3:00", db);
+        Assert.Equal([TimeSpan.FromMinutes(3)], db.Lengths["0123456789abcdef0123456789abcdef"]);
+    }
+
+    [Fact]
+    public void A_sid_address_named_twice_makes_one_chip()
+    {
+        var file = SidBuilder.Tune(secondSid: 0xD420);
+        file[0x05] = 4; // version 4: a third SID at $7B
+        file[0x7B] = file[0x7A];
+        Assert.Equal(2, SidTune.Parse(file).Chips.Count);
+    }
+
+    [Fact]
+    public void Free_pages_named_over_the_tune_are_not_trusted_with_the_driver()
+    {
+        var file = SidBuilder.Tune();
+        file[0x78] = 0x10; // "page $10 is free": the tune's own code is there
+        file[0x79] = 0x01;
+        var player = new SidPlayer(SidTune.Parse(file), Rate);
+        player.Start(0);
+        player.SkipTo(TimeSpan.FromSeconds(2));
+        Assert.InRange(player.Machine.Ram[SidBuilder.PlayCounter] / 2.0, 49, 51);
+    }
+
+    [Fact]
     public void A_muted_voice_is_silent()
     {
         using var decoder = SidDecoder.Open(SidBuilder.Tune(), "test.sid");

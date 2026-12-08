@@ -4,6 +4,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace PatternHawk.Decoding.Sid;
 
@@ -43,18 +44,43 @@ internal static class HvscFiles
     }
 
     /// <summary>
-    /// Reads a document once per version of the file: a database replaced by a new download is read again.
+    /// Reads a document once per version of the file: a database replaced by a new download is read again. A read that
+    /// failed (null: the file locked by a virus scan, a network share away) is not kept, so the next tune tries again.
     /// </summary>
-    public static T Load<T>(ConcurrentDictionary<string, Lazy<(DateTime Written, T Value)>> cache, string path, Func<string, T> read)
+    public static T Load<T>(ConcurrentDictionary<string, Lazy<(DateTime Written, T? Value)>> cache, string path, Func<string, T?> read, T empty)
+        where T : class
     {
         DateTime written;
         try { written = File.GetLastWriteTimeUtc(path); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { written = default; }
-        var entry = cache.GetOrAdd(path, p => new Lazy<(DateTime, T)>(() => (written, read(p))));
-        if (entry.Value.Written == written) return entry.Value.Value;
-        var fresh = new Lazy<(DateTime, T)>(() => (written, read(path)));
-        cache[path] = fresh;
-        return fresh.Value.Item2;
+        var entry = cache.GetOrAdd(path, p => new Lazy<(DateTime, T?)>(() => (written, read(p))));
+        try
+        {
+            if (entry.Value.Written != written)
+            {
+                var fresh = new Lazy<(DateTime, T?)>(() => (written, read(path)));
+                cache[path] = fresh;
+                entry = fresh;
+            }
+            if (entry.Value.Value is { } value) return value;
+        }
+        catch (Exception)
+        {
+            // A Lazy keeps the exception it threw; drop it so that the next tune reads the file again.
+        }
+        cache.TryRemove(new KeyValuePair<string, Lazy<(DateTime, T?)>>(path, entry));
+        return empty;
+    }
+
+    /// <summary>
+    /// The document's lines, opened so that a new download may replace the file while it is read (on Windows a file
+    /// open without delete sharing cannot be replaced).
+    /// </summary>
+    public static IEnumerable<string> Lines(string path, Encoding encoding)
+    {
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream, encoding);
+        while (reader.ReadLine() is { } line) yield return line;
     }
 }
 
@@ -68,7 +94,8 @@ internal static class HvscFiles
 internal static class SongLengths
 {
     private const string FileName = "Songlengths.md5";
-    private static readonly ConcurrentDictionary<string, Lazy<(DateTime, Database)>> Databases = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, Lazy<(DateTime, Database?)>> Databases = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Database Empty = new();
 
     internal sealed class Database
     {
@@ -84,27 +111,25 @@ internal static class SongLengths
         foreach (var (database, _) in HvscFiles.Candidates(sourcePath, FileName))
         {
             md5 ??= Convert.ToHexStringLower(MD5.HashData(file));
-            var db = HvscFiles.Load(Databases, database, Read);
+            var db = HvscFiles.Load(Databases, database, Read, Empty);
             if (db.Lengths.TryGetValue(md5, out var lengths)) return (lengths, db.Paths.GetValueOrDefault(md5));
         }
         return (null, null);
     }
 
-    private static Database Read(string path)
+    private static Database? Read(string path)
     {
-        var result = new Database();
         try
         {
+            var result = new Database();
             string? hvscPath = null;
-            foreach (var line in File.ReadLines(path)) hvscPath = Parse(line, result, hvscPath);
+            foreach (var line in HvscFiles.Lines(path, Encoding.UTF8)) hvscPath = Parse(line, result, hvscPath);
+            return result;
         }
-        catch (IOException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or DecoderFallbackException or OutOfMemoryException)
         {
+            return null;
         }
-        catch (UnauthorizedAccessException)
-        {
-        }
-        return result;
     }
 
     /// <summary>
@@ -126,6 +151,8 @@ internal static class SongLengths
             if (colon <= 0) continue;
             if (!int.TryParse(text[..colon], NumberStyles.None, CultureInfo.InvariantCulture, out var minutes)) continue;
             if (!double.TryParse(text[(colon + 1)..], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var seconds)) continue;
+            // A damaged line ("0:99999999999999") must not overflow TimeSpan: no song is longer than a day.
+            if (minutes > 24 * 60 || seconds >= 3600) continue;
             lengths.Add(TimeSpan.FromSeconds(minutes * 60 + seconds));
         }
         if (lengths.Count == 0) return null;

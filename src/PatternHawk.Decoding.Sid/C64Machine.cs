@@ -225,6 +225,7 @@ internal sealed partial class C64Machine : ICpuBus
     /// <summary>The state the KERNAL leaves after a reset, as far as SID tunes depend on it.</summary>
     public void Reset()
     {
+        BasicWantsInput = false; // a song started again after BASIC reached READY sets BASIC up from cold
         Array.Clear(_ram);
         Array.Clear(_colorRam);
         Cycle = 0;

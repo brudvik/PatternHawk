@@ -43,6 +43,20 @@ public class SidBasicTests
     }
 
     [Fact]
+    public void A_song_started_again_after_the_program_ended_runs_again()
+    {
+        // Seeking back or choosing the song again restarts it on the same machine: BASIC must start from cold again.
+        var player = Start(SidBuilder.BasicTune(1, "10 POKE49152,PEEK(49152)+1:POKE49153,42", "20 END"));
+        RunFor(player, 2);
+        Assert.True(player.ProgramEnded);
+        player.Start(0);
+        RunFor(player, 2);
+        Assert.True(player.ProgramEnded);
+        Assert.Equal(1, player.Machine.Ram[49152]);
+        Assert.Equal(42, player.Machine.Ram[49153]);
+    }
+
+    [Fact]
     public void The_song_number_is_in_780_and_sys_42926_keeps_it_there()
     {
         // HVSC's BASIC tunes with several songs start like this: SYS 42926 is NEWSTT in Commodore's BASIC.

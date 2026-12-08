@@ -147,6 +147,10 @@ internal sealed class Cia6526
         _tod[3] = 1; // 1:00:00.0 AM after reset
         _todStopped = false;
         _todLatched = false;
+        Array.Clear(_todLatch);
+        Array.Clear(_alarm);
+        _todTicks = 0;
+        _todTicksPerTenth = 5;
     }
 
     /// <summary>One clock cycle (the first half of the cycle: the CPU's access in it sees the result).</summary>

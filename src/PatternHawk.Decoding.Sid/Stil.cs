@@ -15,7 +15,8 @@ namespace PatternHawk.Decoding.Sid;
 internal static class Stil
 {
     private const string FileName = "STIL.txt";
-    private static readonly ConcurrentDictionary<string, Lazy<(DateTime, Dictionary<string, Entry>)>> Lists = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, Lazy<(DateTime, Dictionary<string, Entry>?)>> Lists = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, Entry> Empty = [];
 
     /// <summary>One STIL entry: fields for the whole file, and per song (1-based, as STIL counts them).</summary>
     internal sealed class Entry
@@ -39,7 +40,7 @@ internal static class Stil
         {
             var key = hvscPath ?? PathIn(root, sourcePath);
             if (key is null) continue;
-            if (HvscFiles.Load(Lists, list, Read).TryGetValue(key, out var entry)) return entry;
+            if (HvscFiles.Load(Lists, list, Read, Empty).TryGetValue(key, out var entry)) return entry;
         }
         return null;
     }
@@ -54,16 +55,16 @@ internal static class Stil
             : "/" + relative.Replace('\\', '/');
     }
 
-    private static Dictionary<string, Entry> Read(string path)
+    private static Dictionary<string, Entry>? Read(string path)
     {
         try
         {
             // STIL.txt is ISO-8859-1.
-            return Parse(File.ReadLines(path, Encoding.Latin1));
+            return Parse(HvscFiles.Lines(path, Encoding.Latin1));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return new Dictionary<string, Entry>(StringComparer.OrdinalIgnoreCase);
+            return null;
         }
     }
 
@@ -94,7 +95,7 @@ internal static class Stil
             {
                 fields = entry.Songs[song] = [];
             }
-            else if (line.Length > 8 && line[7] == ':' && line[..7].TrimStart() is { Length: > 0 } name && name.All(char.IsAsciiLetterUpper))
+            else if (line.Length >= 8 && line[7] == ':' && line[..7].TrimStart() is { Length: > 0 } name && name.All(char.IsAsciiLetterUpper))
             {
                 fields!.Add((name, line[8..].Trim()));
             }

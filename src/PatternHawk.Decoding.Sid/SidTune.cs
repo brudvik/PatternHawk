@@ -30,6 +30,9 @@ public sealed record SidChipSetup(ushort Address, SidModel Model, SidChannel Cha
 public sealed class SidTune
 {
     private const byte WebSidVersion = 0x4E;
+
+    /// <summary>The most SIDs a file may ask for (WebSID's own players go up to ten).</summary>
+    private const int MaxChips = 10;
     private static readonly Encoding Latin1 = Encoding.Latin1;
 
     private SidTune()
@@ -117,7 +120,9 @@ public sealed class SidTune
         var start = Math.Clamp(Word(data, 0x10), 1, songs) - 1;
         var speed = (uint)(data[0x12] << 24 | data[0x13] << 16 | data[0x14] << 8 | data[0x15]);
 
-        ushort flags = headerSize >= 0x7C ? Word(data, 0x76) : (ushort)0;
+        // The flags and relocation bytes exist from version 2; in a version 1 header the same bytes are padding.
+        var v2 = version >= 2 && headerSize >= 0x7C;
+        ushort flags = v2 ? Word(data, 0x76) : (ushort)0;
         var clock = (flags >> 2) & 3; // 1: PAL, 2: NTSC, 3: either
         var model1 = ModelOf((flags >> 4) & 3, SidModel.Mos6581);
 
@@ -126,12 +131,14 @@ public sealed class SidTune
         {
             var channel1 = (flags & 0x8000) != 0 ? SidChannel.Both : (flags & 0x4000) != 0 ? SidChannel.Right : SidChannel.Left;
             chips.Add(new SidChipSetup(0xD400, model1, channel1));
-            // Each further SID: an address byte and a flags byte, until $00 $00 or the header ends.
-            for (var at = 0x7A; at + 1 < headerSize && data[at] != 0; at += 2)
+            // Each further SID: an address byte and a flags byte, until $00 $00 or the header ends. PatternHawk: at most
+            // MaxChips in all and each address once (a damaged header could otherwise ask for thousands of chips).
+            for (var at = 0x7A; at + 1 < headerSize && data[at] != 0 && chips.Count < MaxChips; at += 2)
             {
                 var f = data[at + 1];
                 var channel = (f & 0x80) != 0 ? SidChannel.Both : (f & 0x40) != 0 ? SidChannel.Right : SidChannel.Left;
-                if (ChipAddress(data[at]) is { } address) chips.Add(new SidChipSetup(address, ModelOf((f >> 4) & 3, model1), channel));
+                if (ChipAddress(data[at]) is { } address && chips.All(c => c.Address != address))
+                    chips.Add(new SidChipSetup(address, ModelOf((f >> 4) & 3, model1), channel));
             }
         }
         else
@@ -139,7 +146,7 @@ public sealed class SidTune
             chips.Add(new SidChipSetup(0xD400, model1, SidChannel.Both));
             if (version >= 3 && headerSize >= 0x7C && ChipAddress(data[0x7A]) is { } second)
                 chips.Add(new SidChipSetup(second, ModelOf((flags >> 6) & 3, model1), SidChannel.Right));
-            if (version >= 4 && headerSize >= 0x7C && ChipAddress(data[0x7B]) is { } third)
+            if (version >= 4 && headerSize >= 0x7C && ChipAddress(data[0x7B]) is { } third && chips.All(c => c.Address != third))
                 chips.Add(new SidChipSetup(third, ModelOf((flags >> 8) & 3, model1), SidChannel.Both));
             if (chips.Count > 1) chips[0] = chips[0] with { Channel = SidChannel.Left };
         }
@@ -160,8 +167,8 @@ public sealed class SidTune
             IsNtsc = clock == 2,
             NeedsBasic = rsid && (flags & 2) != 0,
             UsesPlaySidSamples = !rsid && (flags & 2) != 0,
-            RelocStartPage = headerSize >= 0x7C ? data[0x78] : (byte)0,
-            RelocPages = headerSize >= 0x7C ? data[0x79] : (byte)0,
+            RelocStartPage = v2 ? data[0x78] : (byte)0,
+            RelocPages = v2 ? data[0x79] : (byte)0,
             Chips = chips,
             Program = program.ToArray(),
         };

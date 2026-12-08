@@ -54,7 +54,14 @@ public sealed class SidDecoder : IModuleDecoder
         if (tune.Program.Length == 0) throw new ModuleLoadException($"'{fileName}' has no C64 program in it.");
         if (tune.Chips.Count == 0) throw new ModuleLoadException($"'{fileName}' names no SID chip.");
         var (lengths, hvscPath) = SongLengths.Find(data.Span, sourcePath);
-        return new SidDecoder(tune, lengths, Stil.Find(sourcePath, hvscPath));
+        try
+        {
+            return new SidDecoder(tune, lengths, Stil.Find(sourcePath, hvscPath));
+        }
+        catch (FormatException ex)
+        {
+            throw new ModuleLoadException($"'{fileName}' cannot be played: {ex.Message}", ex);
+        }
     }
 
     public ModuleInfo Info { get; private set; }
@@ -111,7 +118,8 @@ public sealed class SidDecoder : IModuleDecoder
     public void Seek(TimeSpan position)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (position < TimeSpan.Zero) position = TimeSpan.Zero;
+        // The machine runs to the place asked for: a day is far past any song (and a few seconds of work).
+        position = TimeSpan.FromTicks(Math.Clamp(position.Ticks, 0, TimeSpan.FromDays(1).Ticks));
         if (position < _player.Elapsed) _player.Start(_player.Song);
         _player.SkipTo(position);
         _ended = !Length.Known && _player.ProgramEnded && _player.IsSilent;

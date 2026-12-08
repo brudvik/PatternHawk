@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A SID tune written in BASIC played garbage or nothing when it was started again (seeking back, or choosing its
+  song again) after its program had ended.
+- SID files with damaged headers are handled safely: a header naming free memory over the tune itself, or in ROM or
+  I/O, no longer places the player there; a SID address named twice makes one chip, not a silent extra one; a
+  WebSID header cannot ask for thousands of chips; version 1 files no longer read version 2 fields from their
+  padding; a tune that leaves no memory free for the player is refused instead of failing silently.
+- One damaged line in a Songlengths.md5 no longer makes every SID tune below it fail to open for the rest of the
+  session, and a song length or STIL file that could not be read (locked by a virus scan, a network share away) is
+  read again for the next tune instead of being treated as empty.
+- The C64's time-of-day clock starts from the same state every time a SID song starts.
+
 ## [0.4.2] - 2026-12-08
 
 ### Added
