@@ -270,6 +270,42 @@ public sealed class ViewModelTests : IDisposable
         Assert.Equal(before, changes);
     }
 
+    private sealed class FakeHvsc(Exception? failure = null) : IHvscDocuments
+    {
+        public HvscDocumentsState State { get; private set; } = new(null, null);
+
+        public Task DownloadAsync(IProgress<double>? progress = null, CancellationToken ct = default)
+        {
+            if (failure is not null) throw failure;
+            State = new HvscDocumentsState("85", new DateTime(2026, 12, 8));
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
+    public async Task Downloading_hvscs_documents_from_the_menu_says_what_is_there()
+    {
+        var settings = new SettingsViewModel(_mediator, _engine, _settings, _sp.GetRequiredService<IMp3Encoder>(), _shell, new FakeHvsc());
+        Assert.Equal(Loc.Instance.Get("Hvsc.NotDownloaded"), settings.HvscStatus);
+        Assert.Equal(Loc.Instance.Get("Hvsc.Download"), settings.HvscButton);
+
+        await settings.DownloadHvscCommand.ExecuteAsync(null);
+
+        Assert.Contains("85", settings.HvscStatus);
+        Assert.Equal(Loc.Instance.Get("Hvsc.Update"), settings.HvscButton);
+        Assert.Equal(Loc.Instance.Format("Hvsc.Done", "85"), _shell.StatusMessage);
+    }
+
+    [Fact]
+    public async Task A_failed_hvsc_download_says_why()
+    {
+        var settings = new SettingsViewModel(_mediator, _engine, _settings, _sp.GetRequiredService<IMp3Encoder>(), _shell,
+            new FakeHvsc(new HttpRequestException("offline")));
+        await settings.DownloadHvscCommand.ExecuteAsync(null);
+        Assert.Equal(Loc.Instance.Format("Hvsc.Failed", "offline"), _shell.StatusMessage);
+        Assert.Equal(Loc.Instance.Get("Hvsc.Download"), settings.HvscButton);
+    }
+
     [Fact]
     public async Task Exporting_a_playlist_module_writes_the_file_and_says_so()
     {

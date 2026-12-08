@@ -24,6 +24,7 @@ public static class DependencyInjection
         services.AddSingleton<IOnlineRadio>(sp => sp.GetRequiredService<ModlandCatalog>());
         services.AddSingleton<IOnlineCatalog, ModArchiveCatalog>();
         services.AddSingleton<IModuleDownloader, ModuleDownloader>();
+        services.AddSingleton<IHvscDocuments, HvscDocuments>();
         services.AddSingleton<IPlaylistStore, JsonPlaylistStore>();
         services.AddSingleton<ISettingsStore, JsonSettingsStore>();
         return services;

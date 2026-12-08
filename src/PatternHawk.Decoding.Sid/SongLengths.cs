@@ -8,32 +8,19 @@ using System.Security.Cryptography;
 namespace PatternHawk.Decoding.Sid;
 
 /// <summary>
-/// Song lengths from HVSC's Songlengths.md5: one line per file, the MD5 of the whole file followed by each song's
-/// length ("m:ss" or "m:ss.sss"). SID files do not say how long they play, so this is the only way to know.
-/// The database is looked for where HVSC keeps it (DOCUMENTS/Songlengths.md5) in the file's folder and the folders
-/// above it, and then in the given extra folders. Each database is read once.
+/// Where HVSC's documents are: DOCUMENTS/name in the tune's folder or a folder above it (an unpacked HVSC), name
+/// itself in those folders, and then the extra folders (the app's data folder, where PatternHawk downloads them).
 /// </summary>
-internal static class SongLengths
+internal static class HvscFiles
 {
-    private const string FileName = "Songlengths.md5";
-    private static readonly ConcurrentDictionary<string, Lazy<Dictionary<string, TimeSpan[]>>> Databases = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>Folders searched after the file's own (the app data folder, for a downloaded database).</summary>
+    /// <summary>Folders searched after the tune's own (the app data folder, for downloaded documents).</summary>
     public static List<string> ExtraFolders { get; } = [];
 
-    /// <summary>The songs' lengths, or null when no database knows the file.</summary>
-    public static TimeSpan[]? Find(ReadOnlySpan<byte> file, string? sourcePath)
-    {
-        string? md5 = null;
-        foreach (var database in Candidates(sourcePath))
-        {
-            md5 ??= Convert.ToHexStringLower(MD5.HashData(file));
-            if (Load(database).TryGetValue(md5, out var lengths)) return lengths;
-        }
-        return null;
-    }
-
-    private static IEnumerable<string> Candidates(string? sourcePath)
+    /// <summary>
+    /// The copies of a document that apply to a tune, nearest first, each with the folder it describes: the HVSC
+    /// root above its DOCUMENTS folder, or null for one that is not in a collection (a download).
+    /// </summary>
+    public static IEnumerable<(string Path, string? Root)> Candidates(string? sourcePath, string name)
     {
         if (!string.IsNullOrEmpty(sourcePath))
         {
@@ -42,28 +29,74 @@ internal static class SongLengths
             catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { dir = null; }
             for (; dir is not null; dir = Path.GetDirectoryName(dir))
             {
-                var hvsc = Path.Combine(dir, "DOCUMENTS", FileName);
-                if (File.Exists(hvsc)) yield return hvsc;
-                var plain = Path.Combine(dir, FileName);
-                if (File.Exists(plain)) yield return plain;
+                var hvsc = Path.Combine(dir, "DOCUMENTS", name);
+                if (File.Exists(hvsc)) yield return (hvsc, dir);
+                var plain = Path.Combine(dir, name);
+                if (File.Exists(plain)) yield return (plain, null);
             }
         }
         foreach (var folder in ExtraFolders)
         {
-            var path = Path.Combine(folder, FileName);
-            if (File.Exists(path)) yield return path;
+            var path = Path.Combine(folder, name);
+            if (File.Exists(path)) yield return (path, null);
         }
     }
 
-    private static Dictionary<string, TimeSpan[]> Load(string path) =>
-        Databases.GetOrAdd(path, p => new Lazy<Dictionary<string, TimeSpan[]>>(() => Read(p))).Value;
-
-    private static Dictionary<string, TimeSpan[]> Read(string path)
+    /// <summary>
+    /// Reads a document once per version of the file: a database replaced by a new download is read again.
+    /// </summary>
+    public static T Load<T>(ConcurrentDictionary<string, Lazy<(DateTime Written, T Value)>> cache, string path, Func<string, T> read)
     {
-        var result = new Dictionary<string, TimeSpan[]>(StringComparer.OrdinalIgnoreCase);
+        DateTime written;
+        try { written = File.GetLastWriteTimeUtc(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { written = default; }
+        var entry = cache.GetOrAdd(path, p => new Lazy<(DateTime, T)>(() => (written, read(p))));
+        if (entry.Value.Written == written) return entry.Value.Value;
+        var fresh = new Lazy<(DateTime, T)>(() => (written, read(path)));
+        cache[path] = fresh;
+        return fresh.Value.Item2;
+    }
+}
+
+/// <summary>
+/// Song lengths from HVSC's Songlengths.md5: one line per file, the MD5 of the whole file followed by each song's
+/// length ("m:ss" or "m:ss.sss"). SID files do not say how long they play, so this is the only way to know. A
+/// comment line before each ("; /MUSICIANS/H/Hubbard_Rob/Commando.sid") names the file's place in HVSC, which
+/// finds its STIL entry (<see cref="Stil"/>) wherever the file lies. See <see cref="HvscFiles"/> for where the
+/// database is looked for.
+/// </summary>
+internal static class SongLengths
+{
+    private const string FileName = "Songlengths.md5";
+    private static readonly ConcurrentDictionary<string, Lazy<(DateTime, Database)>> Databases = new(StringComparer.OrdinalIgnoreCase);
+
+    internal sealed class Database
+    {
+        public Dictionary<string, TimeSpan[]> Lengths { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public Dictionary<string, string> Paths { get; } = new(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The songs' lengths and the file's path in HVSC, from the first database that knows the file.</summary>
+    public static (TimeSpan[]? Lengths, string? HvscPath) Find(ReadOnlySpan<byte> file, string? sourcePath)
+    {
+        string? md5 = null;
+        foreach (var (database, _) in HvscFiles.Candidates(sourcePath, FileName))
+        {
+            md5 ??= Convert.ToHexStringLower(MD5.HashData(file));
+            var db = HvscFiles.Load(Databases, database, Read);
+            if (db.Lengths.TryGetValue(md5, out var lengths)) return (lengths, db.Paths.GetValueOrDefault(md5));
+        }
+        return (null, null);
+    }
+
+    private static Database Read(string path)
+    {
+        var result = new Database();
         try
         {
-            foreach (var line in File.ReadLines(path)) Parse(line, result);
+            string? hvscPath = null;
+            foreach (var line in File.ReadLines(path)) hvscPath = Parse(line, result, hvscPath);
         }
         catch (IOException)
         {
@@ -74,11 +107,15 @@ internal static class SongLengths
         return result;
     }
 
-    /// <summary>Adds one database line ("md5=3:12 0:45.500 ...") to the table; comments and headers are skipped.</summary>
-    internal static void Parse(string line, Dictionary<string, TimeSpan[]> into)
+    /// <summary>
+    /// Adds one database line ("md5=3:12 0:45.500 ...") to the table, with the HVSC path of the comment line before
+    /// it; returns the path a comment line names, for the line after it. Headers are skipped.
+    /// </summary>
+    internal static string? Parse(string line, Database into, string? hvscPath = null)
     {
+        if (line.StartsWith("; /", StringComparison.Ordinal)) return line[2..].Trim();
         var eq = line.IndexOf('=');
-        if (eq != 32 || line.StartsWith(';') || line.StartsWith('[')) return;
+        if (eq != 32 || line.StartsWith(';') || line.StartsWith('[')) return null;
         var lengths = new List<TimeSpan>();
         foreach (var part in line[(eq + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
@@ -91,6 +128,10 @@ internal static class SongLengths
             if (!double.TryParse(text[(colon + 1)..], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var seconds)) continue;
             lengths.Add(TimeSpan.FromSeconds(minutes * 60 + seconds));
         }
-        if (lengths.Count > 0) into[line[..eq]] = [.. lengths];
+        if (lengths.Count == 0) return null;
+        var md5 = line[..eq];
+        into.Lengths[md5] = [.. lengths];
+        if (hvscPath is not null) into.Paths[md5] = hvscPath;
+        return null;
     }
 }

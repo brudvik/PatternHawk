@@ -194,7 +194,9 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
   every track of a multi-track file is a subsong
 - Commodore 64 SID tunes (PSID and RSID, up to four SIDs in stereo) on PatternHawk's own cycle-exact C64, with the
   SID chip ported from Hermit's cRSID and adapted (a new mixer for $D418 digis and the 8580); song lengths from
-  HVSC's Songlengths.md5 when it is found next to the tunes or in the app's data folder. Tunes written in BASIC
+  HVSC's Songlengths.md5 and what HVSC's STIL knows about each tune (the song it covers, its composer, comments) in
+  the tune's message, from an unpacked HVSC next to the tunes or downloaded from hvsc.de with one button in the menu
+  (for SID files anywhere, found by their checksum). Tunes written in BASIC
   (RSID with the BASIC flag, 589 in HVSC) run on Microsoft's open-source 6502 BASIC, built for the C64 without any
   Commodore ROM, with PatternHawk's own screen editor behind PRINT, where sidplayfp needs Commodore's BASIC ROM
 - Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the

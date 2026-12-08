@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- HVSC's song lengths and tune information for SID tunes can be downloaded from the menu ("C64 song lengths and
+  info"): PatternHawk fetches Songlengths.md5 and STIL.txt from hvsc.de, the High Voltage SID Collection's own
+  site, into its data folder, and says which HVSC release it has. They may not be shipped with the app. SID files
+  anywhere then get their real length, found by their checksum, not only those in an unpacked HVSC.
+- What HVSC's STIL says about a SID tune is shown in its message: the song it covers and who wrote that, and
+  comments, for the whole file and for the song playing. It comes from the downloaded STIL.txt or from the
+  DOCUMENTS folder of an unpacked HVSC.
+
 ## [0.4.1] - 2026-12-08
 
 ### Added

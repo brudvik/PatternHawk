@@ -168,13 +168,91 @@ public class SidDecoderTests
     }
 
     [Fact]
-    public void Song_length_lines_are_parsed_old_and_new_style()
+    public void Song_length_lines_are_parsed_old_and_new_style_with_the_path_before_them()
     {
-        var table = new Dictionary<string, TimeSpan[]>();
-        SongLengths.Parse("; /x.sid", table);
-        SongLengths.Parse("0123456789abcdef0123456789abcdef=3:12 0:45.500 1:02(G)", table);
-        var lengths = Assert.Single(table).Value;
+        var table = new SongLengths.Database();
+        var path = SongLengths.Parse("; /x.sid", table);
+        SongLengths.Parse("0123456789abcdef0123456789abcdef=3:12 0:45.500 1:02(G)", table, path);
+        var lengths = Assert.Single(table.Lengths).Value;
         Assert.Equal([TimeSpan.FromSeconds(192), TimeSpan.FromSeconds(45.5), TimeSpan.FromSeconds(62)], lengths);
+        Assert.Equal("/x.sid", table.Paths["0123456789abcdef0123456789abcdef"]);
+    }
+
+    private static readonly string[] StilText =
+    [
+        "#  STIL v85 - SID Tune Information List",
+        "",
+        "/MUSICIANS/T/Stil.sid",
+        "  TITLE: Popcorn",
+        " ARTIST: Gershon Kingsley",
+        "COMMENT: Two lines of",
+        "         comment.",
+        "(#2)",
+        "  TITLE: Axel F [from Beverly Hills Cop]",
+        "",
+        "/MUSICIANS/T/Other.sid",
+        "COMMENT: Not this one.",
+    ];
+
+    [Fact]
+    public void Stil_entries_hold_the_files_fields_and_each_songs_own()
+    {
+        var entry = Stil.Parse(StilText)["/MUSICIANS/T/Stil.sid"];
+        Assert.Equal(["Title: Popcorn", "Artist: Gershon Kingsley", "Comment: Two lines of comment."], Stil.Describe(entry.For(0)));
+        Assert.Equal("Title: Axel F [from Beverly Hills Cop]", Stil.Describe(entry.For(1)).Last());
+    }
+
+    [Fact]
+    public void Stil_text_is_added_to_the_message_of_a_tune_in_an_unpacked_hvsc()
+    {
+        var dir = Directory.CreateTempSubdirectory("ph-stil-");
+        try
+        {
+            var data = SidBuilder.Tune(songs: 2, title: "Stil In Tree");
+            var file = Path.Combine(dir.FullName, "MUSICIANS", "T", "Stil.sid");
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllBytes(file, data);
+            Directory.CreateDirectory(Path.Combine(dir.FullName, "DOCUMENTS"));
+            File.WriteAllLines(Path.Combine(dir.FullName, "DOCUMENTS", "STIL.txt"), StilText);
+
+            using var decoder = new SidDecoderFactory().Open(new ModuleFile(file, "Stil.sid", data));
+            Assert.Contains("Title: Popcorn", decoder.Info.Message);
+            Assert.DoesNotContain("Axel F", decoder.Info.Message);
+            decoder.SelectSubsong(1);
+            Assert.Contains("Axel F", decoder.Info.Message);
+        }
+        finally
+        {
+            dir.Delete(true);
+        }
+    }
+
+    [Fact]
+    public void Downloaded_documents_give_a_loose_file_its_length_and_stil_text_through_its_md5()
+    {
+        var dir = Directory.CreateTempSubdirectory("ph-hvsc-");
+        var documents = Path.Combine(dir.FullName, "data");
+        SidDecoderFactory.HvscFolders.Add(documents);
+        try
+        {
+            var data = SidBuilder.Tune(title: "Loose Stil Tune");
+            var file = Path.Combine(dir.FullName, "downloads", "popcorn.sid");
+            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+            File.WriteAllBytes(file, data);
+            Directory.CreateDirectory(documents);
+            File.WriteAllLines(Path.Combine(documents, "Songlengths.md5"),
+                ["[Database]", "; /MUSICIANS/T/Stil.sid", Convert.ToHexStringLower(MD5.HashData(data)) + "=2:05"]);
+            File.WriteAllLines(Path.Combine(documents, "STIL.txt"), StilText);
+
+            using var decoder = new SidDecoderFactory().Open(new ModuleFile(file, "popcorn.sid", data));
+            Assert.Equal(TimeSpan.FromSeconds(125), decoder.Info.Duration);
+            Assert.Contains("Artist: Gershon Kingsley", decoder.Info.Message);
+        }
+        finally
+        {
+            SidDecoderFactory.HvscFolders.Remove(documents);
+            dir.Delete(true);
+        }
     }
 
     [Fact]

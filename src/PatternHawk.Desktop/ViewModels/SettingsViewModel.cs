@@ -23,14 +23,17 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly IPlaybackEngine _engine;
     private readonly ISettingsStore _settings;
     private readonly IShell _shell;
+    private readonly IHvscDocuments? _hvsc;
     private readonly Loc _loc = Loc.Instance;
 
-    public SettingsViewModel(IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, IMp3Encoder mp3, IShell shell)
+    public SettingsViewModel(IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, IMp3Encoder mp3, IShell shell,
+        IHvscDocuments? hvsc = null)
     {
         _mediator = mediator;
         _engine = engine;
         _settings = settings;
         _shell = shell;
+        _hvsc = hvsc;
         CanExportMp3 = mp3.IsAvailable;
         InterpolationOptions =
         [
@@ -80,6 +83,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(IsEnglish));
         OnPropertyChanged(nameof(IsNorwegian));
+        OnPropertyChanged(nameof(HvscStatus));
+        OnPropertyChanged(nameof(HvscButton));
     }
 
     // ---------------- Effects and scroller ----------------
@@ -189,6 +194,48 @@ public sealed partial class SettingsViewModel : ObservableObject
         finally
         {
             _applyRender.Release();
+        }
+    }
+
+    // ---------------- HVSC's song lengths and STIL ----------------
+
+    public bool CanDownloadHvsc => _hvsc is not null;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HvscButton), nameof(HvscStatus))]
+    private double? _hvscProgress; // 0..1 while downloading
+
+    /// <summary>What is downloaded: "Not downloaded", or "HVSC 85, downloaded 08.12.2026".</summary>
+    public string HvscStatus => _hvsc?.State is { IsDownloaded: true } state
+        ? _loc.Format("Hvsc.Downloaded", state.Version ?? "?", state.DownloadedAt!.Value.ToString("d", _loc.Culture))
+        : _loc.Get("Hvsc.NotDownloaded");
+
+    public string HvscButton => HvscProgress is { } p
+        ? _loc.Format("Hvsc.Downloading", (int)(p * 100))
+        : _loc.Get(_hvsc?.State.IsDownloaded == true ? "Hvsc.Update" : "Hvsc.Download");
+
+    [RelayCommand]
+    private async Task DownloadHvscAsync()
+    {
+        if (_hvsc is null || HvscProgress is not null) return;
+        var announcer = new ProgressAnnouncer();
+        HvscProgress = 0;
+        try
+        {
+            await _hvsc.DownloadAsync(new Progress<double>(p =>
+            {
+                if (HvscProgress is null) return; // a late report after the end
+                HvscProgress = p;
+                _shell.ShowProgress(_loc.Format("Hvsc.Downloading", (int)(p * 100)), announcer.ShouldAnnounce(p));
+            }));
+            HvscProgress = null;
+            _shell.StatusMessage = _loc.Format("Hvsc.Done", _hvsc.State.Version ?? "?");
+            LengthRulesChanged?.Invoke(this, EventArgs.Empty); // the SID playing may now have its real length
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or UnauthorizedAccessException)
+        {
+            HvscProgress = null;
+            _shell.StatusMessage = _loc.Format("Hvsc.Failed", ex.Message);
         }
     }
 

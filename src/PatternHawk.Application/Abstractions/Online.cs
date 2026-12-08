@@ -91,3 +91,26 @@ public interface IModuleDownloader
     /// <exception cref="HttpRequestException">The download failed.</exception>
     Task<string> DownloadAsync(OnlineModule module, CancellationToken ct = default);
 }
+
+/// <summary>
+/// HVSC's song lengths and tune information (Songlengths.md5 and STIL.txt from the High Voltage SID Collection),
+/// downloaded from HVSC's site into the app's data folder when the user asks: they may not be shipped with the app.
+/// The SID player finds them there, as it finds them next to the tunes in an unpacked HVSC.
+/// </summary>
+public interface IHvscDocuments
+{
+    /// <summary>What is downloaded now.</summary>
+    HvscDocumentsState State { get; }
+
+    /// <summary>Downloads both files, replacing the old ones only when both arrived whole.</summary>
+    /// <exception cref="HttpRequestException">HVSC's site could not be reached.</exception>
+    /// <exception cref="InvalidDataException">What came back is not the HVSC files.</exception>
+    Task DownloadAsync(IProgress<double>? progress = null, CancellationToken ct = default);
+}
+
+/// <param name="Version">HVSC's release number, from the STIL header ("85"), or null.</param>
+/// <param name="DownloadedAt">When the files were downloaded (local time), or null when they are not there.</param>
+public sealed record HvscDocumentsState(string? Version, DateTime? DownloadedAt)
+{
+    public bool IsDownloaded => DownloadedAt is not null;
+}

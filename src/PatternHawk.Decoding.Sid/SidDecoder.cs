@@ -8,7 +8,8 @@ namespace PatternHawk.Decoding.Sid;
 /// <summary>
 /// A Commodore 64 SID tune (PSID or RSID). Each song in the file is a subsong; each SID voice is a channel that can be
 /// muted. SID files do not say how long they play: the length comes from HVSC's song length database when it is
-/// found (see <see cref="SongLengths"/>), otherwise it is three minutes. Without Loop a song stops at its length,
+/// found (see <see cref="SongLengths"/>), otherwise it is three minutes. What HVSC's STIL says about the tune is
+/// added to its message (see <see cref="Stil"/>). Without Loop a song stops at its length,
 /// with a fade; with Loop it plays on and PatternHawk's length limit decides.
 /// </summary>
 public sealed class SidDecoder : IModuleDecoder
@@ -19,16 +20,18 @@ public sealed class SidDecoder : IModuleDecoder
 
     private readonly SidTune _tune;
     private readonly TimeSpan[]? _lengths;
+    private readonly Stil.Entry? _stil;
     private readonly bool[] _muted;
     private SidPlayer _player;
     private bool _loop;
     private bool _disposed;
     private bool _ended; // a BASIC tune's program ended
 
-    private SidDecoder(SidTune tune, TimeSpan[]? lengths)
+    private SidDecoder(SidTune tune, TimeSpan[]? lengths, Stil.Entry? stil)
     {
         _tune = tune;
         _lengths = lengths;
+        _stil = stil;
         _muted = new bool[tune.Chips.Count * 3];
         _player = new SidPlayer(tune, 44100);
         var song = Math.Clamp(tune.StartSong, 0, tune.Songs - 1);
@@ -50,7 +53,8 @@ public sealed class SidDecoder : IModuleDecoder
         }
         if (tune.Program.Length == 0) throw new ModuleLoadException($"'{fileName}' has no C64 program in it.");
         if (tune.Chips.Count == 0) throw new ModuleLoadException($"'{fileName}' names no SID chip.");
-        return new SidDecoder(tune, SongLengths.Find(data.Span, sourcePath));
+        var (lengths, hvscPath) = SongLengths.Find(data.Span, sourcePath);
+        return new SidDecoder(tune, lengths, Stil.Find(sourcePath, hvscPath));
     }
 
     public ModuleInfo Info { get; private set; }
@@ -171,6 +175,9 @@ public sealed class SidDecoder : IModuleDecoder
             $"{chips}, {(_tune.IsNtsc ? "NTSC" : "PAL")}",
             _tune.IsRsid ? "RSID: runs as on a real C64" : "",
         }.Where(s => s.Length > 0));
+        // What HVSC's STIL knows about the tune and this song: the song it covers, its composer, comments.
+        if (_stil is not null && Stil.Describe(_stil.For(song)).ToList() is { Count: > 0 } stil)
+            message += "\n\n" + string.Join('\n', stil);
         return new ModuleInfo(
             Title: _tune.Title,
             Artist: _tune.Author,

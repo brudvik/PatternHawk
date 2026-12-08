@@ -428,4 +428,13 @@
   <data name="Status.ChannelUnmuted" xml:space="preserve"><value>Kanal {0} på</value></data>
   <data name="Status.ChannelSolo" xml:space="preserve"><value>Kanal {0} solo</value></data>
   <data name="Status.ChannelsAllOn" xml:space="preserve"><value>Alle kanaler på</value></data>
+  <data name="Menu.HvscHeader" xml:space="preserve"><value>C64-LENGDER OG INFO</value></data>
+  <data name="Hvsc.Tip" xml:space="preserve"><value>SID-filer sier ikke hvor lenge de spiller. HVSC, High Voltage SID Collection, har en liste over lengden på hver låt i samlingen, og STIL, en liste over det som er kjent om dem (hvilken sang en låt er en versjon av, hvem som skrev den, kommentarer). PatternHawk laster ned begge fra hvsc.de når du ber om det; låter i en utpakket HVSC bruker kopiene i DOCUMENTS-mappen der.</value></data>
+  <data name="Hvsc.NotDownloaded" xml:space="preserve"><value>Ikke lastet ned: SID-låter utenfor HVSC spiller i tre minutter.</value></data>
+  <data name="Hvsc.Downloaded" xml:space="preserve"><value>HVSC {0}, lastet ned {1}</value></data>
+  <data name="Hvsc.Download" xml:space="preserve"><value>Last ned fra HVSC</value></data>
+  <data name="Hvsc.Update" xml:space="preserve"><value>Oppdater fra HVSC</value></data>
+  <data name="Hvsc.Downloading" xml:space="preserve"><value>Laster ned fra HVSC … {0} %</value></data>
+  <data name="Hvsc.Done" xml:space="preserve"><value>Lengdene og låtinformasjonen fra HVSC er lastet ned (HVSC {0}). SID-låter bruker dem neste gang de åpnes.</value></data>
+  <data name="Hvsc.Failed" xml:space="preserve"><value>Kunne ikke laste ned fra HVSC: {0}</value></data>
 </root>

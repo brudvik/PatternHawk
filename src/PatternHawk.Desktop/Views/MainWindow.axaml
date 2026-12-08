@@ -228,6 +228,16 @@
                                 Command="{Binding Settings.ChangeGlobalHotkeysCommand}" CommandParameter="1" />
                       </UniformGrid>
                     </Border>
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding Settings.CanDownloadHvsc}">
+                      <PathIcon Data="{StaticResource IconInfo}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
+                      <TextBlock Classes="label" Text="{l:Tr Menu.HvscHeader}" AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Spacing="6" IsVisible="{Binding Settings.CanDownloadHvsc}" ToolTip.Tip="{l:Tr Hvsc.Tip}">
+                      <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Text="{Binding Settings.HvscStatus}" />
+                      <Button Classes="flat" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{Binding Settings.HvscButton}"
+                              Command="{Binding Settings.DownloadHvscCommand}"
+                              AutomationProperties.HelpText="{Binding Settings.HvscStatus}" />
+                    </StackPanel>
                     <Border Height="1" Background="{StaticResource BorderBrush}" Margin="-14,4" />
                     <Button Classes="menuitem" Click="OnDemoClick" AutomationProperties.Name="{l:Tr Menu.DemoMode}" AutomationProperties.AcceleratorKey="F11">
                       <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">

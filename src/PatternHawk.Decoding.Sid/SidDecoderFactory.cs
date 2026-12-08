@@ -15,8 +15,8 @@ public sealed class SidDecoderFactory : IModuleDecoderFactory
 
     public IReadOnlyCollection<string> Extensions { get; } = ["sid"];
 
-    /// <summary>Folders to look for Songlengths.md5 in after the tune's own folders.</summary>
-    public static List<string> SongLengthFolders => SongLengths.ExtraFolders;
+    /// <summary>Folders to look for HVSC's Songlengths.md5 and STIL.txt in after the tune's own folders.</summary>
+    public static List<string> HvscFolders => HvscFiles.ExtraFolders;
 
     public bool CanDecode(ReadOnlySpan<byte> header, string extension) => SidTune.HasMagic(header);
 

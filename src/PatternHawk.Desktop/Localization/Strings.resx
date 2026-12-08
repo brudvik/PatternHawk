@@ -428,4 +428,13 @@
   <data name="Status.ChannelUnmuted" xml:space="preserve"><value>Channel {0} on</value></data>
   <data name="Status.ChannelSolo" xml:space="preserve"><value>Channel {0} solo</value></data>
   <data name="Status.ChannelsAllOn" xml:space="preserve"><value>All channels on</value></data>
+  <data name="Menu.HvscHeader" xml:space="preserve"><value>C64 SONG LENGTHS AND INFO</value></data>
+  <data name="Hvsc.Tip" xml:space="preserve"><value>SID files do not say how long they play. HVSC, the High Voltage SID Collection, keeps a list of the lengths of every tune in it, and STIL, a list of what is known about them (the song a tune covers, its composer, comments). PatternHawk downloads both from hvsc.de when you ask; tunes in an unpacked HVSC use the copies in its DOCUMENTS folder.</value></data>
+  <data name="Hvsc.NotDownloaded" xml:space="preserve"><value>Not downloaded: SID tunes outside HVSC play for three minutes.</value></data>
+  <data name="Hvsc.Downloaded" xml:space="preserve"><value>HVSC {0}, downloaded {1}</value></data>
+  <data name="Hvsc.Download" xml:space="preserve"><value>Download from HVSC</value></data>
+  <data name="Hvsc.Update" xml:space="preserve"><value>Update from HVSC</value></data>
+  <data name="Hvsc.Downloading" xml:space="preserve"><value>Downloading from HVSC … {0} %</value></data>
+  <data name="Hvsc.Done" xml:space="preserve"><value>HVSC's song lengths and tune information are downloaded (HVSC {0}). SID tunes use them from the next time they are opened.</value></data>
+  <data name="Hvsc.Failed" xml:space="preserve"><value>Could not download from HVSC: {0}</value></data>
 </root>

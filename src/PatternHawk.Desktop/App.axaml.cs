@@ -83,8 +83,8 @@ public sealed class App : Avalonia.Application
         services.AddSingleton<IModuleDecoderFactory, GmeDecoderFactory>();
         services.AddSingleton<IModuleDecoderFactory>(sp =>
         {
-            // HVSC's Songlengths.md5 is found next to the tunes; a copy in the app's data folder serves the rest.
-            SidDecoderFactory.SongLengthFolders.Add(sp.GetRequiredService<AppPaths>().Root);
+            // HVSC's Songlengths.md5 and STIL.txt are found next to the tunes; copies in the app's data folder serve the rest.
+            SidDecoderFactory.HvscFolders.Add(sp.GetRequiredService<AppPaths>().Root);
             return new SidDecoderFactory();
         });
         services.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(CreateSink()));
