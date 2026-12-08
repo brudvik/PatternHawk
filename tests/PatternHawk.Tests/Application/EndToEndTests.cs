@@ -229,6 +229,52 @@ public class EndToEndTests : IDisposable
         Assert.False(File.Exists(best + ".part"));
     }
 
+    [Fact]
+    public async Task Many_modules_export_into_one_folder_without_overwriting_and_failures_are_listed()
+    {
+        var target = Path.Combine(_dir, "out");
+        Directory.CreateDirectory(target);
+        File.WriteAllText(Path.Combine(target, "first.flac"), "already here");
+        var sources = new[] { "first.mod", "mod.second", "third.zip", "readme.txt", "first.mod" }.Select(f => Path.Combine(Music, f)).ToList();
+        var reports = new List<BatchExportProgress>();
+
+        var result = await _mediator.Send(new ExportModules(sources, target, ExportFormat.Flac, Progress: new SynchronousProgress<BatchExportProgress>(reports.Add)));
+
+        Assert.Equal(3, result.Exported); // the duplicate source counts once
+        Assert.False(result.Cancelled);
+        Assert.Equal("readme.txt", Path.GetFileName(Assert.Single(result.Failed).Source));
+        Assert.Equal("already here", File.ReadAllText(Path.Combine(target, "first.flac")));
+        Assert.True(File.Exists(Path.Combine(target, "first (2).flac")));
+        Assert.True(File.Exists(Path.Combine(target, "mod.flac"))); // "mod.second" without its extension
+        Assert.True(File.Exists(Path.Combine(target, "third.flac")));
+        Assert.Equal(result.Bytes, new[] { "first (2).flac", "mod.flac", "third.flac" }.Sum(f => new FileInfo(Path.Combine(target, f)).Length));
+        Assert.Equal((4, 4), (reports[^1].Done, reports[^1].Total));
+        Assert.Empty(Directory.GetFiles(target, "*.part"));
+    }
+
+    [Fact]
+    public async Task A_cancelled_batch_says_so()
+    {
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+        var result = await _mediator.Send(new ExportModules([Path.Combine(Music, "first.mod")], Path.Combine(_dir, "out"), ExportFormat.Wav), cts.Token);
+        Assert.True(result.Cancelled);
+        Assert.Equal(0, result.Exported);
+    }
+
+    [Fact]
+    public void Target_names_are_unique_and_safe()
+    {
+        var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("o", "a.mp3") };
+        var paths = ExportModules.TargetPaths(["x/a.mod", "y/A.xm", "z/b?.it", "w/.mod"], "o", ".mp3", existing.Contains);
+        Assert.Equal(new[] { "a (2).mp3", "A (3).mp3", "b_.mp3", "module.mp3" }, paths.Select(Path.GetFileName));
+    }
+
+    private sealed class SynchronousProgress<T>(Action<T> report) : IProgress<T>
+    {
+        public void Report(T value) => report(value);
+    }
+
     private sealed class SynchronousProgress(Action<double> report) : IProgress<double>
     {
         public void Report(double value) => report(value);

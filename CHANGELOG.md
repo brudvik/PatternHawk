@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   FLAC gets Vorbis comments and a PICTURE block, MP3 an ID3v2.3 tag (UTF-16, read by Windows, macOS and car
   stereos) in front of LAME's Info frame, WAV a LIST/INFO chunk (WAV has no place for a picture). Checked with
   mutagen and libsndfile; the MP3 still decodes to exactly the WAV's length.
+- Export many modules in one go: the whole playlist (playlist ··· menu), everything the library shows (the new ···
+  menu above the library, so a search, Favourites or Top rated works as a selection) or every module in a folder.
+  A window asks for the format and folder (Music/PatternHawk by default) and shows progress; exports run a few at a
+  time (one per two processor cores, at most four) and can be stopped. Files are named after the modules, and a name
+  already in the folder gets " (2)" rather than overwriting anything. Modules that cannot be exported are listed.
 
 ### Changed
 

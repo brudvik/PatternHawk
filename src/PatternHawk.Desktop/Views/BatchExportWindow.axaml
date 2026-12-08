@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PatternHawk.Desktop.ViewModels"
+        xmlns:l="using:PatternHawk.Desktop.Localization"
+        x:Class="PatternHawk.Desktop.Views.BatchExportWindow"
+        x:DataType="vm:BatchExportViewModel"
+        Title="{l:Tr Batch.Title}"
+        Icon="/Assets/patternhawk.ico"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        CanMinimize="False">
+
+  <StackPanel Margin="28,24" Spacing="14">
+    <StackPanel Spacing="4">
+      <TextBlock Text="{l:Tr Batch.Title}" FontSize="22" FontWeight="Bold" />
+      <TextBlock Text="{Binding Description}" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Spacing="6" IsEnabled="{Binding IsIdle}">
+      <TextBlock Classes="label" Text="{l:Tr Batch.Format}" />
+      <Border Classes="segments">
+        <UniformGrid Columns="3">
+          <Button Classes="segment" Classes.selected="{Binding IsFlac}" Content="FLAC"
+                  Command="{Binding ChangeFormatCommand}" CommandParameter="Flac" ToolTip.Tip="{l:Tr Dialog.FlacFiles}" />
+          <Button Classes="segment" Classes.selected="{Binding IsMp3}" Content="MP3" IsEnabled="{Binding CanExportMp3}"
+                  Command="{Binding ChangeFormatCommand}" CommandParameter="Mp3" ToolTip.Tip="{l:Tr Dialog.Mp3Files}" />
+          <Button Classes="segment" Classes.selected="{Binding IsWav}" Content="WAV"
+                  Command="{Binding ChangeFormatCommand}" CommandParameter="Wav" ToolTip.Tip="{l:Tr Dialog.WavFiles}" />
+        </UniformGrid>
+      </Border>
+      <TextBlock Text="{Binding Mp3Note}" FontSize="12" Foreground="{StaticResource MutedBrush}" IsVisible="{Binding IsMp3}" />
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <TextBlock Classes="label" Text="{l:Tr Batch.Folder}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Classes="mono" Text="{Binding TargetFolder}" FontSize="12" IsReadOnly="{Binding IsRunning}" />
+        <Button Grid.Column="1" Classes="chrome" Content="{l:Tr Batch.Choose}" Command="{Binding ChooseFolderCommand}" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Spacing="6">
+      <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="1" Height="6" />
+      <TextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" />
+      <TextBlock Classes="mono" Text="{Binding Failures}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+                 IsVisible="{Binding Failures, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+      <Button Classes="chrome" Content="{l:Tr Batch.OpenFolder}" Command="{Binding OpenFolderCommand}" IsVisible="{Binding IsFinished}" />
+      <Button Classes="chrome" Content="{l:Tr Batch.Cancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" />
+      <Button Classes="chrome" Content="{l:Tr About.Close}" Click="OnCloseClick" IsVisible="{Binding IsIdle}" IsCancel="True" />
+      <Button Classes="accent" Content="{l:Tr Batch.Start}" Command="{Binding StartCommand}" IsVisible="{Binding IsIdle}" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

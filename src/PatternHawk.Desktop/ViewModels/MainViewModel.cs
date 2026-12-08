@@ -35,6 +35,8 @@ public interface IDialogService
 
     Task ShowStatisticsAsync(StatisticsViewModel statistics);
 
+    Task ShowBatchExportAsync(BatchExportViewModel export);
+
     /// <summary>Opens the online search window, or brings it forward.</summary>
     void ShowOnline(OnlineViewModel online);
 }
@@ -94,6 +96,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private readonly float[] _scopeBuffer = new float[2048];
     private readonly HashSet<int> _muted = [];
     private readonly Loc _loc = Loc.Instance;
+    private readonly ModuleService _modules;
     private ModuleInfo? _shownModule;
     private string? _shownPath;
     private int _shownPattern = -1;
@@ -103,8 +106,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private bool _suppressFormatRefresh;
 
     public MainViewModel(
-        IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher, IMp3Encoder mp3)
+        IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher, IMp3Encoder mp3,
+        ModuleService modules)
     {
+        _modules = modules;
         CanExportMp3 = mp3.IsAvailable;
         _mediator = mediator;
         _engine = engine;
@@ -955,6 +960,35 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private Task ExportPlaylistItem(PlaylistItemView? item) => item is null ? Task.CompletedTask : ExportAsync(item.FilePath, item.Title);
+
+    [RelayCommand]
+    private Task ExportPlaylist() =>
+        ExportManyAsync(Playlist.Select(p => p.FilePath).ToList(), "Batch.FromPlaylist");
+
+    [RelayCommand]
+    private Task ExportLibraryView() =>
+        ExportManyAsync(LibraryItems.Select(m => m.FilePath).ToList(), "Batch.FromLibrary");
+
+    [RelayCommand]
+    private async Task ExportFolder()
+    {
+        if (await Dialogs.PickFolderAsync(_loc.Get("Library.ExportFolder")) is not { } folder) return;
+        var files = await Task.Run(() => _modules.Expand(folder).ToList());
+        await ExportManyAsync(files, "Batch.FromFolder", Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar)));
+    }
+
+    private async Task ExportManyAsync(IReadOnlyList<string> files, string descriptionKey, string? where = null)
+    {
+        if (files.Count == 0)
+        {
+            StatusMessage = _loc.Get("Batch.Nothing");
+            return;
+        }
+        var export = new BatchExportViewModel(
+            _mediator, files, _loc.Format(descriptionKey, files.Count, where), CanExportMp3, Mp3Kbps, CoverArt.Value,
+            Dialogs.PickFolderAsync);
+        await Dialogs.ShowBatchExportAsync(export);
+    }
 
     private async Task ExportAsync(string source, string title)
     {

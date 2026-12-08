@@ -149,6 +149,25 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <!-- The one button in a dialog that does the thing. -->
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource BgBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="16,4" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F5BC62" />
+      <Setter Property="Foreground" Value="{StaticResource BgBrush}" />
+    </Style>
+    <Style Selector="Button.accent:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Surface2Brush}" />
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+    </Style>
     <Style Selector="ToggleButton.chrome:checked /template/ ContentPresenter">
       <Setter Property="Background" Value="#12242A" />
       <Setter Property="BorderBrush" Value="{StaticResource CyanBrush}" />

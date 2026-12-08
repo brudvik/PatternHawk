@@ -273,4 +273,26 @@
   <data name="Status.CrashedLastTime" xml:space="preserve"><value>PatternHawk closed unexpectedly last time. The crash log is under About ▸ Crash logs.</value></data>
   <data name="About.CrashLogs" xml:space="preserve"><value>Crash logs …</value></data>
   <data name="About.CrashLogsTip" xml:space="preserve"><value>Reports of unexpected errors, kept on this computer. Attach one to a bug report.</value></data>
+  <data name="Batch.Title" xml:space="preserve"><value>Export many</value></data>
+  <data name="Batch.FromPlaylist" xml:space="preserve"><value>{0} modules from the playlist</value></data>
+  <data name="Batch.FromLibrary" xml:space="preserve"><value>{0} modules: everything the library shows now</value></data>
+  <data name="Batch.FromFolder" xml:space="preserve"><value>{0} modules from the folder {1}</value></data>
+  <data name="Batch.Format" xml:space="preserve"><value>FORMAT</value></data>
+  <data name="Batch.Folder" xml:space="preserve"><value>SAVE IN FOLDER</value></data>
+  <data name="Batch.Choose" xml:space="preserve"><value>Choose ...</value></data>
+  <data name="Batch.Start" xml:space="preserve"><value>Export</value></data>
+  <data name="Batch.Cancel" xml:space="preserve"><value>Stop</value></data>
+  <data name="Batch.OpenFolder" xml:space="preserve"><value>Open folder</value></data>
+  <data name="Batch.Mp3Note" xml:space="preserve"><value>MP3 at {0} kbps (set under MP3 QUALITY in the menu)</value></data>
+  <data name="Batch.Ready" xml:space="preserve"><value>{0} files, named after the modules. Files already in the folder are kept.</value></data>
+  <data name="Batch.Progress" xml:space="preserve"><value>{0} of {1} done ...</value></data>
+  <data name="Batch.Done" xml:space="preserve"><value>{0} files exported ({1})</value></data>
+  <data name="Batch.DoneFailed" xml:space="preserve"><value>{0} files exported ({1}); {2} could not be exported:</value></data>
+  <data name="Batch.Cancelled" xml:space="preserve"><value>Stopped: {0} files exported ({1})</value></data>
+  <data name="Batch.Error" xml:space="preserve"><value>Could not export: {0}</value></data>
+  <data name="Batch.Nothing" xml:space="preserve"><value>Nothing to export</value></data>
+  <data name="Playlist.ExportAll" xml:space="preserve"><value>Export the whole playlist ...</value></data>
+  <data name="Library.More" xml:space="preserve"><value>More library choices</value></data>
+  <data name="Library.ExportView" xml:space="preserve"><value>Export everything shown ...</value></data>
+  <data name="Library.ExportFolder" xml:space="preserve"><value>Export a folder ...</value></data>
 </root>

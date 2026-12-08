@@ -273,4 +273,26 @@
   <data name="Status.CrashedLastTime" xml:space="preserve"><value>PatternHawk ble avsluttet uventet sist. Krasjloggen finner du under Om ▸ Krasjlogger.</value></data>
   <data name="About.CrashLogs" xml:space="preserve"><value>Krasjlogger …</value></data>
   <data name="About.CrashLogsTip" xml:space="preserve"><value>Rapporter om uventede feil, lagret på denne maskinen. Legg ved en når du melder en feil.</value></data>
+  <data name="Batch.Title" xml:space="preserve"><value>Eksporter mange</value></data>
+  <data name="Batch.FromPlaylist" xml:space="preserve"><value>{0} moduler fra spillelisten</value></data>
+  <data name="Batch.FromLibrary" xml:space="preserve"><value>{0} moduler: alt biblioteket viser nå</value></data>
+  <data name="Batch.FromFolder" xml:space="preserve"><value>{0} moduler fra mappen {1}</value></data>
+  <data name="Batch.Format" xml:space="preserve"><value>FORMAT</value></data>
+  <data name="Batch.Folder" xml:space="preserve"><value>LAGRE I MAPPE</value></data>
+  <data name="Batch.Choose" xml:space="preserve"><value>Velg ...</value></data>
+  <data name="Batch.Start" xml:space="preserve"><value>Eksporter</value></data>
+  <data name="Batch.Cancel" xml:space="preserve"><value>Stopp</value></data>
+  <data name="Batch.OpenFolder" xml:space="preserve"><value>Åpne mappen</value></data>
+  <data name="Batch.Mp3Note" xml:space="preserve"><value>MP3 i {0} kbps (velges under MP3-KVALITET i menyen)</value></data>
+  <data name="Batch.Ready" xml:space="preserve"><value>{0} filer, oppkalt etter modulene. Filer som alt ligger i mappen, beholdes.</value></data>
+  <data name="Batch.Progress" xml:space="preserve"><value>{0} av {1} ferdig ...</value></data>
+  <data name="Batch.Done" xml:space="preserve"><value>{0} filer eksportert ({1})</value></data>
+  <data name="Batch.DoneFailed" xml:space="preserve"><value>{0} filer eksportert ({1}); {2} kunne ikke eksporteres:</value></data>
+  <data name="Batch.Cancelled" xml:space="preserve"><value>Stoppet: {0} filer eksportert ({1})</value></data>
+  <data name="Batch.Error" xml:space="preserve"><value>Kunne ikke eksportere: {0}</value></data>
+  <data name="Batch.Nothing" xml:space="preserve"><value>Ingenting å eksportere</value></data>
+  <data name="Playlist.ExportAll" xml:space="preserve"><value>Eksporter hele spillelisten ...</value></data>
+  <data name="Library.More" xml:space="preserve"><value>Flere valg for biblioteket</value></data>
+  <data name="Library.ExportView" xml:space="preserve"><value>Eksporter alt som vises ...</value></data>
+  <data name="Library.ExportFolder" xml:space="preserve"><value>Eksporter en mappe ...</value></data>
 </root>

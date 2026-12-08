@@ -431,6 +431,8 @@
                       <MenuFlyout Placement="BottomEdgeAlignedRight">
                         <MenuItem Header="{l:Tr Playlist.Open}" Command="{Binding OpenPlaylistFileCommand}" />
                         <MenuItem Header="{l:Tr Playlist.Save}" Command="{Binding SavePlaylistFileCommand}" />
+                        <Separator />
+                        <MenuItem Header="{l:Tr Playlist.ExportAll}" Command="{Binding ExportPlaylistCommand}" />
                       </MenuFlyout>
                     </Button.Flyout>
                   </Button>
@@ -464,8 +466,17 @@
 
             <TabItem Header="{l:Tr Tab.Library}">
               <DockPanel>
-                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="6,6,6,4">
+                <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="6,6,6,4">
                   <TextBlock Text="{Binding LibrarySummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Classes="flat" MinHeight="28" FontSize="12" Content="···" Padding="8,0"
+                          ToolTip.Tip="{l:Tr Playlist.More}" AutomationProperties.Name="{l:Tr Library.More}">
+                    <Button.Flyout>
+                      <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem Header="{l:Tr Library.ExportView}" Command="{Binding ExportLibraryViewCommand}" />
+                        <MenuItem Header="{l:Tr Library.ExportFolder}" Command="{Binding ExportFolderCommand}" />
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
                   <Button Grid.Column="1" Classes="flat" Padding="6,2" FontSize="12" IsVisible="{Binding HasWatchedFolders}"
                           Content="{l:Tr Library.Folders}" ToolTip.Tip="{l:Tr Library.FoldersTip}">
                     <Button.Flyout>

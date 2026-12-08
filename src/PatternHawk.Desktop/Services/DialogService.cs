@@ -82,6 +82,8 @@ public sealed class DialogService(Window owner) : IDialogService
 
     public Task ShowStatisticsAsync(StatisticsViewModel statistics) => new StatisticsWindow(statistics).ShowDialog(owner);
 
+    public Task ShowBatchExportAsync(BatchExportViewModel export) => new BatchExportWindow(export).ShowDialog(owner);
+
     private OnlineWindow? _online;
 
     public void ShowOnline(OnlineViewModel online)
