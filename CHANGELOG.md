@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Added
 
 - Commodore 64 SID tunes (.sid, PSID and RSID) play next to the modules and game music. Each song in a file is a
@@ -83,6 +85,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- After exporting one module, the status line says "Exported …" every time; a late progress report could cover it
+  with "Exporting … %" before.
 - The Sound window lights the preset in use, as the menu does; its preset buttons all looked the same before.
 - The smart playlist editor says "None chosen: every format" only when no format is chosen.
 - The "Every track as its own file" box in batch export has a name for screen readers.
@@ -247,7 +251,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Form controls (resampling list, search field) share one style, and the menu was redrawn.
 - The real-time playback test no longer fails on a busy build machine.
 
-[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/brudvik/PatternHawk/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/brudvik/PatternHawk/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/brudvik/PatternHawk/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/brudvik/PatternHawk/releases/tag/v0.1.0

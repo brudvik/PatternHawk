@@ -36,6 +36,15 @@ screen into a demo, with thirteen effects that follow the music.
 Runs on Windows, Linux and macOS, and updates itself. Download it from
 [Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
+### New in 0.4.0
+
+- **Commodore 64 SID tunes** (PSID and RSID, up to four SIDs in stereo) on PatternHawk's own cycle-exact C64, with
+  the SID chip from Hermit's cRSID, adapted; song lengths from HVSC's Songlengths.md5
+- **SID tunes written in BASIC**, which sidplayfp cannot play without Commodore's ROM: they run on Microsoft's
+  open-source 6502 BASIC, built for the C64, with a screen editor of PatternHawk's own behind PRINT
+- **Accessibility**: screen readers and the keyboard throughout the app
+- The README lists every format PatternHawk plays, by where it comes from
+
 ### New in 0.3.0
 
 - **Game music**: NSF, SPC, VGM/VGZ, GBS, HES, KSS, AY, SAP and more play next to the modules, through libgme

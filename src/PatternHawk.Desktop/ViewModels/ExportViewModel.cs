@@ -73,13 +73,25 @@ public sealed partial class ExportViewModel(
         var name = string.Concat((title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source)).Split(Path.GetInvalidFileNameChars())).Trim();
         if (await shell.Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module", settings.CanExportMp3) is not { } target) return;
         var announcer = new ProgressAnnouncer();
-        var progress = new Progress<double>(p => shell.ShowProgress(_loc.Format("Status.Exporting", title, (int)(p * 100)), announcer.ShouldAnnounce(p)));
+        // Progress<T> delivers its reports later, on the UI thread or the thread pool: one that arrives after the
+        // export has finished must not cover the result. The lock keeps the check and the update together.
+        var gate = new object();
+        var finished = false;
+        var progress = new Progress<double>(p =>
+        {
+            lock (gate)
+                if (!finished) shell.ShowProgress(_loc.Format("Status.Exporting", title, (int)(p * 100)), announcer.ShouldAnnounce(p));
+        });
         // The module playing is exported as heard: the same song of it.
         var snap = engine.Snapshot;
         var subsong = string.Equals(snap.FilePath, source, StringComparison.OrdinalIgnoreCase) ? snap.Module?.Subsong ?? 0 : 0;
         var result = await mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress, settings.Mp3Kbps, CoverArt.Value, subsong));
-        shell.StatusMessage = result.Success
-            ? _loc.Format("Status.Exported", Path.GetFileName(target), TimeText.Format(result.Length))
-            : _loc.Format("Status.ExportFailed", title, result.Error ?? "");
+        lock (gate)
+        {
+            finished = true;
+            shell.StatusMessage = result.Success
+                ? _loc.Format("Status.Exported", Path.GetFileName(target), TimeText.Format(result.Length))
+                : _loc.Format("Status.ExportFailed", title, result.Error ?? "");
+        }
     }
 }
