@@ -54,8 +54,8 @@ public partial class MainWindow : Window
         this.FindControl<SeekBar>("MiniSeek")!.SeekRequested += async (_, v) => await Vm?.SeekToFraction(v)!;
         this.FindControl<PatternView>("Pattern")!.ChannelClicked += async (_, ch) => await Vm?.ToggleChannelMute(ch)!;
         this.FindControl<PatternView>("Pattern")!.ChannelSoloClicked += async (_, ch) => await Vm?.ToggleChannelSolo(ch)!;
-        this.FindControl<ListBox>("PlaylistList")!.DoubleTapped += (_, _) => Vm?.PlayPlaylistItemCommand.Execute(Vm.SelectedPlaylistItem);
-        this.FindControl<ListBox>("LibraryList")!.DoubleTapped += (_, _) => Vm?.PlayLibraryItemCommand.Execute(Vm.SelectedLibraryItem);
+        this.FindControl<ListBox>("PlaylistList")!.DoubleTapped += (_, _) => Vm?.Playlist.PlayPlaylistItemCommand.Execute(Vm.Playlist.SelectedPlaylistItem);
+        this.FindControl<ListBox>("LibraryList")!.DoubleTapped += (_, _) => Vm?.Library.PlayLibraryItemCommand.Execute(Vm.Library.SelectedLibraryItem);
 
         // Media keys and the system's now-playing panel (SMTC, MPRIS, macOS) once the window has a handle.
         Opened += (_, _) =>
@@ -114,7 +114,7 @@ public partial class MainWindow : Window
     private void ApplyGlobalHotkeys()
     {
         if (Vm is not { } vm) return;
-        if (!vm.GlobalHotkeys)
+        if (!vm.Settings.GlobalHotkeys)
         {
             _hotkeys?.Dispose();
             _hotkeys = null;
@@ -174,7 +174,7 @@ public partial class MainWindow : Window
     private void OnSoundClick(object? sender, RoutedEventArgs e)
     {
         this.FindControl<Button>("MenuButton")?.Flyout?.Hide();
-        Vm?.ShowSoundCommand.Execute(null);
+        Vm?.Settings.ShowSoundCommand.Execute(null);
     }
 
     private void OnStatisticsClick(object? sender, RoutedEventArgs e)
@@ -223,7 +223,10 @@ public partial class MainWindow : Window
             {
                 if (args.PropertyName == nameof(MainViewModel.IsMiniMode)) ApplyMiniMode(vm.IsMiniMode);
                 if (args.PropertyName == nameof(MainViewModel.IsDemoMode)) ApplyDemoMode(vm.IsDemoMode);
-                if (args.PropertyName == nameof(MainViewModel.GlobalHotkeys) && IsVisible) ApplyGlobalHotkeys();
+            };
+            vm.Settings.PropertyChanged += (_, args) =>
+            {
+                if (args.PropertyName == nameof(SettingsViewModel.GlobalHotkeys) && IsVisible) ApplyGlobalHotkeys();
             };
         }
     }
@@ -320,6 +323,6 @@ public partial class MainWindow : Window
     {
         if (Vm is not { } vm) return;
         var paths = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
-        if (paths.Count > 0) await vm.AddPathsAsync(paths, play: true);
+        if (paths.Count > 0) await vm.Playlist.AddPathsAsync(paths, play: true);
     }
 }

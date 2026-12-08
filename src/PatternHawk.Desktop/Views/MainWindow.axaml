@@ -87,7 +87,7 @@
         <Grid ColumnDefinitions="Auto,*,Auto,Auto">
           <Image Source="{StaticResource LogoCombined}" Height="30" Margin="20,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
                  AutomationProperties.Name="PatternHawk" />
-          <TextBox Grid.Column="1" Margin="24,0" MaxWidth="440" HorizontalAlignment="Stretch" Text="{Binding SearchText}"
+          <TextBox Grid.Column="1" Margin="24,0" MaxWidth="440" HorizontalAlignment="Stretch" Text="{Binding Library.SearchText}"
                    PlaceholderText="{l:Tr Header.Search}" AutomationProperties.Name="{l:Tr Header.Search}"
                    chrome:WindowDecorationProperties.ElementRole="User">
             <TextBox.InnerLeftContent>
@@ -97,8 +97,8 @@
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,12,0"
                       chrome:WindowDecorationProperties.ElementRole="User">
             <Button Classes="chrome" Content="{l:Tr Update.Ready}" IsVisible="{Binding UpdateVersion, Converter={x:Static ObjectConverters.IsNotNull}}" Command="{Binding ApplyUpdateCommand}" />
-            <Button Classes="chrome" Content="{l:Tr Header.OpenFiles}" Command="{Binding OpenFilesCommand}" />
-            <Button Classes="chrome" Content="{l:Tr Header.AddLibraryFolder}" Command="{Binding ImportFolderCommand}" />
+            <Button Classes="chrome" Content="{l:Tr Header.OpenFiles}" Command="{Binding Playlist.OpenFilesCommand}" />
+            <Button Classes="chrome" Content="{l:Tr Header.AddLibraryFolder}" Command="{Binding Library.ImportFolderCommand}" />
             <Button Classes="chrome" Command="{Binding ToggleMiniModeCommand}" ToolTip.Tip="{l:Tr Header.MiniMode}" AutomationProperties.Name="{l:Tr Header.MiniMode}">
               <PathIcon Data="{StaticResource IconMini}" Width="16" Height="16" />
             </Button>
@@ -113,10 +113,10 @@
                     </StackPanel>
                     <Border Classes="segments">
                       <UniformGrid Columns="2">
-                        <Button Classes="segment" Classes.selected="{Binding IsEnglish}" Content="{l:Tr Lang.English}"
-                                Command="{Binding ChangeLanguageCommand}" CommandParameter="en" />
-                        <Button Classes="segment" Classes.selected="{Binding IsNorwegian}" Content="{l:Tr Lang.Norwegian}"
-                                Command="{Binding ChangeLanguageCommand}" CommandParameter="nb" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsEnglish}" Content="{l:Tr Lang.English}"
+                                Command="{Binding Settings.ChangeLanguageCommand}" CommandParameter="en" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsNorwegian}" Content="{l:Tr Lang.Norwegian}"
+                                Command="{Binding Settings.ChangeLanguageCommand}" CommandParameter="nb" />
                       </UniformGrid>
                     </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
@@ -125,12 +125,12 @@
                     </StackPanel>
                     <Border Classes="segments">
                       <UniformGrid Columns="3">
-                        <Button Classes="segment" Classes.selected="{Binding IsEffectsOff}" Content="{l:Tr Effects.Off}"
-                                Command="{Binding ChangeEffectsCommand}" CommandParameter="Off" />
-                        <Button Classes="segment" Classes.selected="{Binding IsEffectsSubtle}" Content="{l:Tr Effects.Subtle}"
-                                Command="{Binding ChangeEffectsCommand}" CommandParameter="Subtle" />
-                        <Button Classes="segment" Classes.selected="{Binding IsEffectsStrong}" Content="{l:Tr Effects.Strong}"
-                                Command="{Binding ChangeEffectsCommand}" CommandParameter="Strong" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsEffectsOff}" Content="{l:Tr Effects.Off}"
+                                Command="{Binding Settings.ChangeEffectsCommand}" CommandParameter="Off" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsEffectsSubtle}" Content="{l:Tr Effects.Subtle}"
+                                Command="{Binding Settings.ChangeEffectsCommand}" CommandParameter="Subtle" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsEffectsStrong}" Content="{l:Tr Effects.Strong}"
+                                Command="{Binding Settings.ChangeEffectsCommand}" CommandParameter="Strong" />
                       </UniformGrid>
                     </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
@@ -139,13 +139,13 @@
                     </StackPanel>
                     <Border Classes="segments">
                       <UniformGrid Columns="3">
-                        <Button Classes="segment" Classes.selected="{Binding IsScrollerOff}" Content="{l:Tr Scroller.Off}"
-                                Command="{Binding ChangeScrollerCommand}" CommandParameter="Off" />
-                        <Button Classes="segment" Classes.selected="{Binding IsScrollerSmart}" Content="{l:Tr Scroller.Smart}"
-                                Command="{Binding ChangeScrollerCommand}" CommandParameter="Smart"
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsScrollerOff}" Content="{l:Tr Scroller.Off}"
+                                Command="{Binding Settings.ChangeScrollerCommand}" CommandParameter="Off" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsScrollerSmart}" Content="{l:Tr Scroller.Smart}"
+                                Command="{Binding Settings.ChangeScrollerCommand}" CommandParameter="Smart"
                                 ToolTip.Tip="{l:Tr Scroller.SmartTip}" />
-                        <Button Classes="segment" Classes.selected="{Binding IsScrollerEverything}" Content="{l:Tr Scroller.Everything}"
-                                Command="{Binding ChangeScrollerCommand}" CommandParameter="Everything" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsScrollerEverything}" Content="{l:Tr Scroller.Everything}"
+                                Command="{Binding Settings.ChangeScrollerCommand}" CommandParameter="Everything" />
                       </UniformGrid>
                     </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
@@ -154,13 +154,13 @@
                     </StackPanel>
                     <Border Classes="segments">
                       <UniformGrid Columns="3">
-                        <Button Classes="segment" Classes.selected="{Binding IsGapless}" Content="{l:Tr Transition.Gapless}"
-                                Command="{Binding ChangeCrossfadeCommand}" CommandParameter="0"
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsGapless}" Content="{l:Tr Transition.Gapless}"
+                                Command="{Binding Settings.ChangeCrossfadeCommand}" CommandParameter="0"
                                 ToolTip.Tip="{l:Tr Transition.GaplessTip}" />
-                        <Button Classes="segment" Classes.selected="{Binding IsCrossfadeShort}" Content="{l:Tr Transition.Short}"
-                                Command="{Binding ChangeCrossfadeCommand}" CommandParameter="3" />
-                        <Button Classes="segment" Classes.selected="{Binding IsCrossfadeLong}" Content="{l:Tr Transition.Long}"
-                                Command="{Binding ChangeCrossfadeCommand}" CommandParameter="8" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsCrossfadeShort}" Content="{l:Tr Transition.Short}"
+                                Command="{Binding Settings.ChangeCrossfadeCommand}" CommandParameter="3" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsCrossfadeLong}" Content="{l:Tr Transition.Long}"
+                                Command="{Binding Settings.ChangeCrossfadeCommand}" CommandParameter="8" />
                       </UniformGrid>
                     </Border>
                     <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
@@ -169,14 +169,14 @@
                     </StackPanel>
                     <Border Classes="segments" ToolTip.Tip="{l:Tr Length.Tip}">
                       <UniformGrid Columns="4">
-                        <Button Classes="segment" Classes.selected="{Binding IsLengthUnlimited}" Content="{l:Tr Length.Off}"
-                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="0" />
-                        <Button Classes="segment" Classes.selected="{Binding IsLength3}" Content="3 min"
-                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="3" />
-                        <Button Classes="segment" Classes.selected="{Binding IsLength5}" Content="5 min"
-                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="5" />
-                        <Button Classes="segment" Classes.selected="{Binding IsLength10}" Content="10 min"
-                                Command="{Binding ChangeMaxLengthCommand}" CommandParameter="10" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsLengthUnlimited}" Content="{l:Tr Length.Off}"
+                                Command="{Binding Settings.ChangeMaxLengthCommand}" CommandParameter="0" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsLength3}" Content="3 min"
+                                Command="{Binding Settings.ChangeMaxLengthCommand}" CommandParameter="3" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsLength5}" Content="5 min"
+                                Command="{Binding Settings.ChangeMaxLengthCommand}" CommandParameter="5" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsLength10}" Content="10 min"
+                                Command="{Binding Settings.ChangeMaxLengthCommand}" CommandParameter="10" />
                       </UniformGrid>
                     </Border>
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,6,0,0">
@@ -187,41 +187,41 @@
                     </Grid>
                     <Border Classes="segments" ToolTip.Tip="{l:Tr Sound.Tip}">
                       <UniformGrid Columns="2">
-                        <Button Classes="segment" Classes.selected="{Binding IsSoundOff}" Content="{l:Tr Sound.off}"
-                                Command="{Binding ChangeSoundCommand}" CommandParameter="off" />
-                        <Button Classes="segment" Classes.selected="{Binding IsSoundAmiga}" Content="{l:Tr Sound.amiga500}"
-                                Command="{Binding ChangeSoundCommand}" CommandParameter="amiga500" />
-                        <Button Classes="segment" Classes.selected="{Binding IsSoundHeadphones}" Content="{l:Tr Sound.headphones}"
-                                Command="{Binding ChangeSoundCommand}" CommandParameter="headphones" />
-                        <Button Classes="segment" Classes.selected="{Binding IsSoundLivingRoom}" Content="{l:Tr Sound.livingroom}"
-                                Command="{Binding ChangeSoundCommand}" CommandParameter="livingroom" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsSoundOff}" Content="{l:Tr Sound.off}"
+                                Command="{Binding Settings.ChangeSoundCommand}" CommandParameter="off" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsSoundAmiga}" Content="{l:Tr Sound.amiga500}"
+                                Command="{Binding Settings.ChangeSoundCommand}" CommandParameter="amiga500" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsSoundHeadphones}" Content="{l:Tr Sound.headphones}"
+                                Command="{Binding Settings.ChangeSoundCommand}" CommandParameter="headphones" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsSoundLivingRoom}" Content="{l:Tr Sound.livingroom}"
+                                Command="{Binding Settings.ChangeSoundCommand}" CommandParameter="livingroom" />
                       </UniformGrid>
                     </Border>
-                    <TextBlock FontSize="11" Foreground="{StaticResource CyanBrush}" Text="{l:Tr Sound.CustomOn}" IsVisible="{Binding IsSoundCustom}" />
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding CanExportMp3}">
+                    <TextBlock FontSize="11" Foreground="{StaticResource CyanBrush}" Text="{l:Tr Sound.CustomOn}" IsVisible="{Binding Settings.IsSoundCustom}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding Settings.CanExportMp3}">
                       <PathIcon Data="{StaticResource IconVolume}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
                       <TextBlock Classes="label" Text="{l:Tr Menu.Mp3Header}" VerticalAlignment="Center" />
                     </StackPanel>
-                    <Border Classes="segments" IsVisible="{Binding CanExportMp3}" ToolTip.Tip="{l:Tr Mp3.Tip}">
+                    <Border Classes="segments" IsVisible="{Binding Settings.CanExportMp3}" ToolTip.Tip="{l:Tr Mp3.Tip}">
                       <UniformGrid Columns="3">
-                        <Button Classes="segment" Classes.selected="{Binding IsMp3Kbps192}" Content="192 kbps"
-                                Command="{Binding ChangeMp3BitrateCommand}" CommandParameter="192" />
-                        <Button Classes="segment" Classes.selected="{Binding IsMp3Kbps256}" Content="256 kbps"
-                                Command="{Binding ChangeMp3BitrateCommand}" CommandParameter="256" />
-                        <Button Classes="segment" Classes.selected="{Binding IsMp3Kbps320}" Content="320 kbps"
-                                Command="{Binding ChangeMp3BitrateCommand}" CommandParameter="320" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsMp3Kbps192}" Content="192 kbps"
+                                Command="{Binding Settings.ChangeMp3BitrateCommand}" CommandParameter="192" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsMp3Kbps256}" Content="256 kbps"
+                                Command="{Binding Settings.ChangeMp3BitrateCommand}" CommandParameter="256" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.IsMp3Kbps320}" Content="320 kbps"
+                                Command="{Binding Settings.ChangeMp3BitrateCommand}" CommandParameter="320" />
                       </UniformGrid>
                     </Border>
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding CanUseGlobalHotkeys}">
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0" IsVisible="{Binding Settings.CanUseGlobalHotkeys}">
                       <PathIcon Data="{StaticResource IconKeyboard}" Width="14" Height="14" Foreground="{StaticResource MutedBrush}" />
                       <TextBlock Classes="label" Text="{l:Tr Menu.HotkeysHeader}" VerticalAlignment="Center" />
                     </StackPanel>
-                    <Border Classes="segments" IsVisible="{Binding CanUseGlobalHotkeys}" ToolTip.Tip="{l:Tr Hotkeys.Tip}">
+                    <Border Classes="segments" IsVisible="{Binding Settings.CanUseGlobalHotkeys}" ToolTip.Tip="{l:Tr Hotkeys.Tip}">
                       <UniformGrid Columns="2">
-                        <Button Classes="segment" Classes.selected="{Binding AreGlobalHotkeysOff}" Content="{l:Tr Hotkeys.Off}"
-                                Command="{Binding ChangeGlobalHotkeysCommand}" CommandParameter="0" />
-                        <Button Classes="segment" Classes.selected="{Binding GlobalHotkeys}" Content="{l:Tr Hotkeys.On}"
-                                Command="{Binding ChangeGlobalHotkeysCommand}" CommandParameter="1" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.AreGlobalHotkeysOff}" Content="{l:Tr Hotkeys.Off}"
+                                Command="{Binding Settings.ChangeGlobalHotkeysCommand}" CommandParameter="0" />
+                        <Button Classes="segment" Classes.selected="{Binding Settings.GlobalHotkeys}" Content="{l:Tr Hotkeys.On}"
+                                Command="{Binding Settings.ChangeGlobalHotkeysCommand}" CommandParameter="1" />
                       </UniformGrid>
                     </Border>
                     <Border Height="1" Background="{StaticResource BorderBrush}" Margin="-14,4" />
@@ -297,7 +297,7 @@
           </Grid>
 
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-            <ComboBox ItemsSource="{Binding InterpolationOptions}" SelectedItem="{Binding SelectedInterpolation}" MinWidth="96"
+            <ComboBox ItemsSource="{Binding Settings.InterpolationOptions}" SelectedItem="{Binding Settings.SelectedInterpolation}" MinWidth="96"
                       ToolTip.Tip="{l:Tr Transport.Interpolation}" AutomationProperties.Name="{l:Tr Transport.Interpolation}">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:LocalizedLabel">
@@ -305,16 +305,16 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <ToggleButton Classes="chrome" Content="{l:Tr Transport.AmigaFilter}" IsChecked="{Binding AmigaFilter}" ToolTip.Tip="{l:Tr Transport.AmigaFilterTip}" />
+            <ToggleButton Classes="chrome" Content="{l:Tr Transport.AmigaFilter}" IsChecked="{Binding Settings.AmigaFilter}" ToolTip.Tip="{l:Tr Transport.AmigaFilterTip}" />
             <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{l:Tr Transport.StereoTip}">
               <TextBlock Text="{l:Tr Transport.Stereo}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
-              <Slider Width="70" Minimum="0" Maximum="200" Value="{Binding StereoSeparation}" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr Transport.StereoTip}" />
+              <Slider Width="70" Minimum="0" Maximum="200" Value="{Binding Settings.StereoSeparation}" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr Transport.StereoTip}" />
             </StackPanel>
-            <ToggleButton Classes="chrome" Content="{l:Tr Transport.Loop}" IsChecked="{Binding LoopModule}" ToolTip.Tip="{l:Tr Transport.LoopTip}" />
-            <Button Classes="chrome" Content="{Binding RepeatLabel}" Command="{Binding CycleRepeatCommand}" ToolTip.Tip="{l:Tr Repeat.Tip}" />
-            <ToggleButton Classes="chrome" Content="{l:Tr Transport.Shuffle}" IsChecked="{Binding Shuffle, Mode=OneWay}" Command="{Binding ToggleShuffleCommand}" />
+            <ToggleButton Classes="chrome" Content="{l:Tr Transport.Loop}" IsChecked="{Binding Settings.LoopModule}" ToolTip.Tip="{l:Tr Transport.LoopTip}" />
+            <Button Classes="chrome" Content="{Binding Playlist.RepeatLabel}" Command="{Binding Playlist.CycleRepeatCommand}" ToolTip.Tip="{l:Tr Repeat.Tip}" />
+            <ToggleButton Classes="chrome" Content="{l:Tr Transport.Shuffle}" IsChecked="{Binding Playlist.Shuffle, Mode=OneWay}" Command="{Binding Playlist.ToggleShuffleCommand}" />
             <PathIcon Data="{StaticResource IconVolume}" Width="16" Height="16" Foreground="{StaticResource MutedBrush}" Margin="6,0,0,0" />
-            <Slider Width="90" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr Transport.Volume}" ToolTip.Tip="{l:Tr Transport.Volume}" />
+            <Slider Width="90" Minimum="0" Maximum="100" Value="{Binding Settings.Volume}" VerticalAlignment="Center" AutomationProperties.Name="{l:Tr Transport.Volume}" ToolTip.Tip="{l:Tr Transport.Volume}" />
           </StackPanel>
         </Grid>
       </Border>
@@ -335,7 +335,7 @@
             <StackPanel Margin="14,20" Spacing="22">
               <StackPanel Spacing="4">
                 <TextBlock Classes="label" Text="{l:Tr Nav.Library}" Margin="10,0,0,4" />
-                <ListBox Classes="nav" ItemsSource="{Binding LibraryViews}" SelectedItem="{Binding SelectedLibraryView}">
+                <ListBox Classes="nav" ItemsSource="{Binding Library.LibraryViews}" SelectedItem="{Binding Library.SelectedLibraryView}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:LocalizedLabel">
                       <TextBlock Text="{Binding Label}" />
@@ -347,19 +347,19 @@
                 <Grid ColumnDefinitions="*,Auto" Margin="10,0,0,4">
                   <TextBlock Classes="label" Text="{l:Tr Nav.Smart}" VerticalAlignment="Center" />
                   <Button Grid.Column="1" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Smart.New}"
-                          Command="{Binding NewSmartListCommand}" ToolTip.Tip="{l:Tr Smart.NewTip}" />
+                          Command="{Binding Library.NewSmartListCommand}" ToolTip.Tip="{l:Tr Smart.NewTip}" />
                 </Grid>
-                <ListBox Classes="nav" ItemsSource="{Binding SmartLists}" SelectedItem="{Binding SelectedSmartList}">
+                <ListBox Classes="nav" ItemsSource="{Binding Library.SmartLists}" SelectedItem="{Binding Library.SelectedSmartList}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:SmartListItem">
                       <Grid ColumnDefinitions="*,Auto" Background="Transparent">
                         <Grid.ContextMenu>
                           <ContextMenu>
-                            <MenuItem Header="{l:Tr Smart.Play}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlaySmartListCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Smart.AutoDj}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).StartAutoDjCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Smart.Play}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.PlaySmartListCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Smart.AutoDj}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.StartAutoDjCommand}" CommandParameter="{Binding}" />
                             <Separator />
-                            <MenuItem Header="{l:Tr Smart.Edit}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).EditSmartListCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Smart.Delete}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).DeleteSmartListCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Smart.Edit}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.EditSmartListCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Smart.Delete}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.DeleteSmartListCommand}" CommandParameter="{Binding}" />
                           </ContextMenu>
                         </Grid.ContextMenu>
                         <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
@@ -374,9 +374,9 @@
               <StackPanel Spacing="8">
                 <Grid ColumnDefinitions="*,Auto" Margin="10,0,0,0">
                   <TextBlock Classes="label" Text="{l:Tr Nav.Formats}" VerticalAlignment="Center" />
-                  <Button Grid.Column="1" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Nav.AllFormats}" Command="{Binding ClearFormatFilterCommand}" />
+                  <Button Grid.Column="1" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Nav.AllFormats}" Command="{Binding Library.ClearFormatFilterCommand}" />
                 </Grid>
-                <ListBox Classes="chips" ItemsSource="{Binding Formats}" SelectedItem="{Binding SelectedFormat}" Margin="10,0,0,0">
+                <ListBox Classes="chips" ItemsSource="{Binding Library.Formats}" SelectedItem="{Binding Library.SelectedFormat}" Margin="10,0,0,0">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="vm:FormatChip">
                       <TextBlock Classes="mono" Text="{Binding Label}" FontSize="12" />
@@ -385,7 +385,7 @@
                 </ListBox>
                 <TextBlock Margin="10,0" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
                            Text="{l:Tr Nav.FormatsHint}"
-                           IsVisible="{Binding !Formats.Count}" />
+                           IsVisible="{Binding !Library.Formats.Count}" />
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
@@ -438,10 +438,10 @@
           <Border Grid.Row="1" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
             <Panel>
               <!-- The demoscene behind the notes: stars, scroller, plasma (see ☰ → Scene effects) -->
-              <sc:SceneView Palette="{Binding PaletteIndex}" Mode="{Binding SceneMode}" Bands="{Binding SpectrumBands}" Levels="{Binding ChannelLevels}"
-                            ScrollText="{Binding ScrollText}" IsVisible="{Binding SceneBehind}" />
+              <sc:SceneView Palette="{Binding PaletteIndex}" Mode="{Binding Settings.SceneMode}" Bands="{Binding SpectrumBands}" Levels="{Binding ChannelLevels}"
+                            ScrollText="{Binding ScrollText}" IsVisible="{Binding Settings.SceneBehind}" />
               <c:PatternView x:Name="Pattern" Pattern="{Binding Pattern}" CurrentRow="{Binding CurrentRow}" Levels="{Binding ChannelLevels}"
-                             Frame="{Binding Frame}" MutedChannels="{Binding MutedChannels}" SceneBehind="{Binding SceneBehind}"
+                             Frame="{Binding Frame}" MutedChannels="{Binding MutedChannels}" SceneBehind="{Binding Settings.SceneBehind}"
                              EmptyText="{Binding PatternEmptyText}" ChannelLabel="{l:Tr Pattern.Channel}" MutedLabel="{l:Tr Pattern.Muted}" />
               <!-- Empty state: the hawk, above the drawn hint text -->
               <Image Source="{StaticResource LogoMark}" IsVisible="{Binding !HasModule}" IsHitTestVisible="False"
@@ -486,48 +486,48 @@
             <TabItem Header="{l:Tr Tab.Playlist}">
               <DockPanel>
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" Margin="6,6,6,4">
-                  <TextBlock Text="{Binding PlaylistSummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                  <Button Grid.Column="1" Classes="flat" MinHeight="28" FontSize="12" Content="{l:Tr Playlist.AddFolder}" Command="{Binding AddFolderToPlaylistCommand}" />
-                  <Button Grid.Column="2" Classes="flat" MinHeight="28" FontSize="12" Content="{l:Tr Playlist.Clear}" Command="{Binding ClearPlaylistCommand}" />
+                  <TextBlock Text="{Binding Playlist.PlaylistSummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  <Button Grid.Column="1" Classes="flat" MinHeight="28" FontSize="12" Content="{l:Tr Playlist.AddFolder}" Command="{Binding Playlist.AddFolderToPlaylistCommand}" />
+                  <Button Grid.Column="2" Classes="flat" MinHeight="28" FontSize="12" Content="{l:Tr Playlist.Clear}" Command="{Binding Playlist.ClearPlaylistCommand}" />
                   <Button Grid.Column="3" Classes="flat" MinHeight="28" FontSize="12" Content="···" Padding="8,0"
                           ToolTip.Tip="{l:Tr Playlist.More}" AutomationProperties.Name="{l:Tr Playlist.More}">
                     <Button.Flyout>
                       <MenuFlyout Placement="BottomEdgeAlignedRight">
-                        <MenuItem Header="{l:Tr Playlist.Open}" Command="{Binding OpenPlaylistFileCommand}" />
-                        <MenuItem Header="{l:Tr Playlist.Save}" Command="{Binding SavePlaylistFileCommand}" />
+                        <MenuItem Header="{l:Tr Playlist.Open}" Command="{Binding Playlist.OpenPlaylistFileCommand}" />
+                        <MenuItem Header="{l:Tr Playlist.Save}" Command="{Binding Playlist.SavePlaylistFileCommand}" />
                         <Separator />
-                        <MenuItem Header="{l:Tr Playlist.ExportAll}" Command="{Binding ExportPlaylistCommand}" />
+                        <MenuItem Header="{l:Tr Playlist.ExportAll}" Command="{Binding Export.ExportPlaylistCommand}" />
                       </MenuFlyout>
                     </Button.Flyout>
                   </Button>
                 </Grid>
-                <Border DockPanel.Dock="Top" Classes="chip" Margin="6,0,6,6" Padding="8,3" IsVisible="{Binding IsAutoDjOn}">
+                <Border DockPanel.Dock="Top" Classes="chip" Margin="6,0,6,6" Padding="8,3" IsVisible="{Binding Library.IsAutoDjOn}">
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <TextBlock Classes="mono" Text="AUTO-DJ" FontSize="11" Foreground="{StaticResource AccentBrush}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding AutoDjName}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                    <TextBlock Grid.Column="1" Text="{Binding Library.AutoDjName}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                ToolTip.Tip="{l:Tr Smart.AutoDjOn}" />
                     <Button Grid.Column="2" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Smart.AutoDjStop}"
-                            Command="{Binding StopAutoDjCommand}" />
+                            Command="{Binding Library.StopAutoDjCommand}" />
                   </Grid>
                 </Border>
-                <Border DockPanel.Dock="Top" Classes="chip" Margin="6,0,6,6" Padding="8,3" IsVisible="{Binding IsRadioOn}">
+                <Border DockPanel.Dock="Top" Classes="chip" Margin="6,0,6,6" Padding="8,3" IsVisible="{Binding Playlist.IsRadioOn}">
                   <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <TextBlock Classes="mono" Text="RADIO" FontSize="11" Foreground="{StaticResource CyanBrush}" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1" Text="{Binding RadioName}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                    <TextBlock Grid.Column="1" Text="{Binding Playlist.RadioName}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                                ToolTip.Tip="{l:Tr Radio.On}" />
                     <Button Grid.Column="2" Classes="flat" MinHeight="22" Padding="6,0" FontSize="11" Content="{l:Tr Smart.AutoDjStop}"
-                            Command="{Binding StopRadioCommand}" />
+                            Command="{Binding Playlist.StopRadioCommand}" />
                   </Grid>
                 </Border>
-                <ListBox x:Name="PlaylistList" ItemsSource="{Binding Playlist}" SelectedItem="{Binding SelectedPlaylistItem}">
+                <ListBox x:Name="PlaylistList" ItemsSource="{Binding Playlist.Items}" SelectedItem="{Binding Playlist.SelectedPlaylistItem}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="f:PlaylistItemView">
                       <Grid ColumnDefinitions="38,*,Auto" ColumnSpacing="8">
                         <Grid.ContextMenu>
                           <ContextMenu>
-                            <MenuItem Header="{l:Tr Menu.Play}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlayPlaylistItemCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Menu.Remove}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemovePlaylistItemCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ExportPlaylistItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.Play}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Playlist.PlayPlaylistItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.Remove}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Playlist.RemovePlaylistItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportPlaylistItemCommand}" CommandParameter="{Binding}" />
                           </ContextMenu>
                         </Grid.ContextMenu>
                         <TextBlock Classes="mono" Text="{Binding Format}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource CyanBrush}" />
@@ -549,23 +549,23 @@
             <TabItem Header="{l:Tr Tab.Library}">
               <DockPanel>
                 <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="6,6,6,4">
-                  <TextBlock Text="{Binding LibrarySummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Library.LibrarySummary}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
                   <Button Grid.Column="2" Classes="flat" MinHeight="28" FontSize="12" Content="···" Padding="8,0"
                           ToolTip.Tip="{l:Tr Playlist.More}" AutomationProperties.Name="{l:Tr Library.More}">
                     <Button.Flyout>
                       <MenuFlyout Placement="BottomEdgeAlignedRight">
-                        <MenuItem Header="{l:Tr Library.ExportView}" Command="{Binding ExportLibraryViewCommand}" />
-                        <MenuItem Header="{l:Tr Library.ExportFolder}" Command="{Binding ExportFolderCommand}" />
+                        <MenuItem Header="{l:Tr Library.ExportView}" Command="{Binding Export.ExportLibraryViewCommand}" />
+                        <MenuItem Header="{l:Tr Library.ExportFolder}" Command="{Binding Export.ExportFolderCommand}" />
                       </MenuFlyout>
                     </Button.Flyout>
                   </Button>
-                  <Button Grid.Column="1" Classes="flat" Padding="6,2" FontSize="12" IsVisible="{Binding HasWatchedFolders}"
+                  <Button Grid.Column="1" Classes="flat" Padding="6,2" FontSize="12" IsVisible="{Binding Library.HasWatchedFolders}"
                           Content="{l:Tr Library.Folders}" ToolTip.Tip="{l:Tr Library.FoldersTip}">
                     <Button.Flyout>
                       <Flyout Placement="BottomEdgeAlignedRight">
                         <StackPanel Spacing="6" MinWidth="280" MaxWidth="460">
                           <TextBlock Classes="label" Text="{l:Tr Library.FoldersHeader}" />
-                          <ItemsControl ItemsSource="{Binding WatchedFolders}">
+                          <ItemsControl ItemsSource="{Binding Library.WatchedFolders}">
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="x:String">
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,2">
@@ -573,7 +573,7 @@
                                              VerticalAlignment="Center" ToolTip.Tip="{Binding}" />
                                   <Button Grid.Column="1" Classes="flat" Padding="6,2" Content="✕"
                                           ToolTip.Tip="{l:Tr Library.StopWatching}" AutomationProperties.Name="{l:Tr Library.StopWatching}"
-                                          Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).StopWatchingFolderCommand}"
+                                          Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.StopWatchingFolderCommand}"
                                           CommandParameter="{Binding}" />
                                 </Grid>
                               </DataTemplate>
@@ -585,19 +585,19 @@
                     </Button.Flyout>
                   </Button>
                 </Grid>
-                <ListBox x:Name="LibraryList" ItemsSource="{Binding LibraryItems}" SelectedItem="{Binding SelectedLibraryItem}">
+                <ListBox x:Name="LibraryList" ItemsSource="{Binding Library.LibraryItems}" SelectedItem="{Binding Library.SelectedLibraryItem}">
                   <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="f:ModuleSummary">
                       <Grid ColumnDefinitions="38,*,Auto,Auto" ColumnSpacing="8">
                         <Grid.ContextMenu>
                           <ContextMenu>
-                            <MenuItem Header="{l:Tr Menu.PlayNow}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlayLibraryItemCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Menu.AddToPlaylist}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).QueueLibraryItemCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Menu.ToggleFavourite}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.PlayNow}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.PlayLibraryItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.AddToPlaylist}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.QueueLibraryItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.ToggleFavourite}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
                             <Separator />
-                            <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ExportLibraryItemCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Menu.ShowInFolder}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ShowInFolderCommand}" CommandParameter="{Binding}" />
-                            <MenuItem Header="{l:Tr Menu.RemoveFromLibrary}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).RemoveFromLibraryCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.Export}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Export.ExportLibraryItemCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.ShowInFolder}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.ShowInFolderCommand}" CommandParameter="{Binding}" />
+                            <MenuItem Header="{l:Tr Menu.RemoveFromLibrary}" Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.RemoveFromLibraryCommand}" CommandParameter="{Binding}" />
                           </ContextMenu>
                         </Grid.ContextMenu>
                         <TextBlock Classes="mono" Text="{Binding Format}" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource CyanBrush}" />
@@ -611,10 +611,10 @@
                                      IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                           <TextBlock Classes="mono" Text="{Binding FilePath}" FontSize="11" Foreground="{StaticResource MutedBrush}"
                                      TextTrimming="PathSegmentEllipsis" ToolTip.Tip="{Binding FilePath}"
-                                     IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).IsDuplicatesView}" />
+                                     IsVisible="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.IsDuplicatesView}" />
                         </StackPanel>
                         <Button Grid.Column="2" Classes="flat" MinHeight="28" Padding="4" ToolTip.Tip="{l:Tr Library.Favourite}" AutomationProperties.Name="{l:Tr Menu.ToggleFavourite}"
-                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).ToggleFavouriteCommand}" CommandParameter="{Binding}">
+                                Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).Library.ToggleFavouriteCommand}" CommandParameter="{Binding}">
                           <PathIcon Classes="fav" Classes.on="{Binding IsFavourite}" Data="{StaticResource IconStar}" Width="14" Height="14" />
                         </Button>
                         <TextBlock Grid.Column="3" Classes="mono muted" FontSize="12" VerticalAlignment="Center"

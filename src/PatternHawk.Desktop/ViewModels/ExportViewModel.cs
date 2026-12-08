@@ -1,0 +1,84 @@
+using CommunityToolkit.Mvvm.Input;
+using Mediator;
+using PatternHawk.Application.Export;
+using PatternHawk.Application.Features;
+using PatternHawk.Application.Playback;
+using PatternHawk.Application.Services;
+using PatternHawk.Desktop.Localization;
+
+namespace PatternHawk.Desktop.ViewModels;
+
+/// <summary>Exporting to audio files: one module, the playlist, what the library shows, or a folder.</summary>
+public sealed partial class ExportViewModel(
+    IMediator mediator, IPlaybackEngine engine, ModuleService modules, IShell shell,
+    SettingsViewModel settings, PlaylistViewModel playlist, LibraryViewModel library)
+{
+    private readonly Loc _loc = Loc.Instance;
+
+    /// <summary>The logo, as the cover of exported files.</summary>
+    private static readonly Lazy<byte[]?> CoverArt = new(() =>
+    {
+        try
+        {
+            using var png = Avalonia.Platform.AssetLoader.Open(new Uri("avares://PatternHawk/Assets/patternhawk.png"));
+            using var copy = new MemoryStream();
+            png.CopyTo(copy);
+            return copy.ToArray();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        {
+            return null;
+        }
+    });
+
+    [RelayCommand]
+    private Task ExportLibraryItem(ModuleSummary? item) => item is null ? Task.CompletedTask : ExportAsync(item.FilePath, item.Title);
+
+    [RelayCommand]
+    private Task ExportPlaylistItem(PlaylistItemView? item) => item is null ? Task.CompletedTask : ExportAsync(item.FilePath, item.Title);
+
+    [RelayCommand]
+    private Task ExportPlaylist() =>
+        ExportManyAsync(playlist.Items.Select(p => p.FilePath).ToList(), "Batch.FromPlaylist");
+
+    [RelayCommand]
+    private Task ExportLibraryView() =>
+        ExportManyAsync(library.LibraryItems.Select(m => m.FilePath).ToList(), "Batch.FromLibrary");
+
+    [RelayCommand]
+    private async Task ExportFolder()
+    {
+        if (shell.Dialogs is null || await shell.Dialogs.PickFolderAsync(_loc.Get("Library.ExportFolder")) is not { } folder) return;
+        var files = await Task.Run(() => modules.Expand(folder).ToList());
+        await ExportManyAsync(files, "Batch.FromFolder", Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar)));
+    }
+
+    private async Task ExportManyAsync(IReadOnlyList<string> files, string descriptionKey, string? where = null)
+    {
+        if (shell.Dialogs is null) return;
+        if (files.Count == 0)
+        {
+            shell.StatusMessage = _loc.Get("Batch.Nothing");
+            return;
+        }
+        var export = new BatchExportViewModel(
+            mediator, files, _loc.Format(descriptionKey, files.Count, where), settings.CanExportMp3, settings.Mp3Kbps, CoverArt.Value,
+            shell.Dialogs.PickFolderAsync);
+        await shell.Dialogs.ShowBatchExportAsync(export);
+    }
+
+    private async Task ExportAsync(string source, string title)
+    {
+        if (shell.Dialogs is null) return;
+        var name = string.Concat((title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source)).Split(Path.GetInvalidFileNameChars())).Trim();
+        if (await shell.Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module", settings.CanExportMp3) is not { } target) return;
+        var progress = new Progress<double>(p => shell.StatusMessage = _loc.Format("Status.Exporting", title, (int)(p * 100)));
+        // The module playing is exported as heard: the same song of it.
+        var snap = engine.Snapshot;
+        var subsong = string.Equals(snap.FilePath, source, StringComparison.OrdinalIgnoreCase) ? snap.Module?.Subsong ?? 0 : 0;
+        var result = await mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress, settings.Mp3Kbps, CoverArt.Value, subsong));
+        shell.StatusMessage = result.Success
+            ? _loc.Format("Status.Exported", Path.GetFileName(target), TimeText.Format(result.Length))
+            : _loc.Format("Status.ExportFailed", title, result.Error ?? "");
+    }
+}

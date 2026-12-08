@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Under the hood: the main window's view model, which had grown to 1,500 lines, is split into parts for the
+  menu's settings, the playlist and radio, the library with its smart playlists, and export, each tested against the
+  real application. Nothing changes on screen.
 - New screenshots in the README for 0.3.0: the player with smart playlists and the waveform, the menu, Modland
   radio, the smart playlist editor, batch export, game music, the Sound window and About.
 

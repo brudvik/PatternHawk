@@ -59,7 +59,7 @@ public sealed class App : Avalonia.Application
                 await vm.InitializeAsync();
                 if (Program.PreviousCrash is not null) vm.ReportPreviousCrash();
                 var files = desktop.Args?.Where(File.Exists).ToList() ?? [];
-                if (files.Count > 0) await vm.AddPathsAsync(files, play: true);
+                if (files.Count > 0) await vm.Playlist.AddPathsAsync(files, play: true);
             };
             desktop.ShutdownRequested += (_, _) =>
             {
