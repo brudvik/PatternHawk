@@ -265,4 +265,8 @@
   <data name="Hotkeys.On" xml:space="preserve"><value>Ctrl+Alt+Home …</value></data>
   <data name="Hotkeys.Tip" xml:space="preserve"><value>Virker mens andre programmer har fokus: Ctrl+Alt+Home spill/pause, Ctrl+Alt+End stopp, Ctrl+Alt+Page Up forrige, Ctrl+Alt+Page Down neste (Ctrl+Option på Mac)</value></data>
   <data name="Status.HotkeysBusy" xml:space="preserve"><value>{0} av de globale tastene er tatt av et annet program</value></data>
+  <data name="Status.UnexpectedError" xml:space="preserve"><value>Noe gikk galt ({0}). Detaljene ligger i krasjloggen (Om ▸ Krasjlogger).</value></data>
+  <data name="Status.CrashedLastTime" xml:space="preserve"><value>PatternHawk ble avsluttet uventet sist. Krasjloggen finner du under Om ▸ Krasjlogger.</value></data>
+  <data name="About.CrashLogs" xml:space="preserve"><value>Krasjlogger …</value></data>
+  <data name="About.CrashLogsTip" xml:space="preserve"><value>Rapporter om uventede feil, lagret på denne maskinen. Legg ved en når du melder en feil.</value></data>
 </root>

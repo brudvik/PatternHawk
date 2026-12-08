@@ -27,4 +27,12 @@ public partial class AboutWindow : Window
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
+
+    /// <summary>Shows the newest crash report in the file manager, or the (empty) Logs folder.</summary>
+    private void OnCrashLogsClick(object? sender, RoutedEventArgs e)
+    {
+        if (Program.Crash is not { } log) return;
+        Directory.CreateDirectory(log.Folder);
+        Services.FileLocation.Reveal(log.Reports().FirstOrDefault() ?? log.Folder);
+    }
 }

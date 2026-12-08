@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using PatternHawk.Application;
 using PatternHawk.Application.Abstractions;
@@ -45,9 +46,17 @@ public sealed class App : Avalonia.Application
             var window = new MainWindow { DataContext = vm };
             vm.Dialogs = new DialogService(window);
             desktop.MainWindow = window;
+            // An exception on the UI thread is written down and the player goes on, rather than vanishing.
+            Dispatcher.UIThread.UnhandledException += (_, e) =>
+            {
+                Program.Crash?.Write(e.Exception, "UI thread", fatal: false);
+                vm.ReportUnexpectedError(e.Exception);
+                e.Handled = true;
+            };
             window.Opened += async (_, _) =>
             {
                 await vm.InitializeAsync();
+                if (Program.PreviousCrash is not null) vm.ReportPreviousCrash();
                 var files = desktop.Args?.Where(File.Exists).ToList() ?? [];
                 if (files.Count > 0) await vm.AddPathsAsync(files, play: true);
             };

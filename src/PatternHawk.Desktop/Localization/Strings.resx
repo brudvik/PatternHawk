@@ -265,4 +265,8 @@
   <data name="Hotkeys.On" xml:space="preserve"><value>Ctrl+Alt+Home …</value></data>
   <data name="Hotkeys.Tip" xml:space="preserve"><value>Work while other programs have focus: Ctrl+Alt+Home play/pause, Ctrl+Alt+End stop, Ctrl+Alt+Page Up previous, Ctrl+Alt+Page Down next (Ctrl+Option on a Mac)</value></data>
   <data name="Status.HotkeysBusy" xml:space="preserve"><value>{0} of the global keys are taken by another program</value></data>
+  <data name="Status.UnexpectedError" xml:space="preserve"><value>Something went wrong ({0}). The details are in the crash log (About ▸ Crash logs).</value></data>
+  <data name="Status.CrashedLastTime" xml:space="preserve"><value>PatternHawk closed unexpectedly last time. The crash log is under About ▸ Crash logs.</value></data>
+  <data name="About.CrashLogs" xml:space="preserve"><value>Crash logs …</value></data>
+  <data name="About.CrashLogsTip" xml:space="preserve"><value>Reports of unexpected errors, kept on this computer. Attach one to a bug report.</value></data>
 </root>

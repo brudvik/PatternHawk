@@ -37,9 +37,11 @@
       <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,4" />
     </StackPanel>
 
-    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,14,0,0">
-      <Button Grid.Column="1" Classes="chrome" Content="{l:Tr About.Copy}" Click="OnCopyClick" />
-      <Button Grid.Column="2" Classes="chrome" Content="{l:Tr About.Close}" Click="OnCloseClick" IsDefault="True" IsCancel="True" />
+    <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8" Margin="0,14,0,0">
+      <Button Grid.Column="0" Classes="chrome" Content="{l:Tr About.CrashLogs}" Click="OnCrashLogsClick"
+              ToolTip.Tip="{l:Tr About.CrashLogsTip}" />
+      <Button Grid.Column="2" Classes="chrome" Content="{l:Tr About.Copy}" Click="OnCopyClick" />
+      <Button Grid.Column="3" Classes="chrome" Content="{l:Tr About.Close}" Click="OnCloseClick" IsDefault="True" IsCancel="True" />
     </Grid>
 
     <!-- Third-party licences -->

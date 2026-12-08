@@ -685,6 +685,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         await _mediator.Send(new SetGlobalHotkeys(value));
     }
 
+    /// <summary>An exception nobody caught on the UI thread: it is in the crash log; say so briefly.</summary>
+    public void ReportUnexpectedError(Exception ex) => StatusMessage = _loc.Format("Status.UnexpectedError", ex.Message);
+
+    /// <summary>The previous run ended in a crash.</summary>
+    public void ReportPreviousCrash() => StatusMessage = _loc.Get("Status.CrashedLastTime");
+
     /// <summary>Says so when another program holds some of the keys.</summary>
     public void ReportGlobalHotkeys(int registered, int wanted)
     {

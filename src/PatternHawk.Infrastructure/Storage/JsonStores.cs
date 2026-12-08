@@ -22,6 +22,9 @@ public sealed class AppPaths
 
     public string Settings => Path.Combine(Root, "settings.json");
 
+    /// <summary>Crash reports.</summary>
+    public string Logs => Path.Combine(Root, "Logs");
+
     /// <summary>Files that can be fetched again (the Modland file list).</summary>
     public string Cache => Path.Combine(Root, "Cache");
 

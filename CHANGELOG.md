@@ -45,6 +45,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (amber while paused).
 - The tests run on Windows, Linux and macOS for every change (MPRIS against a real D-Bus, Now Playing against macOS),
   and a release is only built when they pass on all three.
+- Crash log: unexpected errors are written to the Logs folder (the newest 20 kept, nothing is sent anywhere). An error on
+  the UI thread no longer closes the player, the next start says if the last run crashed, and About ▸ Crash logs
+  opens the folder.
 
 ### Changed
 
