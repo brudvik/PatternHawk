@@ -12,17 +12,22 @@ public interface IAudioFileWriter : IDisposable
     void Complete();
 }
 
-/// <summary>RIFF WAVE, 16-bit PCM stereo. The sizes in the header are filled in when the file is complete.</summary>
+/// <summary>
+/// RIFF WAVE, 16-bit PCM stereo, with the tags in a LIST/INFO chunk after the samples. The sizes in the header are
+/// filled in when the file is complete.
+/// </summary>
 public sealed class WavWriter : IAudioFileWriter
 {
     private readonly Stream _stream;
     private readonly int _sampleRate;
+    private readonly byte[] _info;
     private long _dataBytes;
 
-    public WavWriter(Stream stream, int sampleRate)
+    public WavWriter(Stream stream, int sampleRate, AudioTags? tags = null)
     {
         _stream = stream;
         _sampleRate = sampleRate;
+        _info = tags?.ToWavInfo() ?? [];
         WriteHeader();
     }
 
@@ -41,17 +46,18 @@ public sealed class WavWriter : IAudioFileWriter
 
     public void Complete()
     {
+        _stream.Write(_info);
         _stream.Position = 0;
-        WriteHeader();
+        WriteHeader(_info.Length);
         _stream.Seek(0, SeekOrigin.End);
         _stream.Flush();
     }
 
-    private void WriteHeader()
+    private void WriteHeader(int infoBytes = 0)
     {
         Span<byte> h = stackalloc byte[44];
         "RIFF"u8.CopyTo(h);
-        BinaryPrimitives.WriteUInt32LittleEndian(h[4..], (uint)Math.Min(uint.MaxValue, 36 + _dataBytes));
+        BinaryPrimitives.WriteUInt32LittleEndian(h[4..], (uint)Math.Min(uint.MaxValue, 36 + _dataBytes + infoBytes));
         "WAVEfmt "u8.CopyTo(h[8..]);
         BinaryPrimitives.WriteUInt32LittleEndian(h[16..], 16);
         BinaryPrimitives.WriteUInt16LittleEndian(h[20..], 1); // PCM
@@ -85,6 +91,7 @@ public sealed class FlacWriter : IAudioFileWriter
     private readonly int[] _right = new int[BlockSize];
     private readonly int[] _residual = new int[BlockSize];
     private readonly IncrementalHash _md5 = IncrementalHash.CreateHash(HashAlgorithmName.MD5);
+    private readonly bool _lastIsStreamInfo;
     private readonly BitWriter _bits = new();
     private int _fill;
     private long _frameNumber;
@@ -92,12 +99,31 @@ public sealed class FlacWriter : IAudioFileWriter
     private int _minFrame = int.MaxValue;
     private int _maxFrame;
 
-    public FlacWriter(Stream stream, int sampleRate)
+    /// <param name="tags">Written as a VORBIS_COMMENT block, and the cover as a PICTURE block.</param>
+    public FlacWriter(Stream stream, int sampleRate, AudioTags? tags = null)
     {
         _stream = stream;
         _sampleRate = sampleRate;
+        _lastIsStreamInfo = tags is null;
         _stream.Write("fLaC"u8);
         WriteStreamInfo(new byte[16]);
+        if (tags is not null)
+        {
+            var picture = tags.ToFlacPicture();
+            WriteMetadataBlock(4, tags.ToVorbisComment(), last: picture is null);
+            if (picture is not null) WriteMetadataBlock(6, picture, last: true);
+        }
+    }
+
+    private void WriteMetadataBlock(int type, byte[] body, bool last)
+    {
+        Span<byte> head = stackalloc byte[4];
+        head[0] = (byte)((last ? 0x80 : 0) | type);
+        head[1] = (byte)(body.Length >> 16);
+        head[2] = (byte)(body.Length >> 8);
+        head[3] = (byte)body.Length;
+        _stream.Write(head);
+        _stream.Write(body);
     }
 
     public void Write(ReadOnlySpan<short> interleaved)
@@ -127,7 +153,7 @@ public sealed class FlacWriter : IAudioFileWriter
     private void WriteStreamInfo(byte[] md5)
     {
         var b = new BitWriter();
-        b.Write(1, 1); // last metadata block
+        b.Write(_lastIsStreamInfo ? 1u : 0u, 1); // last metadata block?
         b.Write(0, 7); // STREAMINFO
         b.Write(34, 24);
         b.Write(BlockSize, 16);

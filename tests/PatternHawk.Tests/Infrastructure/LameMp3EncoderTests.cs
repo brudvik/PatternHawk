@@ -36,6 +36,18 @@ public sealed class LameMp3EncoderTests
     }
 
     [Fact]
+    public void Tags_come_first_and_the_info_frame_right_after_them()
+    {
+        var tags = new AudioTags("Title", "Artist", "Comment", AudioTags.TrackerGenre, "PatternHawk 9.9");
+        var id3 = tags.ToId3v2($"LAME {_encoder.Version} 320 kbps CBR");
+        var bytes = Encode(320, seconds: 1, tags);
+
+        Assert.Equal(id3, bytes[..id3.Length]);
+        Assert.Equal(0xFF, bytes[id3.Length]);
+        Assert.Contains("Info", System.Text.Encoding.ASCII.GetString(bytes, id3.Length, 200));
+    }
+
+    [Fact]
     public void A_lower_bitrate_makes_a_smaller_file()
     {
         var best = Encode(320, seconds: 1);
@@ -58,10 +70,10 @@ public sealed class LameMp3EncoderTests
     [InlineData("song", ExportFormat.Wav)]
     public void The_file_name_picks_the_format(string name, ExportFormat format) => Assert.Equal(format, ExportModule.FormatFor(name));
 
-    private byte[] Encode(int kbps, int seconds)
+    private byte[] Encode(int kbps, int seconds, AudioTags? tags = null)
     {
         using var stream = new MemoryStream();
-        using (var writer = _encoder.Create(new NonClosing(stream), Rate, kbps))
+        using (var writer = _encoder.Create(new NonClosing(stream), Rate, kbps, tags))
         {
             var pcm = new short[Rate * 2 / 10];
             for (var block = 0; block < seconds * 10; block++)

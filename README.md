@@ -128,7 +128,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 - libopenmpt for MOD, S3M, XM, IT, MPTM, 669, MTM, MED, OKT and about sixty more formats
 - AHX and HVL played by PatternHawk's own C# port of the HivelyTracker replayer, bit-exact with the original
 - Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the
-  library or playlist
+  library or playlist, tagged with title, artist and song message and with the logo as cover
 
 ### And also
 

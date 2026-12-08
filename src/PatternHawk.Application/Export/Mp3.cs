@@ -11,9 +11,12 @@ public interface IMp3Encoder
     /// <summary>The encoder's own version, for the About dialog and bug reports; null when it is missing.</summary>
     string? Version { get; }
 
-    /// <summary>A writer that encodes 16-bit stereo to constant-bitrate MP3. The stream must be seekable.</summary>
+    /// <summary>
+    /// A writer that encodes 16-bit stereo to constant-bitrate MP3, with <paramref name="tags"/> as ID3v2 in front.
+    /// The stream must be seekable.
+    /// </summary>
     /// <exception cref="InvalidOperationException">No encoder, or it refused the settings.</exception>
-    IAudioFileWriter Create(Stream stream, int sampleRate, int kilobitsPerSecond);
+    IAudioFileWriter Create(Stream stream, int sampleRate, int kilobitsPerSecond, AudioTags? tags = null);
 }
 
 public static class Mp3Bitrate

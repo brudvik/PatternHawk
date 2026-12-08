@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   loaded as a separate library: on Windows LAME 4.0 built from the official source by the new `build/fetch-lame.ps1`, on
   Linux and macOS taken from the system (`libmp3lame0`, `brew install lame`) and bundled in the release packages.
   Without it, export offers FLAC and WAV only. LAME is listed in About with its licence.
+- Exported files are tagged: title (the file name when the module has none), artist, the song message as comment
+  (or "ProTracker module, song.mod"), genre "Tracker" and the PatternHawk version, with the logo as cover art.
+  FLAC gets Vorbis comments and a PICTURE block, MP3 an ID3v2.3 tag (UTF-16, read by Windows, macOS and car
+  stereos) in front of LAME's Info frame, WAV a LIST/INFO chunk (WAV has no place for a picture). Checked with
+  mutagen and libsndfile; the MP3 still decodes to exactly the WAV's length.
 
 ### Changed
 

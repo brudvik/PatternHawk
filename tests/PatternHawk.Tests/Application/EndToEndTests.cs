@@ -202,6 +202,7 @@ public class EndToEndTests : IDisposable
         Assert.Equal(1.0, reports[^1]);
         Assert.True(a.Bytes < b.Bytes);
         Assert.Equal("fLaC", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(flac), 0, 4));
+        Assert.Contains("TITLE=First Song", System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(flac), 0, 400));
         Assert.False(File.Exists(flac + ".part"));
 
         var missing = await _mediator.Send(new ExportModule(Path.Combine(Music, "readme.txt"), wav, ExportFormat.Wav));
@@ -222,7 +223,9 @@ public class EndToEndTests : IDisposable
         Assert.InRange(a.Length.TotalSeconds, 7.6, 7.8);
         Assert.InRange(a.Bytes, 7.6 * 40_000, 7.8 * 40_000 + 4_000); // 320 kbit/s = 40 000 bytes a second
         Assert.True(b.Bytes < a.Bytes);
-        Assert.Equal(0xFF, File.ReadAllBytes(best)[0]);
+        var mp3 = File.ReadAllBytes(best);
+        Assert.Equal("ID3", System.Text.Encoding.ASCII.GetString(mp3, 0, 3)); // tagged with the module's title
+        Assert.True(mp3.AsSpan(0, 400).IndexOf(System.Text.Encoding.Unicode.GetBytes("First Song")) > 0);
         Assert.False(File.Exists(best + ".part"));
     }
 

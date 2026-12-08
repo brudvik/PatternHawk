@@ -747,6 +747,22 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     // ---------------- MP3 export ----------------
 
+    /// <summary>The logo, as the cover of exported files.</summary>
+    private static readonly Lazy<byte[]?> CoverArt = new(() =>
+    {
+        try
+        {
+            using var png = Avalonia.Platform.AssetLoader.Open(new Uri("avares://PatternHawk/Assets/patternhawk.png"));
+            using var copy = new MemoryStream();
+            png.CopyTo(copy);
+            return copy.ToArray();
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException)
+        {
+            return null;
+        }
+    });
+
     /// <summary>LAME was found, so exports can be MP3.</summary>
     public bool CanExportMp3 { get; }
 
@@ -946,7 +962,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         var name = string.Concat((title.Length > 0 ? title : Path.GetFileNameWithoutExtension(source)).Split(Path.GetInvalidFileNameChars())).Trim();
         if (await Dialogs.PickExportTargetAsync(name.Length > 0 ? name : "module", CanExportMp3) is not { } target) return;
         var progress = new Progress<double>(p => StatusMessage = _loc.Format("Status.Exporting", title, (int)(p * 100)));
-        var result = await _mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress, Mp3Kbps));
+        var result = await _mediator.Send(new ExportModule(source, target, ExportModule.FormatFor(target), progress, Mp3Kbps, CoverArt.Value));
         StatusMessage = result.Success
             ? _loc.Format("Status.Exported", Path.GetFileName(target), Format(result.Length))
             : _loc.Format("Status.ExportFailed", title, result.Error ?? "");

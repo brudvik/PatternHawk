@@ -16,10 +16,10 @@ public sealed unsafe class LameMp3Encoder : IMp3Encoder
 
     public string? Version => Library.Value?.Version;
 
-    public IAudioFileWriter Create(Stream stream, int sampleRate, int kilobitsPerSecond)
+    public IAudioFileWriter Create(Stream stream, int sampleRate, int kilobitsPerSecond, AudioTags? tags = null)
     {
         var lame = Library.Value ?? throw new InvalidOperationException("LAME (libmp3lame) was not found");
-        return new Writer(lame, stream, sampleRate, kilobitsPerSecond);
+        return new Writer(lame, stream, sampleRate, kilobitsPerSecond, tags);
     }
 
     private sealed class Writer : IAudioFileWriter
@@ -29,8 +29,9 @@ public sealed unsafe class LameMp3Encoder : IMp3Encoder
         private readonly Stream _stream;
         private readonly byte[] _out = new byte[Frames * 5 / 4 + 7200]; // LAME's own worst case for a buffer this size
         private nint _handle;
+        private long _audioStart;
 
-        public Writer(Lame lame, Stream stream, int sampleRate, int kbps)
+        public Writer(Lame lame, Stream stream, int sampleRate, int kbps, AudioTags? tags)
         {
             _lame = lame;
             _stream = stream;
@@ -45,6 +46,10 @@ public sealed unsafe class LameMp3Encoder : IMp3Encoder
                 Dispose();
                 throw new InvalidOperationException($"LAME refused {kbps} kbps at {sampleRate} Hz");
             }
+            // Our own ID3v2 tag goes first (LAME writes none, as none of its tag functions were called); the Info
+            // frame comes right after it.
+            if (tags is not null) _stream.Write(tags.ToId3v2($"LAME {lame.Version} {kbps} kbps CBR"));
+            _audioStart = _stream.CanSeek ? _stream.Position : 0;
         }
 
         public void Write(ReadOnlySpan<short> interleaved)
@@ -74,7 +79,7 @@ public sealed unsafe class LameMp3Encoder : IMp3Encoder
             fixed (byte* tag = _out) size = _lame.GetLameTagFrame(_handle, tag, (nuint)_out.Length);
             if (size > 0 && size <= (nuint)_out.Length && _stream.CanSeek)
             {
-                _stream.Position = 0;
+                _stream.Position = _audioStart;
                 _stream.Write(_out, 0, (int)size);
                 _stream.Seek(0, SeekOrigin.End);
             }
