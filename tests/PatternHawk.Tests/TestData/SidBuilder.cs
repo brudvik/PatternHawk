@@ -41,6 +41,75 @@ public static class SidBuilder
         return [.. header, 0x00, 0x10, .. code];
     }
 
+    /// <summary>
+    /// An RSID with the BASIC flag: the lines ("10 POKE54296,15") are tokenised as C64 BASIC V2 does and loaded at
+    /// $0801.
+    /// </summary>
+    public static byte[] BasicTune(int songs, params string[] lines)
+    {
+        var header = new byte[0x7C];
+        Encoding.ASCII.GetBytes("RSID").CopyTo(header, 0);
+        Big(header, 0x04, 2);
+        Big(header, 0x06, 0x7C);
+        Big(header, 0x0E, songs);
+        Big(header, 0x10, 1);
+        Encoding.Latin1.GetBytes("Basic Tune").CopyTo(header, 0x16);
+        header[0x77] = 0x10 | 0x04 | 0x02; // 6581, PAL, the BASIC flag
+        var program = new List<byte> { 0x01, 0x08 }; // load address $0801
+        var address = 0x0801;
+        foreach (var line in lines)
+        {
+            var space = line.IndexOf(' ');
+            var body = Crunch(line[(space + 1)..]);
+            address += 4 + body.Count + 1;
+            program.AddRange([(byte)address, (byte)(address >> 8)]);
+            var number = int.Parse(line[..space]);
+            program.AddRange([(byte)number, (byte)(number >> 8)]);
+            program.AddRange(body);
+            program.Add(0);
+        }
+        program.AddRange([0, 0]);
+        return [.. header, .. program];
+    }
+
+    private static readonly string[] Tokens =
+        ("END FOR NEXT DATA INPUT# INPUT DIM READ LET GOTO RUN IF RESTORE GOSUB RETURN REM STOP ON WAIT LOAD SAVE " +
+         "VERIFY DEF POKE PRINT# PRINT CONT LIST CLR CMD SYS OPEN CLOSE GET NEW TAB( TO FN SPC( THEN NOT STEP + - * / " +
+         "^ AND OR > = < SGN INT ABS USR FRE POS SQR RND LOG EXP COS SIN TAN ATN PEEK LEN STR$ VAL ASC CHR$ LEFT$ " +
+         "RIGHT$ MID$ GO").Split(' ');
+
+    /// <summary>Tokenises a line as C64 BASIC V2 does: keywords outside quotes, nothing after DATA or REM.</summary>
+    private static List<byte> Crunch(string text)
+    {
+        var result = new List<byte>();
+        bool quote = false, data = false, rem = false;
+        for (var i = 0; i < text.Length;)
+        {
+            var c = text[i];
+            if (quote || rem || (data && c != ':'))
+            {
+                if (c == '"') quote = !quote;
+                result.Add((byte)c);
+                i++;
+                continue;
+            }
+            if (c == '"') quote = true;
+            if (c == ':') data = false;
+            var token = Array.FindIndex(Tokens, t => string.CompareOrdinal(text, i, t, 0, t.Length) == 0);
+            if (token < 0 || c == ' ')
+            {
+                result.Add((byte)c);
+                i++;
+                continue;
+            }
+            result.Add((byte)(0x80 + token));
+            i += Tokens[token].Length;
+            data = Tokens[token] == "DATA";
+            rem = Tokens[token] == "REM";
+        }
+        return result;
+    }
+
     private static void Big(byte[] b, int at, int value)
     {
         b[at] = (byte)(value >> 8);

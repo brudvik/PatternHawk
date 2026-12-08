@@ -114,6 +114,7 @@
   <data name="Third.libvorbis" xml:space="preserve"><value>Vorbis decoding inside libopenmpt (Windows build)</value></data>
   <data name="Third.zlib" xml:space="preserve"><value>Compression inside libopenmpt (Windows build)</value></data>
   <data name="Third.HivelyTracker" xml:space="preserve"><value>AHX and HVL replayer, ported to C#</value></data>
+  <data name="Third.MicrosoftBASIC" xml:space="preserve"><value>Runs the BASIC part of C64 SID tunes that have one; built for PatternHawk's C64 from Microsoft's source, no Commodore ROM</value></data>
   <data name="Third.cRSID" xml:space="preserve"><value>SID chip emulation for C64 music, ported to C# and adapted by PatternHawk (new mixer, cycle-exact C64)</value></data>
   <data name="Third.SDL3" xml:space="preserve"><value>Sound output</value></data>
   <data name="Third.SDL3-CS" xml:space="preserve"><value>Ships the SDL3 library</value></data>

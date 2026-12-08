@@ -1,6 +1,8 @@
 // Part of PatternHawk's SID player. Copyright (c) 2026 Kjell Arne Brudvik (PatternHawk), MIT licence.
 // Written for PatternHawk. The idea of standing in for the Commodore ROMs with a few small routines comes from
 // cRSID 1.4 by Hermit (Mihaly Horvath); the routines and the machine around them are PatternHawk's own.
+// For tunes written in BASIC the BASIC ROM area holds Microsoft's 6502 BASIC 1.1 (MIT licence, Copyright (c)
+// Microsoft Corporation), which PatternHawk built for this memory map: see tools/msbasic.
 
 namespace PatternHawk.Decoding.Sid;
 
@@ -8,7 +10,9 @@ namespace PatternHawk.Decoding.Sid;
 /// A C64 for playing SID files: 64 KB RAM, the 6510's port at $00/$01 choosing what is banked in, the VIC-II, two
 /// CIAs and one to four SIDs, clocked cycle by cycle from the CPU's bus accesses. There are no real ROMs (they are
 /// Commodore's): the ROM areas hold a few small routines that do what SID tunes expect of the KERNAL (the IRQ and
-/// NMI entry, the default handlers ending in $EA31/$EA81), and RTS everywhere else.
+/// NMI entry, the default handlers ending in $EA31/$EA81), and RTS everywhere else. For tunes with the BASIC flag
+/// <see cref="InstallBasic"/> puts Microsoft's BASIC in, with the few KERNAL calls it makes (CHRIN, CHROUT, GETIN,
+/// STOP) answered by small routines of PatternHawk's: no keyboard, no screen, only what the program needs to run.
 /// </summary>
 internal sealed class C64Machine : ICpuBus
 {
@@ -52,6 +56,31 @@ internal sealed class C64Machine : ICpuBus
 
     public byte[] Ram => _ram;
 
+    /// <summary>Microsoft BASIC is in the ROM areas (see <see cref="InstallBasic"/>).</summary>
+    public bool HasBasic { get; private set; }
+
+    /// <summary>
+    /// BASIC called CHRIN since this was last cleared: its program has ended (BASIC waits for a command at READY)
+    /// or asks for INPUT.
+    /// </summary>
+    public bool BasicWantsInput { get; set; }
+
+    /// <summary>
+    /// What BASIC printed (up to 4 KB), for tests and diagnostics: nothing shows it, but an error message ends up
+    /// here.
+    /// </summary>
+    public System.Text.StringBuilder BasicOutput { get; } = new();
+
+    private const ushort ChrinVector = 0xFFCF, ChroutVector = 0xFFD2;
+
+    private static string PetsciiText(byte c) => c switch
+    {
+        13 => "\n",
+        >= 32 and < 96 => ((char)c).ToString(),
+        >= 193 and <= 218 => ((char)(c - 128)).ToString(),
+        _ => "",
+    };
+
     /// <summary>Called on every I/O write with the address and value (for tests and tracing).</summary>
     public Action<int, byte>? IoWritten { get; set; }
 
@@ -61,6 +90,11 @@ internal sealed class C64Machine : ICpuBus
     {
         Tick();
         while (Vic.StealsBus) Tick(); // a bad line: the CPU waits at its read
+        if (HasBasic)
+        {
+            if (address == ChrinVector) BasicWantsInput = true;
+            else if (address == ChroutVector && BasicOutput.Length < 4096) BasicOutput.Append(PetsciiText(Cpu.A));
+        }
         return Peek(address);
     }
 
@@ -216,6 +250,27 @@ internal sealed class C64Machine : ICpuBus
         Cpu.Reset(0xFCE2);
     }
 
+    /// <summary>
+    /// Puts Microsoft's 6502 BASIC 1.1 (MIT licence; built for this memory map by tools/msbasic) into the BASIC ROM
+    /// area and its remainder at $E000, as the C64's own BASIC is split. Only for tunes with the BASIC flag: other
+    /// tunes keep RTS there, since Microsoft's routines are not at the addresses of Commodore's.
+    /// </summary>
+    public void InstallBasic()
+    {
+        Resource("basic-c64.bin").CopyTo(_rom, 0xA000);
+        Resource("basic-c64-e000.bin").CopyTo(_rom, 0xE000);
+        HasBasic = true;
+    }
+
+    private static byte[] Resource(string name)
+    {
+        using var stream = typeof(C64Machine).Assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"The embedded {name} is missing.");
+        var data = new byte[stream.Length];
+        stream.ReadExactly(data);
+        return data;
+    }
+
     private void SetVector(int at, int target)
     {
         _ram[at] = (byte)target;
@@ -229,8 +284,9 @@ internal sealed class C64Machine : ICpuBus
 
         // IRQ/BRK entry: save the registers, then through ($0316) for BRK or ($0314) for IRQ.
         Put(0xFF48, 0x48, 0x8A, 0x48, 0x98, 0x48, 0xBA, 0xBD, 0x04, 0x01, 0x29, 0x10, 0xF0, 0x03, 0x6C, 0x16, 0x03, 0x6C, 0x14, 0x03);
-        // Default IRQ handler: acknowledge CIA 1, restore the registers, return.
-        Put(0xEA31, 0x4C, 0x7E, 0xEA); // JMP $EA7E
+        // Default IRQ handler: count the jiffy clock at $A0-$A2 (high to low, as the KERNAL's UDTIM; TI in BASIC
+        // and some tunes read it), acknowledge CIA 1, restore the registers, return.
+        Put(0xEA31, 0xE6, 0xA2, 0xD0, 0x06, 0xE6, 0xA1, 0xD0, 0x02, 0xE6, 0xA0, 0x4C, 0x7E, 0xEA); // INC $A2/$A1/$A0, JMP $EA7E
         Put(0xEA7E, 0xAD, 0x0D, 0xDC); // LDA $DC0D
         Put(0xEA81, 0x68, 0xA8, 0x68, 0xAA, 0x68, 0x40); // PLA TAY PLA TAX PLA RTI
         Put(0xFE66, 0x4C, 0x81, 0xEA); // BRK: just return
@@ -239,6 +295,20 @@ internal sealed class C64Machine : ICpuBus
         Put(0xFE47, 0x48, 0x8A, 0x48, 0x98, 0x48, 0xAD, 0x0D, 0xDD, 0x4C, 0xBC, 0xFE); // PHA TXA PHA TYA PHA, LDA $DD0D, JMP $FEBC
         Put(0xFEBC, 0x68, 0xA8, 0x68, 0xAA, 0x68, 0x40);
         Put(0xFCE2, 0x4C, 0xE2, 0xFC); // reset: idle
+
+        // The KERNAL calls BASIC uses that must return something (the rest of the jump table is RTS): CHRIN gives an
+        // empty line, GETIN no key, STOP "not pressed" (Z=0), CHROUT keeps the cursor column in $D3 for POS and TAB.
+        Put(0xF000, 0xA9, 0x0D, 0x18, 0x60); // CHRIN: LDA #13, CLC, RTS
+        Put(0xF004, 0xA9, 0x00, 0x18, 0x60); // GETIN: LDA #0, CLC, RTS
+        Put(0xF008, 0xA9, 0xFF, 0x60); // STOP: LDA #$FF (Z=0), RTS
+        Put(0xF00C, 0xC9, 0x0D, 0xD0, 0x07, 0x48, 0xA9, 0x00, 0x85, 0xD3, 0x68, 0x60, 0xE6, 0xD3, 0x18, 0x60); // CHROUT
+        // RESTOR: the KERNAL's default IRQ, BRK and NMI vectors again (BASIC tunes call it to stop their player).
+        Put(0xFD15, 0xA9, 0x31, 0x8D, 0x14, 0x03, 0xA9, 0xEA, 0x8D, 0x15, 0x03, 0xA9, 0x66, 0x8D, 0x16, 0x03,
+            0xA9, 0xFE, 0x8D, 0x17, 0x03, 0x8D, 0x19, 0x03, 0xA9, 0x47, 0x8D, 0x18, 0x03, 0x60);
+        Put(0xFFCF, 0x4C, 0x00, 0xF0);
+        Put(0xFFD2, 0x4C, 0x0C, 0xF0);
+        Put(0xFFE1, 0x4C, 0x08, 0xF0);
+        Put(0xFFE4, 0x4C, 0x04, 0xF0);
         Put(0xFFFA, 0x43, 0xFE, 0xE2, 0xFC, 0x48, 0xFF); // NMI, reset and IRQ vectors
     }
 }

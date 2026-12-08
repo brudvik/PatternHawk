@@ -6,7 +6,10 @@ namespace PatternHawk.Decoding.Sid;
 /// <summary>
 /// Plays one song of a SID file on <see cref="C64Machine"/>. A PSID gets a small driver that calls init, then calls
 /// play from a raster or CIA timer interrupt as the header asks; an RSID starts at init on a freshly reset machine
-/// and runs itself, as on a real C64. Output is stereo: with several SIDs, each goes to the side the file gives it.
+/// and runs itself, as on a real C64. An RSID with the BASIC flag has its BASIC program run: PatternHawk's addition,
+/// since sidplayfp and other players need Commodore's BASIC ROM for that. It runs on Microsoft's 6502 BASIC 1.1,
+/// started from cold as on a switched-on C64 and then told to RUN the program (see tools/msbasic). Output is stereo:
+/// with several SIDs, each goes to the side the file gives it.
 /// </summary>
 internal sealed class SidPlayer
 {
@@ -34,6 +37,7 @@ internal sealed class SidPlayer
         _chips = tune.Chips.Select(c => new SidChip(c.Model, sampleRate, clock, attenuation)).ToArray();
         _channels = tune.Chips.Count == 1 ? [SidChannel.Both] : tune.Chips.Select(c => c.Channel).ToArray();
         _machine = new C64Machine(ntsc, tune.Chips.Select((c, i) => (c.Address, _chips[i])).ToList());
+        if (tune.IsRsid && tune.NeedsBasic) _machine.InstallBasic();
         _cyclesPerSample = clock / sampleRate;
         _dcPole = (float)Math.Exp(-2 * Math.PI * 16 / sampleRate);
     }
@@ -45,6 +49,22 @@ internal sealed class SidPlayer
     public int SampleRate => _sampleRate;
 
     public int Voices => _chips.Length * 3;
+
+    /// <summary>
+    /// A BASIC tune is over: its program has ended (BASIC asked for a line at READY, or for INPUT, which ends it
+    /// here) and left the KERNAL's own interrupt handlers in place. Many programs install a player in the IRQ (or NMI)
+    /// and then end, or even stop with an error, as some in HVSC do: on a C64 the music plays on at READY, so it does
+    /// here.
+    /// </summary>
+    public bool ProgramEnded
+    {
+        get
+        {
+            if (!_machine.HasBasic || !_machine.BasicWantsInput) return false;
+            var ram = _machine.Ram;
+            return (ram[0x0314] | ram[0x0315] << 8) == 0xEA31 && (ram[0x0318] | ram[0x0319] << 8) == 0xFE47;
+        }
+    }
 
     /// <summary>Time since the song started.</summary>
     public TimeSpan Elapsed => TimeSpan.FromSeconds((_machine.Cycle - _startCycle) / _machine.Clock);
@@ -62,8 +82,10 @@ internal sealed class SidPlayer
         Song = song;
         _machine.Reset();
         var ram = _machine.Ram;
+        if (_machine.HasBasic) ColdStartBasic(); // before loading: BASIC's start-up writes over its memory
         _tune.Program.AsSpan(0, Math.Min(_tune.Program.Length, 0x10000 - _tune.LoadAddress)).CopyTo(ram.AsSpan(_tune.LoadAddress));
-        if (_tune.IsRsid) StartRsid(song);
+        if (_machine.HasBasic) RunBasic(song);
+        else if (_tune.IsRsid) StartRsid(song);
         else StartPsid(song);
         _startCycle = _machine.Cycle;
         _cycleTarget = _machine.Cycle;
@@ -137,6 +159,54 @@ internal sealed class SidPlayer
         cpu.A = (byte)song;
         cpu.P &= unchecked((byte)~0x04); // CLI
         cpu.PC = _tune.InitAddress;
+    }
+
+    // ---------------- BASIC tunes ----------------
+
+    // Addresses in the BASIC build (tools/msbasic/entry.json; a test checks them); zero page from $14 up is as in
+    // C64 BASIC V2.
+    internal const ushort BasicInit = 0xE13E, BasicRun = 0xE24B;
+    private const int VarTab = 0x2D, FreTop = 0x33, MemSiz = 0x37, SongNumber = 0x030C;
+
+    /// <summary>
+    /// Starts BASIC from cold, as when a C64 is switched on, and runs it until it waits for its first command at
+    /// READY (a second or so of machine time, not counted as song time).
+    /// </summary>
+    private void ColdStartBasic()
+    {
+        var cpu = _machine.Cpu;
+        cpu.PC = BasicInit;
+        for (var i = 0; i < 5_000_000 && !_machine.BasicWantsInput; i++) cpu.Step();
+        if (!_machine.BasicWantsInput) throw new InvalidOperationException("BASIC did not start.");
+        // Microsoft's start-up tests memory by writing to it and leaves a pattern behind; Commodore's restores what
+        // was there. Clear BASIC's memory, as after power-on: some files in HVSC lack the two zero bytes that end a
+        // program, and relinking it then runs on through the pattern.
+        Array.Clear(_machine.Ram, 0x0800, 0xA000 - 0x0800);
+        // The SID chips queued that second of silence while catching up; the song starts after it.
+        foreach (var chip in _chips) chip.Reset();
+    }
+
+    /// <summary>
+    /// Runs the BASIC program as the SID file format asks for tunes with the BASIC flag: the song number (0 for the
+    /// first) in $030C, then RUN. Memory ends at $A000 as on a C64; the program's end is where the file's data ends.
+    /// </summary>
+    private void RunBasic(int song)
+    {
+        var ram = _machine.Ram;
+        void Word(int at, int value)
+        {
+            ram[at] = (byte)value;
+            ram[at + 1] = (byte)(value >> 8);
+        }
+        Word(MemSiz, 0xA000);
+        Word(FreTop, 0xA000);
+        Word(VarTab, Math.Min(_tune.EndAddress, 0x9FFF));
+        ram[SongNumber] = (byte)song;
+        _machine.BasicWantsInput = false;
+        _machine.BasicOutput.Clear();
+        var cpu = _machine.Cpu;
+        cpu.P &= unchecked((byte)~0x0C); // interrupts on (the KERNAL's 60 Hz interrupt runs under BASIC), decimal off
+        cpu.PC = BasicRun;
     }
 
     // ---------------- PSID ----------------

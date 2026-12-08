@@ -16,6 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   chip is ported from cRSID by Hermit, with a new mixer that makes $D418 sample playback and 8580 tunes sound as
   they should. Compared with sidplayfp on 45 hard tunes from HVSC (sample players, raster tricks, tunes that
   run code inside the CIA's timer registers), all that sidplayfp can play play the same notes.
+- SID tunes written in BASIC (RSID with the BASIC flag; 589 of them in HVSC) play too, which sidplayfp cannot do
+  without Commodore's BASIC ROM. PatternHawk runs them on Microsoft's open-source 6502 BASIC 1.1, built for the
+  C64's memory map by PatternHawk's own assembler and configuration in tools/msbasic, with no Commodore ROM:
+  its tokens and page zero are those of C64 BASIC V2, SYS works as on a C64 (including SYS 42926, which HVSC's
+  tunes with several songs use to read the song number), and TI counts the KERNAL's jiffies. A song ends when its
+  program does, unless the program left a player in the interrupt, which plays on at READY as on a C64. All 40
+  tunes of a random sample play, and those that end by themselves end within a few per cent of HVSC's lengths.
 - Song lengths for SID tunes come from HVSC's Songlengths.md5 when it lies next to the tunes (as in an unpacked
   HVSC) or in PatternHawk's data folder; other tunes play three minutes and fade.
 - Open files offers every format PatternHawk plays, game music and SID included, and the hint in an empty player

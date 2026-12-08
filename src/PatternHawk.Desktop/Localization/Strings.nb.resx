@@ -114,6 +114,7 @@
   <data name="Third.libvorbis" xml:space="preserve"><value>Vorbis-dekoding i libopenmpt (Windows-utgaven)</value></data>
   <data name="Third.zlib" xml:space="preserve"><value>Komprimering i libopenmpt (Windows-utgaven)</value></data>
   <data name="Third.HivelyTracker" xml:space="preserve"><value>Avspiller for AHX og HVL, portert til C#</value></data>
+  <data name="Third.MicrosoftBASIC" xml:space="preserve"><value>Kjører BASIC-delen av C64-SID-låter som har en; bygd for PatternHawks C64 fra Microsofts kildekode, uten Commodore-ROM</value></data>
   <data name="Third.cRSID" xml:space="preserve"><value>SID-brikke for C64-musikk, portert til C# og tilpasset av PatternHawk (ny mikser, syklusnøyaktig C64)</value></data>
   <data name="Third.SDL3" xml:space="preserve"><value>Lydutgang</value></data>
   <data name="Third.SDL3-CS" xml:space="preserve"><value>Leverer SDL3-biblioteket</value></data>

@@ -59,6 +59,7 @@ public sealed partial class AboutViewModel : ObservableObject
         new("libopenmpt", "BSD-3-Clause", "https://lib.openmpt.org/libopenmpt/", "libopenmpt"),
         new("HivelyTracker replayer", "BSD-3-Clause", "https://github.com/pete-gordon/hivelytracker", "HivelyTracker"),
         new("cRSID by Hermit (SID chip)", "cRSID licence: credit the author", "https://csdb.dk/release/?id=248030", "cRSID"),
+        new("Microsoft BASIC for 6502 (C64 BASIC tunes)", "MIT", "https://github.com/microsoft/BASIC-M6502", "MicrosoftBASIC"),
         new("SDL 3", "Zlib", "https://libsdl.org", "SDL3"),
         new("SDL3-CS", "MIT", "https://github.com/ppy/SDL3-CS", "SDL3-CS"),
         new("Avalonia UI", "MIT", "https://avaloniaui.net", "Avalonia"),

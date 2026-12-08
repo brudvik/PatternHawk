@@ -1,0 +1,116 @@
+using System.Text.Json;
+using PatternHawk.Decoding.Sid;
+using PatternHawk.Tests.TestData;
+
+namespace PatternHawk.Tests.Sid;
+
+/// <summary>RSID tunes with the BASIC flag, run by Microsoft's 6502 BASIC (tools/msbasic).</summary>
+public class SidBasicTests
+{
+    private const int Rate = 44100;
+
+    private static SidPlayer Start(byte[] file, int song = 0)
+    {
+        var player = new SidPlayer(SidTune.Parse(file), Rate);
+        player.Start(song);
+        return player;
+    }
+
+    /// <summary>Runs until the program is over or the time is up.</summary>
+    private static void RunFor(SidPlayer player, double seconds)
+    {
+        var buffer = new float[Rate / 100 * 2];
+        for (var i = 0; i < seconds * 100 && !player.ProgramEnded; i++) player.Render(buffer, Rate / 100);
+    }
+
+    private static readonly string[] Note =
+    [
+        "10 POKE54296,15:POKE54277,0:POKE54278,240",
+        "20 POKE54273,PEEK(780)*8+16:POKE54276,33",
+    ];
+
+    [Fact]
+    public void A_basic_program_plays_and_the_song_ends_with_it()
+    {
+        using var decoder = SidDecoder.Open(SidBuilder.BasicTune(1, [.. Note, "30 FORI=1TO300:NEXT:POKE54276,32"]), "basic.sid");
+        var buffer = new float[Rate / 4 * 2];
+        var first = decoder.Render(buffer, Rate);
+        var rms = Math.Sqrt(buffer.Take(first * 2).Average(x => (double)x * x));
+        Assert.True(rms > 0.02, $"rms {rms} frames {first}");
+        var total = first;
+        for (var n = first; n > 0 && total < Rate * 20; total += n) n = decoder.Render(buffer, Rate);
+        Assert.True(total < Rate * 5, $"played {total / (double)Rate:F1} s");
+    }
+
+    [Fact]
+    public void The_song_number_is_in_780_and_sys_42926_keeps_it_there()
+    {
+        // HVSC's BASIC tunes with several songs start like this: SYS 42926 is NEWSTT in Commodore's BASIC.
+        var file = SidBuilder.BasicTune(3, "10 SYS42926:POKE2000,PEEK(780)+1:POKE2001,PEEK(780)", "20 END");
+        for (var song = 0; song < 3; song++)
+        {
+            var player = Start(file, song);
+            RunFor(player, 2);
+            Assert.True(player.ProgramEnded);
+            Assert.Equal(song + 1, player.Machine.Ram[2000]);
+            Assert.Equal(song, player.Machine.Ram[2001]);
+            Assert.DoesNotContain("?", player.Machine.BasicOutput.ToString());
+        }
+    }
+
+    [Fact]
+    public void Ti_counts_sixty_jiffies_a_second()
+    {
+        var player = Start(SidBuilder.BasicTune(1, "10 T=TI", "20 IFTI<T+60THEN20"));
+        RunFor(player, 5);
+        Assert.True(player.ProgramEnded);
+        Assert.InRange(player.Elapsed.TotalSeconds, 0.98, 1.05);
+    }
+
+    [Fact]
+    public void A_program_that_leaves_a_player_in_the_interrupt_plays_on_after_it_ends()
+    {
+        // INC $2000, JMP $EA31 as the IRQ handler, then END: on a C64 the music goes on at READY.
+        var player = Start(SidBuilder.BasicTune(1,
+            "10 FORI=0TO5:READA:POKE49152+I,A:NEXT",
+            "20 POKE8192,0:POKE56333,127:POKE788,0:POKE789,192:POKE56333,129:END",
+            "30 DATA238,0,32,76,49,234"));
+        RunFor(player, 1);
+        Assert.False(player.ProgramEnded);
+        Assert.True(player.Machine.BasicWantsInput, player.Machine.BasicOutput.ToString() + " t=" + player.Elapsed);
+        var calls = player.Machine.Ram[0x2000];
+        Assert.True(calls is >= 50 and <= 62, $"{calls} calls"); // 60 Hz, less the time the program took
+    }
+
+    [Fact]
+    public void A_program_without_its_end_marker_still_runs()
+    {
+        // Some files in HVSC end right after the last line, without the two zero bytes that end a program.
+        var file = SidBuilder.BasicTune(1, "10 POKE2000,42", "20 END");
+        var player = Start(file[..^2]);
+        RunFor(player, 1);
+        Assert.True(player.ProgramEnded);
+        Assert.Equal(42, player.Machine.Ram[2000]);
+    }
+
+    [Fact]
+    public void Basic_errors_are_reported_in_its_output()
+    {
+        var player = Start(SidBuilder.BasicTune(1, "10 GOTO 99"));
+        RunFor(player, 1);
+        Assert.True(player.ProgramEnded);
+        Assert.Contains("UNDEF'D STATEMENT", player.Machine.BasicOutput.ToString());
+    }
+
+    [Fact]
+    public void The_entry_points_match_the_basic_build()
+    {
+        var dir = AppContext.BaseDirectory;
+        while (dir is not null && !File.Exists(Path.Combine(dir, "tools", "msbasic", "entry.json"))) dir = Path.GetDirectoryName(dir);
+        Assert.NotNull(dir);
+        using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "tools", "msbasic", "entry.json")));
+        int Address(string name) => Convert.ToInt32(json.RootElement.GetProperty("entry").GetProperty(name).GetProperty("address").GetString()![1..], 16);
+        Assert.Equal(SidPlayer.BasicInit, Address("INIT"));
+        Assert.Equal(SidPlayer.BasicRun, Address("C64RUN"));
+    }
+}

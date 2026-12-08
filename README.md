@@ -180,7 +180,9 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
   every track of a multi-track file is a subsong
 - Commodore 64 SID tunes (PSID and RSID, up to four SIDs in stereo) on PatternHawk's own cycle-exact C64, with the
   SID chip ported from Hermit's cRSID and adapted (a new mixer for $D418 digis and the 8580); song lengths from
-  HVSC's Songlengths.md5 when it is found next to the tunes or in the app's data folder
+  HVSC's Songlengths.md5 when it is found next to the tunes or in the app's data folder. Tunes written in BASIC
+  (RSID with the BASIC flag, 589 in HVSC) run on Microsoft's open-source 6502 BASIC, built for the C64 without any
+  Commodore ROM, where sidplayfp needs Commodore's BASIC ROM
 - Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the
   library or playlist, tagged with title, artist and song message and with the logo as cover; or a whole playlist,
   library view or folder at once, optionally with every track of a game music file as its own file
@@ -249,6 +251,7 @@ PatternHawk's own C# code, the game music by libgme.
 | Format | Extensions | Played by |
 |---|---|---|
 | SID tunes (PSID and RSID, 1 to 4 SIDs) | sid | PatternHawk (own C64; SID chip from cRSID by Hermit, adapted) |
+| SID tunes written in BASIC (RSID with the BASIC flag) | sid | PatternHawk, on Microsoft's 6502 BASIC (tools/msbasic) |
 
 ### Atari ST and Falcon
 
@@ -333,6 +336,8 @@ src/
                                 (Modland, The Mod Archive), FLAC/WAV writers and the LAME MP3 encoder
   PatternHawk.Desktop           Avalonia 12 UI (MVVM), Velopack bootstrap
 tests/PatternHawk.Tests         xunit: decoders, engine, repository, domain, end-to-end through the mediator
+tools/msbasic                   Microsoft's 6502 BASIC 1.1 built for the C64 (assembler, configuration, tests),
+                                embedded in the SID player for tunes written in BASIC
 ```
 
 User actions are commands and queries sent through the mediator. Realtime data (position, levels,
@@ -436,6 +441,7 @@ PatternHawk is © 2026 Kjell Arne Brudvik (kjell.arne@brudvik.org), released und
 The third-party licence texts are in `src/PatternHawk.Desktop/Licenses`. They are shown in the app's About
 dialog and shipped in the `licenses` folder next to the program: libopenmpt (BSD-3-Clause, with mpg123 LGPL-2.1,
 libogg, libvorbis and zlib in the Windows build), HivelyTracker replayer (BSD-3-Clause, Pete Gordon),
-cRSID by Hermit (its licence asks to credit him; PatternHawk's port and changes are MIT),
+cRSID by Hermit (its licence asks to credit him; PatternHawk's port and changes are MIT), Microsoft's 6502 BASIC
+1.1 (MIT; built for the C64 by PatternHawk's tools/msbasic),
 SDL 3 (zlib), SDL3-CS, Avalonia, SkiaSharp, HarfBuzzSharp, .NET Community Toolkit, Mediator, Microsoft.Data.Sqlite,
 Velopack and .NET (MIT), SQLitePCLRaw (Apache-2.0), SQLite (public domain) and the Inter typeface (OFL-1.1).

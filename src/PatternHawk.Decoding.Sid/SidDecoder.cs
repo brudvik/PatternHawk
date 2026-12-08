@@ -23,6 +23,7 @@ public sealed class SidDecoder : IModuleDecoder
     private SidPlayer _player;
     private bool _loop;
     private bool _disposed;
+    private bool _ended; // a BASIC tune's program ended
 
     private SidDecoder(SidTune tune, TimeSpan[]? lengths)
     {
@@ -71,6 +72,7 @@ public sealed class SidDecoder : IModuleDecoder
         var frames = interleavedStereo.Length / 2;
         var elapsed = _player.Elapsed;
         var (length, known) = Length;
+        if (_ended && !_loop) return 0;
         if (!_loop)
         {
             var left = (long)((length - elapsed).TotalSeconds * sampleRate);
@@ -78,6 +80,8 @@ public sealed class SidDecoder : IModuleDecoder
             frames = (int)Math.Min(frames, left);
         }
         _player.Render(interleavedStereo, frames);
+        // A BASIC program that has ended leaves the SID as it was: the song is over when the program is.
+        if (!_loop && _player.ProgramEnded) _ended = true;
         if (!_loop)
         {
             var fade = known ? KnownFade : DefaultFade;
@@ -104,6 +108,7 @@ public sealed class SidDecoder : IModuleDecoder
         if (position < TimeSpan.Zero) position = TimeSpan.Zero;
         if (position < _player.Elapsed) _player.Start(_player.Song);
         _player.SkipTo(position);
+        _ended = _player.ProgramEnded;
     }
 
     public void SeekOrder(int order)
@@ -115,6 +120,7 @@ public sealed class SidDecoder : IModuleDecoder
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (subsong < 0 || subsong >= _tune.Songs) return;
         _player.Start(subsong);
+        _ended = false;
         Info = MakeInfo(subsong);
     }
 

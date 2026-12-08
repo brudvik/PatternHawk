@@ -8,6 +8,13 @@
     <InternalsVisibleTo Include="PatternHawk.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Microsoft 6502 BASIC 1.1 (MIT), built for a C64 memory map by tools/msbasic/build.py: runs SID tunes with
+         the BASIC flag. -->
+    <EmbeddedResource Include="../../tools/msbasic/basic-c64.bin" LogicalName="basic-c64.bin" />
+    <EmbeddedResource Include="../../tools/msbasic/basic-c64-e000.bin" LogicalName="basic-c64-e000.bin" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
