@@ -374,4 +374,6 @@
   <data name="Sound.Done" xml:space="preserve"><value>Done</value></data>
   <data name="Sound.AmigaLowPass" xml:space="preserve"><value>Amiga 500 output filter</value></data>
   <data name="Sound.AmigaLowPassHint" xml:space="preserve"><value>The A500's fixed low-pass at 4.4 kHz, which softened every Amiga's sound. Not the LED filter: that is the Amiga filter in the player.</value></data>
+  <data name="Batch.AllSubsongs" xml:space="preserve"><value>Every track as its own file</value></data>
+  <data name="Batch.AllSubsongsHint" xml:space="preserve"><value>Game music files with several tracks (NSF, GBS, KSS ...) and modules with several songs become one file per track: "name #01", "name #02" ... Otherwise only the first is exported.</value></data>
 </root>

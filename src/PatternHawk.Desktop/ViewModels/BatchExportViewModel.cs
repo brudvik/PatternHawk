@@ -62,6 +62,9 @@ public sealed partial class BatchExportViewModel : ObservableObject
 
     public bool IsIdle => !IsRunning;
 
+    /// <summary>Every song of a module (every track of a game music file) as a file of its own.</summary>
+    [ObservableProperty] private bool _allSubsongs;
+
     [ObservableProperty] private double _progress;
 
     [ObservableProperty] private string _status;
@@ -100,7 +103,7 @@ public sealed partial class BatchExportViewModel : ObservableObject
         try
         {
             var result = await _mediator.Send(
-                new ExportModules(_sources, TargetFolder, Format, _mp3Kbps, _cover, progress), cts.Token);
+                new ExportModules(_sources, TargetFolder, Format, _mp3Kbps, _cover, progress, AllSubsongs), cts.Token);
             var size = StatisticsViewModel.Size(result.Bytes, CultureInfo.CurrentUICulture);
             Status = result.Cancelled ? _loc.Format("Batch.Cancelled", result.Exported, size)
                 : result.Failed.Count > 0 ? _loc.Format("Batch.DoneFailed", result.Exported, size, result.Failed.Count)

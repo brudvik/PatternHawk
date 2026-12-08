@@ -31,6 +31,13 @@
       <TextBlock Text="{Binding Mp3Note}" FontSize="12" Foreground="{StaticResource MutedBrush}" IsVisible="{Binding IsMp3}" />
     </StackPanel>
 
+    <CheckBox IsChecked="{Binding AllSubsongs}" IsEnabled="{Binding IsIdle}">
+      <StackPanel>
+        <TextBlock Text="{l:Tr Batch.AllSubsongs}" />
+        <TextBlock Text="{l:Tr Batch.AllSubsongsHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </CheckBox>
+
     <StackPanel Spacing="6">
       <TextBlock Classes="label" Text="{l:Tr Batch.Folder}" />
       <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">

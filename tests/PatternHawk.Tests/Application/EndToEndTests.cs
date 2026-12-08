@@ -423,6 +423,36 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task Batch_export_can_make_a_file_of_every_track_of_a_game_music_file()
+    {
+        var gme = new ServiceCollection();
+        gme.AddPatternHawkApplication();
+        gme.AddPatternHawkInfrastructure(new AppPaths(Path.Combine(_dir, "gme-data")));
+        gme.AddSingleton<IModuleDecoderFactory, OpenMptDecoderFactory>();
+        gme.AddSingleton<IModuleDecoderFactory, PatternHawk.Decoding.Gme.GmeDecoderFactory>();
+        gme.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(new NullAudioSink()));
+        await using var sp = gme.BuildServiceProvider();
+        var mediator = sp.GetRequiredService<IMediator>();
+        Assert.True(PatternHawk.Decoding.Gme.GmeDecoderFactory.IsAvailable, "libgme was not found");
+
+        var nsf = Path.Combine(_dir, "music", "tones.nsf");
+        File.WriteAllBytes(nsf, NsfBuilder.Tones(3));
+        await mediator.Send(new ApplyRenderOptions(new RenderOptions(MaxLength: TimeSpan.FromSeconds(3))));
+
+        var every = Path.Combine(_dir, "every");
+        var result = await mediator.Send(new ExportModules([nsf, Path.Combine(Music, "first.mod")], every, ExportFormat.Wav, AllSubsongs: true));
+        Assert.Equal(4, result.Exported);
+        Assert.Empty(result.Failed);
+        Assert.Equal(["first.wav", "tones #01.wav", "tones #02.wav", "tones #03.wav"],
+            Directory.GetFiles(every).Select(Path.GetFileName).Order());
+        Assert.Contains("Test Game #2", System.Text.Encoding.ASCII.GetString(File.ReadAllBytes(Path.Combine(every, "tones #02.wav"))));
+
+        var first = Path.Combine(_dir, "first-only");
+        Assert.Equal(1, (await mediator.Send(new ExportModules([nsf], first, ExportFormat.Wav))).Exported);
+        Assert.Equal(["tones.wav"], Directory.GetFiles(first).Select(Path.GetFileName));
+    }
+
+    [Fact]
     public void Target_names_are_unique_and_safe()
     {
         var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("o", "a.mp3") };

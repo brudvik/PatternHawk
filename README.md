@@ -138,7 +138,7 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
   every track of a multi-track file is a subsong
 - Export a module to FLAC (lossless, PatternHawk's own encoder), MP3 (LAME, 192–320 kbps, gapless) or WAV from the
   library or playlist, tagged with title, artist and song message and with the logo as cover; or a whole playlist,
-  library view or folder at once
+  library view or folder at once, optionally with every track of a game music file as its own file
 
 ### And also
 

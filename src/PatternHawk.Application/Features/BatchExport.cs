@@ -1,4 +1,5 @@
 using Mediator;
+using PatternHawk.Application.Services;
 
 namespace PatternHawk.Application.Features;
 
@@ -11,10 +12,12 @@ public sealed record BatchExportResult(int Exported, IReadOnlyList<BatchExportFa
 /// <summary>
 /// Exports many modules into one folder, a few at a time (one per two processor cores, at most four). Each file is
 /// named after its module file; a name already taken in the folder gets " (2)", " (3)" ... so nothing is overwritten.
+/// With <paramref name="AllSubsongs"/>, a module with several songs (a game music file with several tracks) becomes
+/// one file per song, "name #01", "name #02" ...; otherwise only its first song is exported.
 /// </summary>
 public sealed record ExportModules(
     IReadOnlyList<string> Sources, string TargetFolder, ExportFormat Format, int Mp3Kbps = Export.Mp3Bitrate.Default,
-    byte[]? CoverPng = null, IProgress<BatchExportProgress>? Progress = null)
+    byte[]? CoverPng = null, IProgress<BatchExportProgress>? Progress = null, bool AllSubsongs = false)
     : ICommand<BatchExportResult>
 {
     public static string Extension(ExportFormat format) => format switch
@@ -25,15 +28,21 @@ public sealed record ExportModules(
     };
 
     /// <summary>A target path for each source, none of them existing yet nor the same as another.</summary>
-    public static IReadOnlyList<string> TargetPaths(IReadOnlyList<string> sources, string folder, string extension, Func<string, bool> exists)
+    public static IReadOnlyList<string> TargetPaths(IReadOnlyList<string> sources, string folder, string extension, Func<string, bool> exists) =>
+        TargetPaths(sources.Select(s => (s, "")).ToList(), folder, extension, exists);
+
+    /// <summary>As above, with a suffix after each name (" #03" for a song of a module).</summary>
+    public static IReadOnlyList<string> TargetPaths(
+        IReadOnlyList<(string Source, string Suffix)> sources, string folder, string extension, Func<string, bool> exists)
     {
         var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var invalid = Path.GetInvalidFileNameChars().Concat(['<', '>', ':', '"', '/', '\\', '|', '?', '*']).ToHashSet();
         var paths = new List<string>(sources.Count);
-        foreach (var source in sources)
+        foreach (var (source, suffix) in sources)
         {
             var name = new string(Path.GetFileNameWithoutExtension(source).Select(c => invalid.Contains(c) ? '_' : c).ToArray()).Trim();
             if (name.Length == 0) name = "module";
+            name += suffix;
             var path = Path.Combine(folder, name + extension);
             for (var n = 2; taken.Contains(path) || exists(path); n++) path = Path.Combine(folder, $"{name} ({n}){extension}");
             taken.Add(path);
@@ -43,13 +52,16 @@ public sealed record ExportModules(
     }
 }
 
-public sealed class ExportModulesHandler(IMediator mediator) : ICommandHandler<ExportModules, BatchExportResult>
+public sealed class ExportModulesHandler(IMediator mediator, ModuleService modules) : ICommandHandler<ExportModules, BatchExportResult>
 {
     public async ValueTask<BatchExportResult> Handle(ExportModules command, CancellationToken ct)
     {
-        var sources = command.Sources.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var distinct = command.Sources.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var jobs = command.AllSubsongs ? await SongsAsync(distinct, ct) : distinct.Select(s => (Source: s, Subsong: 0, Suffix: "")).ToList();
         Directory.CreateDirectory(command.TargetFolder);
-        var targets = ExportModules.TargetPaths(sources, command.TargetFolder, ExportModules.Extension(command.Format), File.Exists);
+        var targets = ExportModules.TargetPaths(
+            jobs.Select(j => (j.Source, j.Suffix)).ToList(), command.TargetFolder, ExportModules.Extension(command.Format), File.Exists);
+        var sources = jobs.Select(j => j.Source).ToList();
 
         var gate = new Lock();
         var done = 0;
@@ -68,7 +80,7 @@ public sealed class ExportModulesHandler(IMediator mediator) : ICommandHandler<E
             await Parallel.ForEachAsync(Enumerable.Range(0, sources.Count), options, async (i, token) =>
             {
                 var result = await mediator.Send(
-                    new ExportModule(sources[i], targets[i], command.Format, null, command.Mp3Kbps, command.CoverPng), token);
+                    new ExportModule(sources[i], targets[i], command.Format, null, command.Mp3Kbps, command.CoverPng, jobs[i].Subsong), token);
                 BatchExportProgress progress;
                 lock (gate)
                 {
@@ -80,7 +92,7 @@ public sealed class ExportModulesHandler(IMediator mediator) : ICommandHandler<E
                     }
                     else if (!token.IsCancellationRequested)
                     {
-                        failed.Add(new BatchExportFailure(sources[i], result.Error ?? "?"));
+                        failed.Add(new BatchExportFailure(sources[i] + jobs[i].Suffix, result.Error ?? "?"));
                     }
                     progress = new BatchExportProgress(done, sources.Count, Path.GetFileName(targets[i]));
                 }
@@ -91,5 +103,26 @@ public sealed class ExportModulesHandler(IMediator mediator) : ICommandHandler<E
         {
         }
         return new BatchExportResult(exported, failed, bytes, ct.IsCancellationRequested);
+    }
+
+    /// <summary>One job per song of each module; a file that will not open stays one job, so its failure is reported.</summary>
+    private async Task<List<(string Source, int Subsong, string Suffix)>> SongsAsync(IReadOnlyList<string> sources, CancellationToken ct)
+    {
+        var jobs = new List<(string, int, string)>();
+        foreach (var source in sources)
+        {
+            ct.ThrowIfCancellationRequested();
+            int songs;
+            using (var decoder = await modules.OpenAsync(source, ct)) songs = decoder?.Info.Subsongs ?? 1;
+            if (songs <= 1)
+            {
+                jobs.Add((source, 0, ""));
+                continue;
+            }
+            var digits = Math.Max(2, songs.ToString(System.Globalization.CultureInfo.InvariantCulture).Length);
+            for (var s = 0; s < songs; s++)
+                jobs.Add((source, s, " #" + (s + 1).ToString(System.Globalization.CultureInfo.InvariantCulture).PadLeft(digits, '0')));
+        }
+        return jobs;
     }
 }
