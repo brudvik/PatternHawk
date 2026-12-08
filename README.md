@@ -219,6 +219,104 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 | Ctrl+Alt+Home · End · PgUp · PgDn | Anywhere, even when another program has focus: play/pause · stop · previous · next (Ctrl+Option on a Mac; on Linux bind keys to `playerctl` instead) |
 | Media keys | Play/pause, stop, previous, next, also from the system's now-playing panel |
 
+## Formats
+
+Everything PatternHawk plays, grouped by where the format comes from. The modules are played by libopenmpt, which
+can add formats with new versions; the list below is that of libopenmpt 0.8, which the Windows and macOS builds
+ship (on Linux the distribution's libopenmpt decides). AHX/HVL and SID are played by
+PatternHawk's own C# code, the game music by libgme.
+
+### Amiga
+
+| Format | Extensions | Played by |
+|---|---|---|
+| ProTracker, NoiseTracker, SoundTracker and their variants | mod, m15, stk, st26, ice, nst, fst, pt36, unic | libopenmpt |
+| OctaMED / MED | med | libopenmpt |
+| Oktalyzer | okt | libopenmpt |
+| DigiBooster 1.x and DigiBooster Pro | digi, dbm | libopenmpt |
+| SoundFX and MultiMedia Sound | sfx, sfx2, mms | libopenmpt |
+| Future Composer 1.0–1.4 | fc, fc13, fc14, smod | libopenmpt |
+| Game Music Creator | gmc | libopenmpt |
+| PumaTracker | puma | libopenmpt |
+| Face The Music | ftm | libopenmpt |
+| Soundtracker Pro II | stp | libopenmpt |
+| Symphonie and Symphonie Pro | symmod | libopenmpt |
+| Images Music System | ims | libopenmpt |
+| AHX and HivelyTracker | ahx, hvl | PatternHawk (C# port of the HivelyTracker replayer) |
+
+### Commodore 64
+
+| Format | Extensions | Played by |
+|---|---|---|
+| SID tunes (PSID and RSID, 1 to 4 SIDs) | sid | PatternHawk (own C64; SID chip from cRSID by Hermit, adapted) |
+
+### Atari ST and Falcon
+
+| Format | Extensions | Played by |
+|---|---|---|
+| TCB Tracker | tcb | libopenmpt |
+| Digital Tracker / Digital Home Studio | dtm | libopenmpt |
+| Graoumf Tracker 1 and 2 | gtk, gt2 | libopenmpt |
+
+### Acorn Archimedes
+
+| Format | Extensions | Played by |
+|---|---|---|
+| Digital Symphony | dsym | libopenmpt |
+
+### PC (DOS and Windows)
+
+| Format | Extensions | Played by |
+|---|---|---|
+| Scream Tracker 2 and 3, Scream Tracker Music Interface Kit | stm, s3m, stx | libopenmpt |
+| FastTracker 2 | xm | libopenmpt |
+| Impulse Tracker | it | libopenmpt |
+| OpenMPT | mptm | libopenmpt |
+| MultiTracker | mtm | libopenmpt |
+| Composer 669 / UNIS 669, Composer 667, Composer 670 (CDFM) | 669, 667, c67 | libopenmpt |
+| UltraTracker | ult | libopenmpt |
+| Farandole Composer | far | libopenmpt |
+| PolyTracker | ptm | libopenmpt |
+| DigiTrakker | mdl | libopenmpt |
+| X-Tracker | dmf | libopenmpt |
+| Extreme's Tracker and Velvet Studio | ams | libopenmpt |
+| Imago Orpheus | imf | libopenmpt |
+| General Digital Music | gdm | libopenmpt |
+| Disorder Tracker 2 | plm | libopenmpt |
+| Real Tracker 2 | rtm | libopenmpt |
+| MadTracker 2 | mt2 | libopenmpt |
+| Mod's Grave | wow | libopenmpt |
+| Chuck Biscuits / Black Artist | cba | libopenmpt |
+| Davey W. Taylor's FM Tracker | fmt | libopenmpt |
+| Astroidea XMF | xmf | libopenmpt |
+| EasyTrax | etx | libopenmpt |
+| DSIK and Dynamic Studio | dsm | libopenmpt |
+| Game formats: ASYLUM and DSMI AMF (Crusader and others), Epic MegaGames MASI (PSM), Jazz Jackrabbit 2 (J2B), Psycho Pinball and Micro Machines 2 (MUS) | amf, psm, j2b, mus | libopenmpt |
+
+### Game consoles and home computers (game music)
+
+| System | Extensions | Played by |
+|---|---|---|
+| NES / Famicom | nsf, nsfe | libgme |
+| Super Nintendo | spc | libgme |
+| Sega Mega Drive / Genesis, Master System, Game Gear and others | vgm, vgz, gym | libgme |
+| Game Boy | gbs | libgme |
+| PC Engine / TurboGrafx-16 | hes | libgme |
+| MSX | kss | libgme |
+| ZX Spectrum and Amstrad CPC | ay | libgme |
+| Atari 8-bit | sap | libgme |
+
+### Packed modules and containers
+
+| Format | Extensions | Played by |
+|---|---|---|
+| MO3 (modules with MP3/Ogg samples), OggMod XM | mo3, oxm | libopenmpt |
+| Unreal music packages (Unreal, Unreal Tournament, Deus Ex) | umx | libopenmpt |
+| Packed Amiga modules: MMCMP, XPK, PowerPacker | mmcmp, xpk, ppm | libopenmpt |
+| Zip archives with modules in them | zip | PatternHawk (unpacks, then plays what is inside) |
+
+Amiga-style names with the format first (`mod.title`, `ahx.title`) are recognised too.
+
 ## Architecture
 
 ```
