@@ -2,20 +2,24 @@ using System.Text;
 
 namespace PatternHawk.Tests.TestData;
 
-/// <summary>Builds small PSID/RSID files: init starts a sawtooth on voice 1 (each song a different pitch), play counts calls.</summary>
+/// <summary>
+/// Builds small PSID/RSID files: init starts a sawtooth on voice 1 (each song a different pitch), play counts calls.
+/// With clearsCassetteBuffer, init first zeroes $0334-$03BF.
+/// </summary>
 public static class SidBuilder
 {
     /// <summary>Where play counts its calls.</summary>
     public const int PlayCounter = 0x2000;
 
-    public static byte[] Tune(int songs = 1, bool rsid = false, bool cia = false, int startSong = 1, string title = "Test Tune", bool mos8580 = false, int secondSid = 0)
+    public static byte[] Tune(int songs = 1, bool rsid = false, bool cia = false, int startSong = 1, string title = "Test Tune", bool mos8580 = false, int secondSid = 0,
+        bool clearsCassetteBuffer = false)
     {
         var header = new byte[0x7C];
         Encoding.ASCII.GetBytes(rsid ? "RSID" : "PSID").CopyTo(header, 0);
         Big(header, 0x04, secondSid != 0 ? 3 : 2); // version
         Big(header, 0x06, 0x7C); // data offset
         Big(header, 0x08, 0); // load address: from the data
-        Big(header, 0x0A, 0x1000); // init
+        Big(header, 0x0A, clearsCassetteBuffer ? 0x1024 : 0x1000); // init
         Big(header, 0x0C, rsid ? 0 : 0x1020); // play
         Big(header, 0x0E, songs);
         Big(header, 0x10, startSong);
@@ -37,6 +41,10 @@ public static class SidBuilder
             0xEA, 0xEA, 0xEA, // padding to $1020
             0xEE, 0x00, 0x20, // play: INC $2000
             0x60, // RTS
+            // $1024, init when clearsCassetteBuffer: zero $0334-$03BF (as many tunes do), then the init above
+            0xA8, 0xA2, 0x8C, 0xA9, 0x00, // TAY LDX #$8C LDA #0
+            0x9D, 0x33, 0x03, 0xCA, 0xD0, 0xFA, // STA $0333,X DEX BNE
+            0x98, 0x4C, 0x00, 0x10, // TYA JMP $1000
         ];
         return [.. header, 0x00, 0x10, .. code];
     }

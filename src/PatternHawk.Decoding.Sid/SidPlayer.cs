@@ -236,17 +236,34 @@ internal sealed class SidPlayer
     }
 
     /// <summary>
-    /// Where the driver goes: the page the file says is free, else the cassette buffer, else the first page the
-    /// tune does not use.
+    /// Where the driver goes, as the PSID format describes it: the pages the file names as free; else, for a file
+    /// that says nothing (0), the start of the largest run of pages it does not load into, among $04-$9F and
+    /// $C0-$CF (page zero to $03FF is the tune's to use: many clear the cassette buffer at $0334, and $A000-$BFFF
+    /// and $D000-$FFFF are the ROMs and I/O). Only when there is no such page (or the file says there is none, $FF)
+    /// does it go into the cassette buffer, or under the top of RAM.
     /// </summary>
     private int DriverAddress()
     {
         const int size = 0xC0; // the driver is about 130 bytes
         bool Free(int at) => at + size <= _tune.LoadAddress || at >= _tune.EndAddress;
         if (_tune.RelocStartPage is not (0 or 0xFF) && _tune.RelocPages > 0) return _tune.RelocStartPage << 8;
+        if (_tune.RelocStartPage == 0)
+        {
+            int bestStart = 0, bestLength = 0, start = -1;
+            for (var page = 0x04; page <= 0xD0; page++)
+            {
+                var outsideTune = (page + 1) << 8 <= _tune.LoadAddress || page << 8 >= _tune.EndAddress;
+                var usable = page is < 0xA0 or (>= 0xC0 and < 0xD0) && outsideTune;
+                if (usable && start < 0) start = page;
+                if (!usable && start >= 0)
+                {
+                    if (page - start > bestLength) (bestStart, bestLength) = (start, page - start);
+                    start = -1;
+                }
+            }
+            if (bestLength > 0) return bestStart << 8;
+        }
         if (Free(0x0334)) return 0x0334;
-        for (var page = 0x04; page < 0xD0; page++)
-            if (Free(page << 8)) return page << 8;
         return 0xFF00 - size; // the tune fills everything below I/O: use the top of RAM
     }
 

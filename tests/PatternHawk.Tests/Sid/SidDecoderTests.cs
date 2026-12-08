@@ -96,6 +96,17 @@ public class SidDecoderTests
     }
 
     [Fact]
+    public void A_tune_whose_init_clears_the_cassette_buffer_still_has_its_play_called()
+    {
+        // The driver lives outside $0000-$03FF, which the PSID format leaves to the tune (HVSC has many that clear
+        // $0334-$03BF in init; with the driver there they were silent).
+        var player = new SidPlayer(SidTune.Parse(SidBuilder.Tune(clearsCassetteBuffer: true)), Rate);
+        player.Start(0);
+        player.SkipTo(TimeSpan.FromSeconds(2));
+        Assert.InRange(player.Machine.Ram[SidBuilder.PlayCounter] / 2.0, 49, 51);
+    }
+
+    [Fact]
     public void An_rsid_starts_at_init_and_runs_by_itself()
     {
         using var decoder = SidDecoder.Open(SidBuilder.Tune(rsid: true), "test.sid");

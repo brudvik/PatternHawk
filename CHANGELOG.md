@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   comments, for the whole file and for the song playing. It comes from the downloaded STIL.txt or from the
   DOCUMENTS folder of an unpacked HVSC.
 
+### Fixed
+
+- About one SID tune in thirty was silent: those whose init clears the cassette buffer ($0334-$03BF), where
+  PatternHawk put the small driver that calls the tune's play routine. The driver now goes where the PSID format
+  says, into the largest free run of pages in $0400-$9FFF or $C000-$CFFF outside the tune, as sidplayfp does. Of 300
+  tunes picked at random from HVSC, 10 were silent before and one nearly so; none are now.
+
 ## [0.4.1] - 2026-12-08
 
 ### Added
