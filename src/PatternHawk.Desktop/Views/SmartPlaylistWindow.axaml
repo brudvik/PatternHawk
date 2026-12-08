@@ -30,7 +30,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{l:Tr Smart.FormatsHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
+      <TextBlock Text="{l:Tr Smart.FormatsHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" IsVisible="{Binding NoFormatChosen}" />
     </StackPanel>
 
     <Grid ColumnDefinitions="*,*" ColumnSpacing="12">

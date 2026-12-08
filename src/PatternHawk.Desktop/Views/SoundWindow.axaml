@@ -19,17 +19,19 @@
     </Grid>
     <TextBlock Text="{l:Tr Sound.Hint}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
 
-    <ItemsControl ItemsSource="{Binding Presets}">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:LocalizedLabel">
-          <Button Classes="chrome" Content="{Binding Label}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,0,6,0"
-                  Command="{Binding $parent[Window].((vm:SoundEditorViewModel)DataContext).UsePresetCommand}" CommandParameter="{Binding}" />
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <!-- The preset in use is lit, as in the menu; none is when the setting is Custom. -->
+    <Border Classes="segments">
+      <UniformGrid Columns="4">
+        <Button Classes="segment" Classes.selected="{Binding IsOff}" Content="{l:Tr Sound.off}"
+                Command="{Binding UsePresetCommand}" CommandParameter="off" />
+        <Button Classes="segment" Classes.selected="{Binding IsAmiga500}" Content="{l:Tr Sound.amiga500}"
+                Command="{Binding UsePresetCommand}" CommandParameter="amiga500" />
+        <Button Classes="segment" Classes.selected="{Binding IsHeadphones}" Content="{l:Tr Sound.headphones}"
+                Command="{Binding UsePresetCommand}" CommandParameter="headphones" />
+        <Button Classes="segment" Classes.selected="{Binding IsLivingRoom}" Content="{l:Tr Sound.livingroom}"
+                Command="{Binding UsePresetCommand}" CommandParameter="livingroom" />
+      </UniformGrid>
+    </Border>
 
     <StackPanel Spacing="8">
       <TextBlock Classes="label" Text="{l:Tr Sound.Equalizer}" />

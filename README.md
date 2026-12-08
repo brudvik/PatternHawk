@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <img alt="PatternHawk playing a module, with the scene behind the pattern view" src="docs/screenshots/player.png" width="860">
+  <img alt="PatternHawk playing a module: the pattern view with the scene behind it, smart playlists in the side bar and the waveform in the seek bar" src="docs/screenshots/player.png" width="860">
 </p>
 
 # PatternHawk
@@ -66,7 +66,7 @@ See the [changelog](CHANGELOG.md) for everything.
         <li>Off, subtle or strong, from the menu</li>
       </ul>
     </td>
-    <td width="45%"><img alt="Menu with language, scene effects, demo mode and About" src="docs/screenshots/menu.png" width="300"></td>
+    <td width="45%"><img alt="The menu: language, scene effects, scroller, transition, longest play, sound, MP3 quality and global keys" src="docs/screenshots/menu.png" width="300"></td>
   </tr>
 </table>
 
@@ -145,7 +145,29 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
   </tr>
 </table>
 
+<p align="center">
+  <img alt="Modland radio: a random Impulse Tracker module from Modland playing, with the RADIO bar over the playlist and the next modules downloaded" src="docs/screenshots/radio.png" width="860"><br>
+  <sub>Modland radio: random modules from the whole archive, with the next ones already downloaded</sub>
+</p>
+
+<table>
+  <tr>
+    <td align="center" width="50%"><img alt="The smart playlist editor: formats, artist, text, stars, played and length" src="docs/screenshots/smart-playlist.png" width="400"><br><sub>A smart playlist: never played AHX and HVL tunes, counted as you choose</sub></td>
+    <td align="center" width="50%"><img alt="Export many: format, every track as its own file, and the target folder" src="docs/screenshots/batch-export.png" width="400"><br><sub>Batch export of the playlist, a library view or a folder</sub></td>
+  </tr>
+</table>
+
 ### Sound
+
+<table>
+  <tr>
+    <td width="55%">
+      <img alt="Game music: a Mega Drive VGZ playing, with its waveform in the seek bar" src="docs/screenshots/game-music.png" width="460"><br>
+      <sub>Game music from the Mega Drive, played by libgme</sub>
+    </td>
+    <td width="45%"><img alt="The Sound window: preset, five-band equalizer, reverb, room size, crossfeed and the Amiga 500 output filter" src="docs/screenshots/sound.png" width="360"></td>
+  </tr>
+</table>
 
 - Resampling: none, linear, cubic or sinc; Amiga filter emulation; stereo separation; loop
 - SOUND in the menu: a five-band equalizer, reverb and crossfeed, with presets for an Amiga 500 (its 4.4 kHz output

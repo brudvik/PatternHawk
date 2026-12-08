@@ -39,22 +39,27 @@ public sealed partial class SoundEditorViewModel : ObservableObject
     {
         _mediator = mediator;
         foreach (var f in SoundSettings.Frequencies) Bands.Add(new EqBand(f, 0, Changed));
-        Presets = SoundSettings.Presets.Select(p => new LocalizedItem<SoundSettings>(p, "Sound." + p.Preset)).ToList();
         Load(current);
     }
 
     public ObservableCollection<EqBand> Bands { get; } = [];
 
-    public IReadOnlyList<LocalizedItem<SoundSettings>> Presets { get; }
-
     public event EventHandler? CloseRequested;
 
     /// <summary>The preset in use, or <see cref="SoundSettings.Custom"/>.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PresetName))]
+    [NotifyPropertyChangedFor(nameof(PresetName), nameof(IsOff), nameof(IsAmiga500), nameof(IsHeadphones), nameof(IsLivingRoom))]
     private string _preset = SoundSettings.Off;
 
     public string PresetName => _loc.Get("Sound." + Preset);
+
+    public bool IsOff => Preset == SoundSettings.Off;
+
+    public bool IsAmiga500 => Preset == SoundSettings.Amiga500;
+
+    public bool IsHeadphones => Preset == SoundSettings.Headphones;
+
+    public bool IsLivingRoom => Preset == SoundSettings.LivingRoom;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ReverbText))]
@@ -80,10 +85,10 @@ public sealed partial class SoundEditorViewModel : ObservableObject
         Preset, Bands.Select(b => (float)Math.Round(b.Gain)).ToList(), (float)(Reverb / 100), (float)(Room / 100), Crossfeed, AmigaLowPass);
 
     [RelayCommand]
-    private void UsePreset(LocalizedItem<SoundSettings>? preset)
+    private void UsePreset(string? id)
     {
-        if (preset is null) return;
-        Load(preset.Value);
+        if (SoundSettings.Presets.FirstOrDefault(p => p.Preset == id) is not { } preset) return;
+        Load(preset);
         _ = ApplyAsync(0);
     }
 

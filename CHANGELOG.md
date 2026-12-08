@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- New screenshots in the README for 0.3.0: the player with smart playlists and the waveform, the menu, Modland
+  radio, the smart playlist editor, batch export, game music, the Sound window and About.
+
+### Fixed
+
+- The Sound window lights the preset in use, as the menu does; its preset buttons all looked the same before.
+- The smart playlist editor says "None chosen: every format" only when no format is chosen.
+- The "Every track as its own file" box in batch export has a name for screen readers.
+
 ## [0.3.0] - 2026-12-08
 
 ### Added

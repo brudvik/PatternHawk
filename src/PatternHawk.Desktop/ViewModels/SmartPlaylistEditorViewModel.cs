@@ -44,7 +44,11 @@ public sealed partial class SmartPlaylistEditorViewModel : ObservableObject
         foreach (var f in libraryFormats.Concat(chosen).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             var toggle = new FormatToggle(f) { IsOn = chosen.Contains(f) };
-            toggle.PropertyChanged += (_, _) => Recount();
+            toggle.PropertyChanged += (_, _) =>
+            {
+                OnPropertyChanged(nameof(NoFormatChosen));
+                Recount();
+            };
             Formats.Add(toggle);
         }
         Recount();
@@ -55,6 +59,9 @@ public sealed partial class SmartPlaylistEditorViewModel : ObservableObject
     public string Title => _loc.Get(IsNew ? "Smart.NewTitle" : "Smart.EditTitle");
 
     public ObservableCollection<FormatToggle> Formats { get; } = [];
+
+    /// <summary>No format chosen means every format: the hint says so only then.</summary>
+    public bool NoFormatChosen => !Formats.Any(f => f.IsOn);
 
     /// <summary>The saved playlist after Save, or null when cancelled.</summary>
     public SmartPlaylist? Result { get; private set; }

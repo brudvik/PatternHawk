@@ -31,7 +31,7 @@
       <TextBlock Text="{Binding Mp3Note}" FontSize="12" Foreground="{StaticResource MutedBrush}" IsVisible="{Binding IsMp3}" />
     </StackPanel>
 
-    <CheckBox IsChecked="{Binding AllSubsongs}" IsEnabled="{Binding IsIdle}">
+    <CheckBox IsChecked="{Binding AllSubsongs}" IsEnabled="{Binding IsIdle}" AutomationProperties.Name="{l:Tr Batch.AllSubsongs}">
       <StackPanel>
         <TextBlock Text="{l:Tr Batch.AllSubsongs}" />
         <TextBlock Text="{l:Tr Batch.AllSubsongsHint}" FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
