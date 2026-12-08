@@ -126,6 +126,28 @@ public interface IModuleDecoder : IDisposable
     PatternData? GetPattern(int pattern);
 }
 
+/// <summary>
+/// A decoder that can play one of the module's instruments on its own, as a tracker does when a note is entered: for
+/// the Samples tab, where each can be heard, seen and saved.
+/// </summary>
+public interface IInstrumentPreview
+{
+    /// <summary>
+    /// How many can be played: the instruments, or in a module without instruments, the samples
+    /// (<see cref="ModuleInfo.InstrumentNames"/> or <see cref="ModuleInfo.SampleNames"/> in that order).
+    /// </summary>
+    int PreviewCount { get; }
+
+    /// <summary>
+    /// From now on <see cref="IModuleDecoder.Render"/> gives only this one (0-based) played at <paramref name="note"/>
+    /// (60 is C-5), the song itself silent. Returns false when it cannot be played.
+    /// </summary>
+    bool StartPreview(int index, int note = 60);
+
+    /// <summary>Releases the note (an instrument with an envelope fades out, as after a note-off).</summary>
+    void ReleasePreview();
+}
+
 /// <summary>Creates decoders for a family of formats.</summary>
 public interface IModuleDecoderFactory
 {

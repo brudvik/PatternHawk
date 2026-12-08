@@ -92,3 +92,15 @@ public interface IPlaybackEngine : IDisposable
     /// <summary>Raised on the audio thread when the engine moved on to the queued module; the argument is its path.</summary>
     event EventHandler<string>? TrackAdvanced;
 }
+
+/// <summary>
+/// A short sound played beside the music (an instrument heard alone): it has a sound stream of its own, so the
+/// music goes on, and a new sound replaces one still playing.
+/// </summary>
+public interface ISoundPreview : IDisposable
+{
+    /// <summary>Plays interleaved stereo at <paramref name="sampleRate"/> at the volume given (0 to 1).</summary>
+    void Play(ReadOnlySpan<float> interleavedStereo, int sampleRate, float volume);
+
+    void Stop();
+}

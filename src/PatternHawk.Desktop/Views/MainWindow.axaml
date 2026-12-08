@@ -670,10 +670,22 @@
                   <ItemsControl ItemsSource="{Binding Samples}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:SampleRow">
-                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,1">
-                          <TextBlock Classes="mono muted" Text="{Binding Number}" FontSize="12" Width="26" />
-                          <TextBlock Classes="mono" Text="{Binding Name}" FontSize="12" />
-                        </StackPanel>
+                        <Grid ColumnDefinitions="Auto,Auto,*,72,Auto" ColumnSpacing="8" Margin="0,1" MinHeight="24">
+                          <TextBlock Classes="mono muted" Text="{Binding Number}" FontSize="12" Width="26" VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Classes="flat" Padding="4,2" MinHeight="0" IsVisible="{Binding CanPreview}"
+                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).PlaySampleCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="{l:Tr Samples.PlayTip}" AutomationProperties.Name="{Binding PlayName}">
+                            <PathIcon Data="{StaticResource IconPlay}" Width="11" Height="11" />
+                          </Button>
+                          <TextBlock Grid.Column="2" Classes="mono" Text="{Binding Name}" FontSize="12" VerticalAlignment="Center"
+                                     TextTrimming="CharacterEllipsis" />
+                          <c:SeekBar Grid.Column="3" Height="18" Peaks="{Binding Peaks}" IsHitTestVisible="False" Opacity="0.7" Focusable="False"
+                                     VerticalAlignment="Center" AutomationProperties.AccessibilityView="Raw"
+                                     IsVisible="{Binding Peaks, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                          <Button Grid.Column="4" Classes="flat" Padding="5,2" MinHeight="0" FontSize="11" Content="WAV" IsVisible="{Binding CanPreview}"
+                                  Command="{Binding $parent[Window].((vm:MainViewModel)DataContext).SaveSampleCommand}" CommandParameter="{Binding}"
+                                  ToolTip.Tip="{l:Tr Samples.SaveTip}" AutomationProperties.Name="{Binding SaveName}" />
+                        </Grid>
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>

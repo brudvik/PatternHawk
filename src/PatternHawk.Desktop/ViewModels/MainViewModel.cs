@@ -31,6 +31,9 @@ public interface IDialogService
     /// <summary>Where to export a module to; the chosen extension (.flac, .mp3 or .wav) picks the format.</summary>
     Task<string?> PickExportTargetAsync(string suggestedName, bool mp3);
 
+    /// <summary>Where to save a WAV file (an instrument heard alone).</summary>
+    Task<string?> PickWavTargetAsync(string suggestedName);
+
     Task ShowAboutAsync();
 
     Task ShowStatisticsAsync(StatisticsViewModel statistics);
@@ -56,7 +59,29 @@ public sealed partial class OrderChip(int order, int pattern) : ObservableObject
 
 public sealed record InfoRow(string Label, string Value);
 
-public sealed record SampleRow(string Number, string Name);
+/// <summary>
+/// A row of the Samples tab. <see cref="PreviewIndex"/> is the instrument to play when it can be heard alone (the
+/// instrument list, or the sample list in a module without instruments); its shape shows once it has been played.
+/// </summary>
+public sealed partial class SampleRow(string number, string name, int? previewIndex = null) : ObservableObject
+{
+    public string Number { get; } = number;
+
+    public string Name { get; } = name;
+
+    public int? PreviewIndex { get; } = previewIndex;
+
+    public bool CanPreview => PreviewIndex is not null;
+
+    [ObservableProperty] private float[]? _peaks;
+
+    internal InstrumentSound? Sound { get; set; }
+
+    /// <summary>For screen readers: "Play instrument 0A, Bassdrum".</summary>
+    public string PlayName => Loc.Instance.Format("Samples.PlayName", Number, Name);
+
+    public string SaveName => Loc.Instance.Format("Samples.SaveName", Number, Name);
+}
 
 public sealed record FormatChip(string Format, int Count)
 {
@@ -117,8 +142,9 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
 
     public MainViewModel(
         IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher, IMp3Encoder mp3,
-        ModuleService modules, IHvscDocuments hvsc)
+        ModuleService modules, IHvscDocuments hvsc, ISoundPreview preview)
     {
+        _preview = preview;
         _mediator = mediator;
         _engine = engine;
         _updates = updates;
@@ -466,7 +492,7 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
 
         var names = m.InstrumentNames.Count > 0 ? m.InstrumentNames : m.SampleNames;
         for (var i = 0; i < names.Count; i++)
-            Samples.Add(new SampleRow((i + 1).ToString("X2"), names[i]));
+            Samples.Add(new SampleRow((i + 1).ToString("X2"), names[i], i));
         if (m.InstrumentNames.Count > 0 && m.SampleNames.Count > 0 && !m.SampleNames.SequenceEqual(m.InstrumentNames))
             for (var i = 0; i < m.SampleNames.Count; i++)
                 Samples.Add(new SampleRow("S" + (i + 1).ToString("X2"), m.SampleNames[i]));
@@ -512,6 +538,61 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
     public void ReportGlobalHotkeys(int registered, int wanted)
     {
         if (registered < wanted) StatusMessage = _loc.Format("Status.HotkeysBusy", wanted - registered);
+    }
+
+    // ---------------- Samples: instruments heard alone ----------------
+
+    private readonly ISoundPreview _preview;
+
+    /// <summary>Plays an instrument alone, at C-5, beside the music; its shape shows in the row.</summary>
+    [RelayCommand]
+    private async Task PlaySample(SampleRow? row)
+    {
+        if (await SoundOf(row) is { } sound) _preview.Play(sound.Stereo, sound.SampleRate, _engine.Volume);
+    }
+
+    /// <summary>Saves an instrument as heard alone to a WAV file.</summary>
+    [RelayCommand]
+    private async Task SaveSample(SampleRow? row)
+    {
+        if (row is null || Dialogs is null) return;
+        if (await SoundOf(row) is not { } sound) return;
+        var name = $"{Path.GetFileNameWithoutExtension(_shownPath)} {row.Number} {row.Name}".Trim();
+        name = string.Concat(name.Split(Path.GetInvalidFileNameChars())).Trim();
+        if (await Dialogs.PickWavTargetAsync(name) is not { } target) return;
+        try
+        {
+            await _mediator.Send(new SaveInstrument(sound, target));
+            StatusMessage = _loc.Format("Samples.Saved", Path.GetFileName(target));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            StatusMessage = _loc.Format("Samples.SaveFailed", Path.GetFileName(target), ex.Message);
+        }
+    }
+
+    private async Task<InstrumentSound?> SoundOf(SampleRow? row)
+    {
+        if (row?.PreviewIndex is not { } index || _shownPath is not { } path) return null;
+        if (row.Sound is { } known) return known;
+        InstrumentSound? sound;
+        try
+        {
+            sound = await Task.Run(async () => await _mediator.Send(new RenderInstrument(path, index)));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            sound = null;
+        }
+        if (sound is null)
+        {
+            StatusMessage = _loc.Format("Samples.Silent", row.Number);
+            return null;
+        }
+        if (_shownPath != path) return null; // another module plays by now: this row is gone
+        row.Sound = sound;
+        row.Peaks = sound.Peaks;
+        return sound;
     }
 
     // ---------------- Mini player ----------------

@@ -16,12 +16,14 @@ public sealed class ModuleService(
     public bool IsSupported(string path) => registry.IsModuleName(path) || reader.IsArchive(path);
 
     /// <summary>Opens a decoder for a file without playing it (to queue it), or null if it cannot be played.</summary>
-    public async Task<IModuleDecoder?> OpenAsync(string path, CancellationToken ct)
+    /// <param name="limited">False: the format's own decoder, without the length limit (to use what only it offers).</param>
+    public async Task<IModuleDecoder?> OpenAsync(string path, CancellationToken ct, bool limited = true)
     {
         try
         {
             var file = await reader.ReadAsync(path, registry.IsModuleName, ct);
-            return new LengthLimitedDecoder(registry.Open(file));
+            var decoder = registry.Open(file);
+            return limited ? new LengthLimitedDecoder(decoder) : decoder;
         }
         catch (Exception ex) when (ex is ModuleLoadException or IOException or UnauthorizedAccessException or InvalidDataException)
         {

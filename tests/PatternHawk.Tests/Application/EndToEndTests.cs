@@ -397,6 +397,30 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task An_instrument_renders_alone_and_saves_as_a_wav_file()
+    {
+        var path = Path.Combine(Music, "first.mod");
+        var sound = await _mediator.Send(new RenderInstrument(path, 0));
+        Assert.NotNull(sound);
+        Assert.Equal(48000, sound.SampleRate);
+        // The square sample loops, and a MOD has no envelope to end it: three seconds, faded out at the end.
+        Assert.InRange(sound.Length.TotalSeconds, 2.9, 3.0);
+        Assert.True(Math.Abs(sound.Stereo[^2]) < 0.01f);
+        Assert.Equal(0.89f, sound.Stereo.Max(Math.Abs), 2); // raised to just below full scale
+        Assert.Equal(160, sound.Peaks.Length);
+
+        Assert.Null(await _mediator.Send(new RenderInstrument(path, 5))); // an empty sample slot
+        Assert.Null(await _mediator.Send(new RenderInstrument(Path.Combine(Music, "readme.txt"), 0)));
+
+        var target = Path.Combine(_dir, "square.wav");
+        await _mediator.Send(new SaveInstrument(sound, target));
+        var bytes = File.ReadAllBytes(target);
+        Assert.Equal("RIFF", System.Text.Encoding.ASCII.GetString(bytes, 0, 4));
+        Assert.Equal(44 + sound.Stereo.Length * 2, bytes.Length);
+        Assert.False(File.Exists(target + ".part"));
+    }
+
+    [Fact]
     public void Waveform_buckets_take_the_peak_and_lift_quiet_parts()
     {
         float[] blocks = [0.1f, 0.2f, 0.8f, 0.4f, 0f, 0f];

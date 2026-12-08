@@ -46,6 +46,19 @@ public sealed class DialogService(Window owner, IEnumerable<string> extensions) 
         return file?.TryGetLocalPath();
     }
 
+    public async Task<string?> PickWavTargetAsync(string suggestedName)
+    {
+        var loc = Loc.Instance;
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = loc.Get("Samples.Save"),
+            SuggestedFileName = suggestedName + ".wav",
+            DefaultExtension = "wav",
+            FileTypeChoices = [new FilePickerFileType(loc.Get("Dialog.WavFiles")) { Patterns = ["*.wav"] }],
+        });
+        return file?.TryGetLocalPath();
+    }
+
     public async Task<string?> PickPlaylistToSaveAsync()
     {
         var loc = Loc.Instance;

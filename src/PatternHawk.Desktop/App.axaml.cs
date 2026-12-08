@@ -88,6 +88,7 @@ public sealed class App : Avalonia.Application
             return new SidDecoderFactory();
         });
         services.AddSingleton<IPlaybackEngine>(_ => new PlaybackEngine(CreateSink()));
+        services.AddSingleton<ISoundPreview>(_ => new SoundPreview(CreateSink));
 
         services.AddSingleton<UpdateService>();
         services.AddSingleton<MainViewModel>();

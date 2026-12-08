@@ -5,12 +5,13 @@ using static PatternHawk.Decoding.OpenMpt.Interop.OpenMptNative;
 namespace PatternHawk.Decoding.OpenMpt;
 
 /// <summary>A module played by libopenmpt.</summary>
-public sealed unsafe class OpenMptDecoder : IModuleDecoder
+public sealed unsafe class OpenMptDecoder : IModuleDecoder, IInstrumentPreview
 {
     private nint _ext;
     private readonly nint _mod;
     private readonly InteractiveInterface _interactive;
     private readonly bool _hasInteractive;
+    private readonly delegate* unmanaged[Cdecl]<nint, int, int> _noteOff;
     private readonly Dictionary<int, PatternData> _patternCache = [];
     private bool _loop;
 
@@ -23,6 +24,9 @@ public sealed unsafe class OpenMptDecoder : IModuleDecoder
         _hasInteractive = openmpt_module_ext_get_interface(ext, "interactive", &iface, (nuint)sizeof(InteractiveInterface)) != 0
                           && iface.SetChannelMuteStatus != null;
         _interactive = iface;
+        Interactive2Interface iface2 = default;
+        if (openmpt_module_ext_get_interface(ext, "interactive2", &iface2, (nuint)sizeof(Interactive2Interface)) != 0)
+            _noteOff = iface2.NoteOff;
 
         Info = ReadInfo(fileName);
         Apply(RenderOptions.Default);
@@ -118,6 +122,38 @@ public sealed unsafe class OpenMptDecoder : IModuleDecoder
         var n = Math.Min(levels.Length, Info.Channels);
         for (var i = 0; i < n; i++)
             levels[i] = Math.Clamp(openmpt_module_get_current_channel_vu_mono(_mod, i), 0f, 1f);
+    }
+
+    public int PreviewCount => _hasInteractive && _interactive.PlayNote != null
+        ? Info.Instruments > 0 ? Info.Instruments : openmpt_module_get_num_samples(_mod)
+        : 0;
+
+    private int _previewChannel = -1;
+
+    /// <remarks>
+    /// libopenmpt's play_note plays on a channel of its own, beyond the pattern's: the pattern channels are muted and
+    /// the song loops, so it goes on silently underneath without ending the note. Global volume is put back to full,
+    /// as a song may start quiet. The instrument index counts from 0, and note 60 is C-5 (libopenmpt adds NOTE_MIN).
+    /// </remarks>
+    public bool StartPreview(int index, int note = 60)
+    {
+        ThrowIfDisposed();
+        if (index < 0 || index >= PreviewCount) return false;
+        if (_previewChannel >= 0 && _interactive.StopNote != null) _interactive.StopNote(_ext, _previewChannel); // one at a time
+        openmpt_module_set_repeat_count(_mod, -1);
+        for (var c = 0; c < Info.Channels; c++) _interactive.SetChannelMuteStatus(_ext, c, 1);
+        if (_interactive.SetGlobalVolume != null) _interactive.SetGlobalVolume(_ext, 1.0);
+        _previewChannel = _interactive.PlayNote(_ext, index, Math.Clamp(note, 0, 119), 1.0, 0.0);
+        return _previewChannel >= 0;
+    }
+
+    public void ReleasePreview()
+    {
+        ThrowIfDisposed();
+        if (_previewChannel < 0) return;
+        // A note-off lets the volume envelope fade; without interactive2 (libopenmpt before 0.6) the note stops.
+        if (_noteOff != null) _noteOff(_ext, _previewChannel);
+        else if (_interactive.StopNote != null) _interactive.StopNote(_ext, _previewChannel);
     }
 
     public void SetChannelMuted(int channel, bool muted)

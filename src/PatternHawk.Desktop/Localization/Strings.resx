@@ -80,6 +80,14 @@
   <data name="Library.Summary" xml:space="preserve"><value>{0} modules</value></data>
   <data name="Samples.Hint" xml:space="preserve"><value>Sample names often hide greetings and messages — shown exactly as stored.</value></data>
   <data name="Samples.Message" xml:space="preserve"><value>SONG MESSAGE</value></data>
+  <data name="Samples.PlayName" xml:space="preserve"><value>Play {0} {1} alone</value></data>
+  <data name="Samples.SaveName" xml:space="preserve"><value>Save {0} {1} as WAV</value></data>
+  <data name="Samples.Save" xml:space="preserve"><value>Save the instrument as WAV</value></data>
+  <data name="Samples.Saved" xml:space="preserve"><value>Saved {0}</value></data>
+  <data name="Samples.SaveFailed" xml:space="preserve"><value>Could not save {0}: {1}</value></data>
+  <data name="Samples.Silent" xml:space="preserve"><value>{0} makes no sound on its own (an empty slot, or a format that cannot play one instrument alone)</value></data>
+  <data name="Samples.PlayTip" xml:space="preserve"><value>Play alone, at C-5</value></data>
+  <data name="Samples.SaveTip" xml:space="preserve"><value>Save as WAV (as heard alone, at C-5)</value></data>
   <data name="Info.Format" xml:space="preserve"><value>Format</value></data>
   <data name="Info.Tracker" xml:space="preserve"><value>Tracker</value></data>
   <data name="Info.Channels" xml:space="preserve"><value>Channels</value></data>

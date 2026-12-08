@@ -135,4 +135,34 @@ public class OpenMptDecoderTests
         Assert.Equal(1, d.Position.Order);
         Assert.InRange(d.Info.Duration.TotalSeconds, 7.6, 7.8);
     }
+
+    /// <summary>Upward zero crossings per second in the left channel: the pitch of a plain wave.</summary>
+    private static double Frequency(float[] stereo, int frames, int rate)
+    {
+        var crossings = 0;
+        for (var i = 1; i < frames; i++)
+            if (stereo[(i - 1) * 2] < 0 && stereo[i * 2] >= 0) crossings++;
+        return crossings * (double)rate / frames;
+    }
+
+    [Fact]
+    public void An_instrument_plays_alone_at_c5_and_the_song_stays_silent()
+    {
+        using var d = OpenSimple();
+        var preview = Assert.IsAssignableFrom<IInstrumentPreview>(d);
+        Assert.Equal(31, preview.PreviewCount); // a MOD always has 31 sample slots
+        Assert.True(preview.StartPreview(0));
+
+        // The song's four channels play other notes (periods 428, 340, 286, 214); alone, C-5 is the sample at
+        // 8363 Hz: a 64-sample square wave at about 130.7 Hz.
+        var buf = new float[48000 * 2];
+        var n = d.Render(buf, 48000);
+        Assert.Equal(48000, n);
+        Assert.InRange(Frequency(buf, n, 48000), 128, 133);
+
+        Assert.True(preview.StartPreview(0, 72)); // an octave up
+        n = d.Render(buf, 48000);
+        Assert.InRange(Frequency(buf, n, 48000), 255, 268);
+        Assert.False(preview.StartPreview(31));
+    }
 }

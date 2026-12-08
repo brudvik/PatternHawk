@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   long for it scrolls; a format line ("XM · 8 channels") with the subsong buttons for tunes that have several; the
   mouse wheel sets the volume and shows it; double-click the frame for the full view, or drag it to move the
   window; and a pin button that chooses whether it stays on top of other windows (saved).
+- The Samples tab plays each instrument on its own, as a tracker does when a note is entered: ▶ plays it at C-5
+  beside the music (held, then released, so an envelope fades as written), its shape shows in the row, and WAV saves
+  it as heard. For the formats libopenmpt plays (MOD, XM, S3M, IT and the rest); in a module with instruments, the
+  instruments.
 - PatternHawk opens where it was: the window's place and size, whether it was maximized, the mini player's place,
   and whether it was in the mini player. A place on a screen that is gone is not used.
 

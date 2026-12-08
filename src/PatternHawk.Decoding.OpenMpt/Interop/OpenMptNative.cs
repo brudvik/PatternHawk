@@ -102,7 +102,7 @@ internal unsafe struct InteractiveInterface
     public nint GetTempoFactor;
     public nint SetPitchFactor;
     public nint GetPitchFactor;
-    public nint SetGlobalVolume;
+    public delegate* unmanaged[Cdecl]<nint, double, int> SetGlobalVolume;
     public nint GetGlobalVolume;
     public nint SetChannelVolume;
     public nint GetChannelVolume;
@@ -110,8 +110,20 @@ internal unsafe struct InteractiveInterface
     public delegate* unmanaged[Cdecl]<nint, int, int> GetChannelMuteStatus;
     public nint SetInstrumentMuteStatus;
     public nint GetInstrumentMuteStatus;
-    public nint PlayNote;
-    public nint StopNote;
+    public delegate* unmanaged[Cdecl]<nint, int, int, double, double, int> PlayNote;
+    public delegate* unmanaged[Cdecl]<nint, int, int> StopNote;
+}
+
+/// <summary>openmpt_module_ext_interface_interactive2 (libopenmpt 0.6 and later): 6 function pointers.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct Interactive2Interface
+{
+    public delegate* unmanaged[Cdecl]<nint, int, int> NoteOff;
+    public nint NoteFade;
+    public nint SetChannelPanning;
+    public nint GetChannelPanning;
+    public nint SetNoteFinetune;
+    public nint GetNoteFinetune;
 }
 
 /// <summary>
