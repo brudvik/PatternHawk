@@ -42,9 +42,10 @@ internal static class RadioFetch
     /// <summary>
     /// Downloads up to <paramref name="want"/> modules from <paramref name="picks"/> (skipping any that fail or are
     /// queued already) and adds each to the playlist as it arrives, the first one played when <paramref name="playFirst"/>.
+    /// Stops as soon as <paramref name="stillOn"/> says the radio was stopped (or Auto-DJ took over) meanwhile.
     /// </summary>
     public static async Task<int> AddAsync(IMediator mediator, IPlaylistStore store, IReadOnlyList<OnlineModule> picks, int want, bool playFirst,
-        CancellationToken ct)
+        Func<bool> stillOn, CancellationToken ct)
     {
         var added = 0;
         foreach (var pick in picks)
@@ -55,6 +56,7 @@ internal static class RadioFetch
             bool queued;
             lock (store.Gate) queued = store.Playlist.Entries.Any(e => string.Equals(e.FilePath, path, StringComparison.OrdinalIgnoreCase));
             if (queued) continue;
+            if (!stillOn()) break;
             if (await mediator.Send(new AddToPlaylist([path], PlayFirstAdded: playFirst && added == 0), ct) > 0) added++;
         }
         return added;
@@ -93,7 +95,8 @@ public sealed class StartRadioHandler(RadioState state, IOnlineRadio radio, IPla
             await mediator.Send(new ClearPlaylist(), ct);
             var added = await mediator.Send(new AddToPlaylist([first], PlayFirstAdded: true), ct) > 0 ? 1 : 0;
             added += await RadioFetch.AddAsync(
-                mediator, store, picks.Skip(next).ToList(), StartRadio.Ahead + 1 - added, playFirst: added == 0, ct);
+                mediator, store, picks.Skip(next).ToList(), StartRadio.Ahead + 1 - added, playFirst: added == 0,
+                () => state.Channel == command.Channel, ct);
             if (added > 0) return RadioOutcome.Playing;
             state.Channel = null;
             return RadioOutcome.Unreachable;
@@ -129,7 +132,7 @@ public sealed class TopUpRadioHandler(RadioState state, IOnlineRadio radio, IPla
             if (left >= StartRadio.Ahead) return 0;
             var want = StartRadio.Ahead - left;
             var picks = await radio.PickAsync(channel, want + 4, ct);
-            return await RadioFetch.AddAsync(mediator, store, picks, want, playFirst: false, ct);
+            return await RadioFetch.AddAsync(mediator, store, picks, want, playFirst: false, () => state.Channel == channel, ct);
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException
                                    || (ex is TaskCanceledException && !ct.IsCancellationRequested)) // a timeout

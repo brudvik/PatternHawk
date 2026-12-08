@@ -6,8 +6,11 @@ public sealed class LengthLimitedDecoderTests
 {
     private const int Rate = 1000;
 
-    /// <summary>A song of a fixed length at level 1; with Loop on it starts over, as libopenmpt does.</summary>
-    private sealed class Song(double seconds) : IModuleDecoder
+    /// <summary>
+    /// A song of a fixed length at level 1; with Loop on it starts over at <paramref name="restart"/>, as libopenmpt
+    /// does, or (<paramref name="playsOn"/>) just goes on, as libgme does.
+    /// </summary>
+    private sealed class Song(double seconds, double restart = 0, bool playsOn = false) : IModuleDecoder
     {
         private readonly int _frames = (int)(seconds * Rate);
         private int _at;
@@ -22,10 +25,10 @@ public sealed class LengthLimitedDecoderTests
             var n = 0;
             while (n < interleavedStereo.Length / 2)
             {
-                if (_at == _frames)
+                if (_at >= _frames)
                 {
                     if (!_loop) break;
-                    _at = 0;
+                    if (!playsOn) _at = (int)(restart * Rate);
                 }
                 interleavedStereo[n * 2] = interleavedStereo[n * 2 + 1] = 1f;
                 n++;
@@ -39,10 +42,10 @@ public sealed class LengthLimitedDecoderTests
         public void Seek(TimeSpan position)
         {
             LastSeek = position;
-            _at = Math.Min(_frames, (int)(position.TotalSeconds * Rate));
+            _at = playsOn ? (int)(position.TotalSeconds * Rate) : Math.Min(_frames, (int)(position.TotalSeconds * Rate));
         }
 
-        public void SeekOrder(int order) => _at = 0;
+        public void SeekOrder(int order) => _at = order * Rate; // each order is a second long
 
         public void SelectSubsong(int subsong) => _at = 0;
 
@@ -144,7 +147,7 @@ public sealed class LengthLimitedDecoderTests
         var d = new LengthLimitedDecoder(song);
         d.Apply(new RenderOptions(Loop: true, MaxLength: TimeSpan.FromSeconds(60)));
         d.Seek(TimeSpan.FromSeconds(7.5));
-        Assert.Equal(TimeSpan.FromSeconds(1.5), song.LastSeek);
+        Assert.InRange(song.LastSeek.TotalSeconds, 1.5, 1.6);
         Assert.Equal(TimeSpan.FromSeconds(7.5), d.Position.Time);
         Assert.Equal((60 - 7.5) * Rate * 2, RenderAll(d).Length);
     }
@@ -156,5 +159,49 @@ public sealed class LengthLimitedDecoderTests
         Assert.Equal(TimeSpan.FromSeconds(40), d.Info.Duration);
         d.Apply(new RenderOptions(Loop: false));
         Assert.Equal(TimeSpan.FromSeconds(3), d.Info.Duration);
+    }
+
+    [Fact]
+    public void Seeking_past_the_first_pass_lands_in_the_loop_from_the_restart_point()
+    {
+        // 10 s with an intro: every pass after the first plays 4 s to 10 s.
+        var song = new Song(10, restart: 4);
+        var d = new LengthLimitedDecoder(song);
+        d.Apply(new RenderOptions(Loop: true, MaxLength: TimeSpan.FromSeconds(60)));
+        d.Seek(TimeSpan.FromSeconds(10 + 6 + 2)); // the second loop, 2 s in
+        Assert.InRange(song.LastSeek.TotalSeconds, 6, 6.1);
+        Assert.Equal(TimeSpan.FromSeconds(18), d.Position.Time);
+    }
+
+    [Fact]
+    public void Seeking_game_music_that_plays_on_goes_straight_there()
+    {
+        var song = new Song(10, playsOn: true);
+        var d = new LengthLimitedDecoder(song);
+        d.Apply(new RenderOptions(Loop: true, MaxLength: TimeSpan.FromSeconds(60)));
+        d.Seek(TimeSpan.FromSeconds(25));
+        Assert.Equal(TimeSpan.FromSeconds(25), song.LastSeek);
+    }
+
+    [Fact]
+    public void Lowering_the_limit_while_playing_still_fades_out()
+    {
+        var d = Make(100, loop: false, limitSeconds: 0);
+        var buffer = new float[1000 * 2];
+        for (var i = 0; i < 40; i++) d.Render(buffer, Rate); // 40 s in
+        d.Apply(new RenderOptions(MaxLength: TimeSpan.FromSeconds(30)));
+        var rest = RenderAll(d);
+        Assert.Equal(LengthLimitedDecoder.FadeSeconds * Rate * 2, rest.Length);
+        Assert.InRange(rest[^1], 0f, 0.001f);
+    }
+
+    [Fact]
+    public void Choosing_an_order_keeps_the_passes_already_played_on_the_clock()
+    {
+        var d = Make(3, loop: true, limitSeconds: 60);
+        var buffer = new float[500 * 2];
+        for (var i = 0; i < 20; i++) d.Render(buffer, Rate); // 10 s: the fourth pass, 1 s in
+        d.SeekOrder(2);
+        Assert.Equal(11, d.Position.Time.TotalSeconds, 3);
     }
 }

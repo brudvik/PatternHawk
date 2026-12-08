@@ -11,8 +11,12 @@ public sealed class LengthLimitedDecoder(IModuleDecoder inner) : IModuleDecoder
 {
     public const double FadeSeconds = 5;
 
-    private TimeSpan _limit;
+    private TimeSpan _requested; // the limit chosen
+    private TimeSpan _limit; // the limit this module ends at: later than chosen when it was lowered while playing
     private bool _loop;
+    private int _rate = 44100;
+    private ModuleInfo? _restartFor;
+    private double? _restart; // where in the song a pass starts again (null: it plays on without starting over)
     private double _elapsed; // seconds rendered since the start (or since a seek)
     private ModuleInfo? _innerInfo;
     private ModuleInfo? _info;
@@ -48,6 +52,7 @@ public sealed class LengthLimitedDecoder(IModuleDecoder inner) : IModuleDecoder
 
     public int Render(Span<float> interleavedStereo, int sampleRate)
     {
+        _rate = sampleRate;
         if (!IsLimited)
         {
             var frames = inner.Render(interleavedStereo, sampleRate);
@@ -77,30 +82,73 @@ public sealed class LengthLimitedDecoder(IModuleDecoder inner) : IModuleDecoder
 
     public void Seek(TimeSpan position)
     {
-        var pass = inner.Info.Duration;
-        // A looping module is the same song over and over: seek within one pass.
-        inner.Seek(IsLimited && _loop && pass > TimeSpan.Zero ? TimeSpan.FromTicks(position.Ticks % pass.Ticks) : position);
-        _elapsed = Math.Max(0, position.TotalSeconds);
+        var pass = inner.Info.Duration.TotalSeconds;
+        var target = Math.Max(0, position.TotalSeconds);
+        if (IsLimited && _loop && pass > 0 && target >= pass && RestartPoint(pass) is { } restart)
+        {
+            // Past the first pass a looping module plays from its restart point to the end, again and again.
+            var loop = pass - restart;
+            inner.Seek(TimeSpan.FromSeconds(restart + (target - pass) % loop));
+        }
+        else
+        {
+            inner.Seek(TimeSpan.FromSeconds(target)); // game music plays on past its length: no wrapping
+        }
+        _elapsed = target;
+    }
+
+    /// <summary>
+    /// Where the song starts over after a pass: found once by playing (silently) across the end of the song.
+    /// Null when it does not start over (libgme just plays on), or the loop is too short to tell.
+    /// </summary>
+    private double? RestartPoint(double pass)
+    {
+        if (ReferenceEquals(_restartFor, inner.Info)) return _restart;
+        _restartFor = inner.Info;
+        _restart = null;
+        inner.Seek(TimeSpan.FromSeconds(Math.Max(0, pass - 0.05)));
+        var buffer = new float[64 * 2]; // small steps: the restart point is found to within 64 frames
+        var before = inner.Position.Time.TotalSeconds;
+        for (var rendered = 0; rendered < _rate; rendered += 64)
+        {
+            if (inner.Render(buffer, _rate) == 0) break;
+            var now = inner.Position.Time.TotalSeconds;
+            if (now < before - 0.5)
+            {
+                if (pass - now > 0.5) _restart = now;
+                break;
+            }
+            before = now;
+        }
+        return _restart;
     }
 
     public void SeekOrder(int order)
     {
+        // With Loop on the limit's clock counts every pass: keep the passes already played.
+        var passStart = IsLimited && _loop ? Math.Max(0, _elapsed - inner.Position.Time.TotalSeconds) : 0;
         inner.SeekOrder(order);
-        _elapsed = inner.Position.Time.TotalSeconds;
+        _elapsed = passStart + inner.Position.Time.TotalSeconds;
     }
 
     public void SelectSubsong(int subsong)
     {
         inner.SelectSubsong(subsong);
         _elapsed = 0;
+        _limit = _requested;
+        _info = null;
     }
 
     public void Apply(RenderOptions options)
     {
-        _limit = options.MaxLength < TimeSpan.Zero ? TimeSpan.Zero : options.MaxLength;
+        _requested = options.MaxLength < TimeSpan.Zero ? TimeSpan.Zero : options.MaxLength;
         _loop = options.Loop;
+        _limit = _requested;
         _info = null;
         inner.Apply(options);
+        // A limit lowered while the module plays still lets it fade out, rather than cutting it off at once.
+        if (IsLimited && _elapsed > 0 && _limit.TotalSeconds < _elapsed + FadeSeconds)
+            _limit = TimeSpan.FromSeconds(_elapsed + FadeSeconds);
     }
 
     public void GetChannelLevels(Span<float> levels) => inner.GetChannelLevels(levels);

@@ -73,7 +73,12 @@ public sealed unsafe class GmeDecoder : IModuleDecoder
     public int Render(Span<float> interleavedStereo, int sampleRate)
     {
         ThrowIfDisposed();
-        if (sampleRate != _rate) Reopen(sampleRate);
+        if (sampleRate != _rate)
+        {
+            // On the audio thread: a track that will not start again simply ends.
+            try { Reopen(sampleRate); }
+            catch (ModuleLoadException) { return 0; }
+        }
         if (_lib.TrackEnded(_emu) != 0) return 0;
         var samples = interleavedStereo.Length & ~1;
         if (_buffer.Length < samples) _buffer = new short[samples];
@@ -95,8 +100,19 @@ public sealed unsafe class GmeDecoder : IModuleDecoder
     {
         ThrowIfDisposed();
         if (subsong < 0 || subsong >= Info.Subsongs) return;
-        Info = ReadInfo(subsong);
-        StartTrack(subsong);
+        // A track libgme cannot start leaves the one playing as it was: Info then still names the old one.
+        var fadeBefore = _fadeStart;
+        try
+        {
+            var info = ReadInfo(subsong);
+            StartTrack(subsong);
+            Info = info;
+        }
+        catch (ModuleLoadException)
+        {
+            _fadeStart = fadeBefore;
+            if (_emu != 0) ApplyFade();
+        }
     }
 
     public void SeekOrder(int order)

@@ -1360,11 +1360,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private async Task<RadioOutcome> StartRadioAsync(RadioChannel channel)
     {
         var outcome = await _mediator.Send(new StartRadio(channel));
-        if (outcome != RadioOutcome.Playing) return outcome;
-        var name = _loc.Get("Radio.Channel." + channel.Id);
-        RadioName = channel.Words is null ? name : $"{name} · {channel.Words}";
-        await LoadSmartListsAsync(); // Auto-DJ is off now
-        SelectedTab = 0;
+        if (outcome == RadioOutcome.Playing)
+        {
+            var name = _loc.Get("Radio.Channel." + channel.Id);
+            RadioName = channel.Words is null ? name : $"{name} · {channel.Words}";
+            SelectedTab = 0;
+        }
+        // Even a start that failed half-way may have emptied the playlist and turned Auto-DJ off.
+        await LoadSmartListsAsync();
         await RefreshPlaylistAsync();
         await RefreshFormatsAsync(); // what it fetched joined the library
         return outcome;

@@ -81,7 +81,6 @@ public sealed class ExportModulesHandler(IMediator mediator, ModuleService modul
             {
                 var result = await mediator.Send(
                     new ExportModule(sources[i], targets[i], command.Format, null, command.Mp3Kbps, command.CoverPng, jobs[i].Subsong), token);
-                BatchExportProgress progress;
                 lock (gate)
                 {
                     done++;
@@ -94,9 +93,9 @@ public sealed class ExportModulesHandler(IMediator mediator, ModuleService modul
                     {
                         failed.Add(new BatchExportFailure(sources[i] + jobs[i].Suffix, result.Error ?? "?"));
                     }
-                    progress = new BatchExportProgress(done, sources.Count, Path.GetFileName(targets[i]));
+                    // Reported under the lock, so two workers finishing together cannot post 20/20 before 19/20.
+                    command.Progress?.Report(new BatchExportProgress(done, sources.Count, Path.GetFileName(targets[i])));
                 }
-                command.Progress?.Report(progress);
             });
         }
         catch (OperationCanceledException)

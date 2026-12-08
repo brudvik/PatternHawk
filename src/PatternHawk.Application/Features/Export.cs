@@ -51,11 +51,16 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
         // limit a looping module is exported once through.
         var options = engine.Options;
         decoder.Apply(options with { Loop = options.Loop && options.MaxLength > TimeSpan.Zero });
-        if (command.Subsong > 0) decoder.SelectSubsong(command.Subsong);
 
         var temp = command.TargetPath + ".part";
         try
         {
+            // A song number the module does not have is ignored; one it has that will not start is a failure.
+            if (command.Subsong > 0 && command.Subsong < decoder.Info.Subsongs)
+            {
+                decoder.SelectSubsong(command.Subsong);
+                if (decoder.Info.Subsong != command.Subsong) return new ExportResult(false, TimeSpan.Zero, 0, $"track {command.Subsong + 1} will not start");
+            }
             long frames = 0;
             await Task.Run(() =>
             {
@@ -91,7 +96,8 @@ public sealed class ExportModuleHandler(ModuleService modules, IPlaybackEngine e
             command.Progress?.Report(1);
             return new ExportResult(true, TimeSpan.FromSeconds(frames / (double)SampleRate), new FileInfo(command.TargetPath).Length);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or InvalidOperationException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or OperationCanceledException or InvalidOperationException
+                                       or ModuleLoadException)
         {
             try { File.Delete(temp); } catch (IOException) { }
             return new ExportResult(false, TimeSpan.Zero, 0, ex.Message);

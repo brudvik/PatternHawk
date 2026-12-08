@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Sound window lights the preset in use, as the menu does; its preset buttons all looked the same before.
 - The smart playlist editor says "None chosen: every format" only when no format is chosen.
 - The "Every track as its own file" box in batch export has a name for screen readers.
+- A track of a game music file that libgme cannot start no longer crashes the app or stops a batch export: that
+  track is listed as failed, and in the player the track playing goes on.
+- With Loop and a length limit on, seeking past the first pass plays what the waveform shows: a module that starts
+  over from a later order (after an intro) is found there, and game music, which just plays on, is seeked straight
+  to the spot.
+- Choosing an order in a looping module no longer restarts the length limit's clock.
+- Lowering the length limit while a module plays past the new limit fades it out over five seconds instead of
+  cutting it off.
+- Stopping the radio, or starting Auto-DJ, while the radio is downloading no longer adds radio modules to the
+  playlist afterwards.
+- When the radio fails to start after emptying the playlist, the window shows the playlist and Auto-DJ as they are.
+- The batch export progress bar no longer stops short of 100% when two exports finish at the same moment.
 
 ## [0.3.0] - 2026-12-08
 
