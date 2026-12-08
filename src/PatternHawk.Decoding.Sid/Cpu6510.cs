@@ -45,6 +45,7 @@ internal sealed class Cpu6510(ICpuBus bus)
         P = U | I;
         Jammed = false;
         _irqDelayed = false;
+        _branchIrq = null;
     }
 
     /// <summary>Runs one instruction, or enters an interrupt that was pending.</summary>
@@ -57,8 +58,9 @@ internal sealed class Cpu6510(ICpuBus bus)
         }
         var nmi = bus.TakeNmi();
         var iFlag = _irqDelayed ? _pollI : P & I;
-        var irq = bus.IrqSampled && iFlag == 0;
+        var irq = (_branchIrq ?? bus.IrqSampled) && iFlag == 0;
         _irqDelayed = false;
+        _branchIrq = null;
         if (nmi || irq)
         {
             Interrupt(nmi ? (ushort)0xFFFA : (ushort)0xFFFE, brk: false);
@@ -94,10 +96,10 @@ internal sealed class Cpu6510(ICpuBus bus)
         }
         Push((byte)(PC >> 8));
         Push((byte)PC);
+        // An NMI that has arrived by now (the fourth cycle) takes over a BRK/IRQ's vector: the "hijack".
+        if (vector == 0xFFFE && bus.TakeNmi()) vector = 0xFFFA;
         Push((byte)((P | U) & ~B | (brk ? B : 0)));
         P |= I;
-        // An NMI arriving while a BRK/IRQ pushes takes over its vector (the "hijack").
-        if (vector == 0xFFFE && bus.TakeNmi()) vector = 0xFFFA;
         var lo = Rd(vector);
         PC = (ushort)(lo | Rd(vector + 1) << 8);
     }
@@ -326,9 +328,13 @@ internal sealed class Cpu6510(ICpuBus bus)
     {
         var offset = (sbyte)Fetch();
         if (!taken) return;
+        // A taken branch that stays in its page polls for IRQ in its second cycle, not its last: an IRQ arriving
+        // during that cycle waits for one more instruction.
+        var irqAtSecondCycle = bus.IrqSampled;
         Rd(PC);
         var target = (ushort)(PC + offset);
         if ((target & 0xFF00) != (PC & 0xFF00)) Rd((PC & 0xFF00) | (target & 0xFF));
+        else _branchIrq = irqAtSecondCycle;
         PC = target;
     }
 
@@ -643,6 +649,7 @@ internal sealed class Cpu6510(ICpuBus bus)
     }
 
     private int _pollI;
+    private bool? _branchIrq; // the IRQ poll of a taken branch within its page (see Branch)
 
     private void Slo(int a) { var r = Rmw(a, Op.Asl); A |= r; SetNZ(A); }
 

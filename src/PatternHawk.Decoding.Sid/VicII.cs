@@ -69,8 +69,9 @@ internal sealed class VicII
 
         if (_cycle == 0)
             _badLine = _denLatched && _line is >= 0x30 and <= 0xF7 && (_line & 7) == (_regs[0x11] & 7);
-        // BA goes low three cycles before the 40 character fetches (cycles 15..54).
-        StealsBus = _badLine && _cycle is >= 12 and <= 54;
+        // BA goes low three cycles before the 40 character fetches: cycles 12..54 of the line counted from 1 as in
+        // the VIC-II documentation, 11..53 here, where 0 is the cycle the raster line changes.
+        StealsBus = _badLine && _cycle is >= 11 and <= 53;
     }
 
     public byte Read(int reg)
@@ -102,7 +103,7 @@ internal sealed class VicII
                 // Moving the compare line onto the current line raises the interrupt at once.
                 if (_compareLine != before && _compareLine == _line) _irqFlags |= 0x01;
                 if (reg == 0x11 && _line == 0x30 && (value & 0x10) != 0) _denLatched = true;
-                if (_cycle < 12 || _cycle > 54)
+                if (_cycle < 11 || _cycle > 53)
                     _badLine = _denLatched && _line is >= 0x30 and <= 0xF7 && (_line & 7) == (_regs[0x11] & 7);
                 break;
             }
