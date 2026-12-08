@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private Size _fullSize = new(1280, 860);
     private PixelPoint? _fullPosition;
     private MediaSessionBridge? _media;
+    private IGlobalHotkeys? _hotkeys;
 
     public MainWindow()
     {
@@ -59,15 +60,34 @@ public partial class MainWindow : Window
         {
             if (Vm is { } vm && _media is null && MediaSessions.TryCreate(this) is { } session)
                 _media = new MediaSessionBridge(session, vm, vm.ReadMediaState, vm.HandleMediaButton);
+            ApplyGlobalHotkeys();
         };
         Closed += (_, _) =>
         {
             _media?.Dispose();
             _media = null;
+            _hotkeys?.Dispose();
+            _hotkeys = null;
         };
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
+
+    /// <summary>Takes or lets go of the global keys to match the setting.</summary>
+    private void ApplyGlobalHotkeys()
+    {
+        if (Vm is not { } vm) return;
+        if (!vm.GlobalHotkeys)
+        {
+            _hotkeys?.Dispose();
+            _hotkeys = null;
+            return;
+        }
+        if (_hotkeys is not null || GlobalHotkeys.TryCreate() is not { } keys) return;
+        _hotkeys = keys;
+        keys.Pressed += (_, button) => Dispatcher.UIThread.Post(() => Vm?.HandleMediaButton(button));
+        vm.ReportGlobalHotkeys(keys.Registered, GlobalHotkeys.Count);
+    }
 
     // ---------------- Our own title bar ----------------
 
@@ -160,6 +180,7 @@ public partial class MainWindow : Window
             {
                 if (args.PropertyName == nameof(MainViewModel.IsMiniMode)) ApplyMiniMode(vm.IsMiniMode);
                 if (args.PropertyName == nameof(MainViewModel.IsDemoMode)) ApplyDemoMode(vm.IsDemoMode);
+                if (args.PropertyName == nameof(MainViewModel.GlobalHotkeys) && IsVisible) ApplyGlobalHotkeys();
             };
         }
     }

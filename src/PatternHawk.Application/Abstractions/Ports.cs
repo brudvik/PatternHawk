@@ -156,7 +156,8 @@ public sealed record AppSettings(
     ScrollerMode Scroller = ScrollerMode.Smart,
     int CrossfadeSeconds = 0,
     string? ModArchiveKey = null,
-    MiniVisual MiniVisual = MiniVisual.Spectrum)
+    MiniVisual MiniVisual = MiniVisual.Spectrum,
+    bool GlobalHotkeys = true)
 {
     public static AppSettings Default { get; } = new(RenderOptions.Default, 0.8f, []);
 }

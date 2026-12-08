@@ -44,6 +44,18 @@ public sealed class SetCrossfadeHandler(ISettingsStore settings, Playback.IPlayb
     }
 }
 
+/// <summary>Turns the global keys (Ctrl+Alt+Home and friends) on or off.</summary>
+public sealed record SetGlobalHotkeys(bool Enabled) : ICommand;
+
+public sealed class SetGlobalHotkeysHandler(ISettingsStore settings) : ICommandHandler<SetGlobalHotkeys>
+{
+    public async ValueTask<Unit> Handle(SetGlobalHotkeys command, CancellationToken ct)
+    {
+        await settings.SaveAsync(settings.Current with { GlobalHotkeys = command.Enabled }, ct);
+        return Unit.Value;
+    }
+}
+
 /// <summary>Saves what the mini player shows.</summary>
 public sealed record SetMiniVisual(MiniVisual Visual) : ICommand;
 

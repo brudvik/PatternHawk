@@ -148,6 +148,8 @@ apart again. ← → change part, P shows the pattern on top, Space pauses, Esc 
 | Ctrl+M | Mini player |
 | F11 | Demo mode |
 | ← → · P · T · Esc | In demo mode: change part · pattern on top · scroller text · leave |
+| Ctrl+Alt+Home · End · PgUp · PgDn | Anywhere, even when another program has focus: play/pause · stop · previous · next (Ctrl+Option on a Mac; on Linux bind keys to `playerctl` instead) |
+| Media keys | Play/pause, stop, previous, next, also from the system's now-playing panel |
 
 ## Architecture
 

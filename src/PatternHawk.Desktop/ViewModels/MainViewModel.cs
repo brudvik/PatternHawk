@@ -137,6 +137,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _scroller = s.Scroller;
         _crossfadeSeconds = s.CrossfadeSeconds;
         _miniVisual = s.MiniVisual;
+        _globalHotkeys = s.GlobalHotkeys;
         engine.Crossfade = TimeSpan.FromSeconds(s.CrossfadeSeconds);
         _artist = _loc.Get("NowPlaying.Hint");
         _scrollText = BuildScrollText(null);
@@ -661,6 +662,33 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         await _mediator.Send(new ConfirmAdvance(path));
         await RefreshPlaylistAsync();
+    }
+
+    // ---------------- Global keys ----------------
+
+    /// <summary>Whether Ctrl+Alt+Home/End/Page Up/Page Down work while other programs have focus.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AreGlobalHotkeysOff))]
+    private bool _globalHotkeys;
+
+    public bool AreGlobalHotkeysOff => !GlobalHotkeys;
+
+    /// <summary>Global keys exist on Windows and macOS; on Linux the desktop's shortcuts reach us through MPRIS.</summary>
+    public bool CanUseGlobalHotkeys { get; } = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS();
+
+    [RelayCommand]
+    private async Task ChangeGlobalHotkeys(string on)
+    {
+        var value = on == "1";
+        if (value == GlobalHotkeys) return;
+        GlobalHotkeys = value;
+        await _mediator.Send(new SetGlobalHotkeys(value));
+    }
+
+    /// <summary>Says so when another program holds some of the keys.</summary>
+    public void ReportGlobalHotkeys(int registered, int wanted)
+    {
+        if (registered < wanted) StatusMessage = _loc.Format("Status.HotkeysBusy", wanted - registered);
     }
 
     // ---------------- Mini player ----------------

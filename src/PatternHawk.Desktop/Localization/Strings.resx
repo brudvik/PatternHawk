@@ -260,4 +260,9 @@
   <data name="Online.Queue" xml:space="preserve"><value>Add to playlist</value></data>
   <data name="Online.Results" xml:space="preserve"><value>Search results</value></data>
   <data name="Mini.VisualTip" xml:space="preserve"><value>Click to change the picture: spectrum, scope, channels, demo</value></data>
+  <data name="Menu.HotkeysHeader" xml:space="preserve"><value>GLOBAL KEYS</value></data>
+  <data name="Hotkeys.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Hotkeys.On" xml:space="preserve"><value>Ctrl+Alt+Home …</value></data>
+  <data name="Hotkeys.Tip" xml:space="preserve"><value>Work while other programs have focus: Ctrl+Alt+Home play/pause, Ctrl+Alt+End stop, Ctrl+Alt+Page Up previous, Ctrl+Alt+Page Down next (Ctrl+Option on a Mac)</value></data>
+  <data name="Status.HotkeysBusy" xml:space="preserve"><value>{0} of the global keys are taken by another program</value></data>
 </root>
