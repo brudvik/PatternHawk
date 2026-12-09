@@ -14,6 +14,8 @@
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-blue">
 </p>
 
+<p align="center"><a href="https://www.brudvik.org/prosjekter/patternhawk">Project page on brudvik.org</a></p>
+
 <p align="center">
   <b>A modern player for tracker music.</b><br>
   MOD, S3M, XM, IT, MPTM, AHX, HVL and everything else libopenmpt understands — and game music (NSF, SPC, VGM ...) —
