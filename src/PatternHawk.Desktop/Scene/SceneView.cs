@@ -11,8 +11,10 @@ using SkiaSharp;
 namespace PatternHawk.Desktop.Scene;
 
 /// <summary>
-/// The demoscene layer: animates every frame while it is visible (and rests while the window is minimised),
-/// listens to the music through <see cref="Bands"/> and <see cref="Levels"/>, and draws with <see cref="SceneRenderer"/>.
+/// The demoscene layer: animates while it is visible (and rests while the window is minimised), listens to the music
+/// through <see cref="Bands"/> and <see cref="Levels"/>, and draws with <see cref="SceneRenderer"/>. It draws at most
+/// 60 frames a second while music plays in the active window, fewer when the window is in the background, and slowly
+/// when nothing plays (see <see cref="FrameInterval"/>).
 /// </summary>
 public sealed class SceneView : Control
 {
@@ -34,6 +36,14 @@ public sealed class SceneView : Control
     public static readonly StyledProperty<string> ScrollTextProperty =
         AvaloniaProperty.Register<SceneView, string>(nameof(ScrollText), "");
 
+    public static readonly StyledProperty<bool> IsPlayingProperty =
+        AvaloniaProperty.Register<SceneView, bool>(nameof(IsPlaying), true);
+
+    private static readonly TimeSpan PlayingInterval = TimeSpan.FromSeconds(1 / 60.0);
+    private static readonly TimeSpan BackgroundInterval = TimeSpan.FromSeconds(1 / 30.0);
+    private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(1 / 20.0);
+    private static readonly TimeSpan HiddenInterval = TimeSpan.FromMilliseconds(300);
+
     private static SKTypeface? _typeface;
 
     private readonly SceneRenderer _renderer;
@@ -46,12 +56,19 @@ public sealed class SceneView : Control
     private float _kick;
     private float _effectChanged;
     private bool _wasShowing;
+    private TimeSpan _lastDrawn = TimeSpan.MinValue;
+    private readonly DispatcherTimer _wait = new();
 
     public SceneView()
     {
         _renderer = new SceneRenderer(LoadFont(), Typeface, Logo);
         IsHitTestVisible = false;
         ClipToBounds = true;
+        _wait.Tick += (_, _) =>
+        {
+            _wait.Stop();
+            RequestFrame();
+        };
     }
 
     private float? _steppedTime;
@@ -83,6 +100,9 @@ public sealed class SceneView : Control
     public float[]? Levels { get => GetValue(LevelsProperty); set => SetValue(LevelsProperty, value); }
 
     public string ScrollText { get => GetValue(ScrollTextProperty); set => SetValue(ScrollTextProperty, value); }
+
+    /// <summary>Whether music plays: without it the scene goes on, slower, to spare the processor.</summary>
+    public bool IsPlaying { get => GetValue(IsPlayingProperty); set => SetValue(IsPlayingProperty, value); }
 
     /// <summary>Index into <see cref="ScenePalette.All"/>.</summary>
     public int Palette { get => GetValue(PaletteProperty); set => SetValue(PaletteProperty, value); }
@@ -149,7 +169,11 @@ public sealed class SceneView : Control
     {
         base.OnPropertyChanged(change);
         if (change.Property == DemoEffectProperty) _effectChanged = Now;
-        if (change.Property == ModeProperty || change.Property == IsVisibleProperty) RequestFrame();
+        if (change.Property == ModeProperty || change.Property == IsVisibleProperty || change.Property == IsPlayingProperty)
+        {
+            _wait.Stop(); // a slow wait need not be waited out
+            RequestFrame();
+        }
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -163,11 +187,25 @@ public sealed class SceneView : Control
     {
         base.OnDetachedFromVisualTree(e);
         _attached = false;
+        _wait.Stop();
+    }
+
+    /// <summary>The time between frames: full speed only while music plays in the active window.</summary>
+    private TimeSpan FrameInterval() =>
+        !IsPlaying ? IdleInterval
+        : TopLevel.GetTopLevel(this) is Window { IsActive: false } ? BackgroundInterval
+        : PlayingInterval;
+
+    /// <summary>Asks for the next frame after <paramref name="delay"/>.</summary>
+    private void RequestFrameAfter(TimeSpan delay)
+    {
+        _wait.Interval = delay;
+        _wait.Start();
     }
 
     private void RequestFrame()
     {
-        if (_frameRequested || !_attached || Mode == SceneMode.Off || _steppedTime is not null) return;
+        if (_frameRequested || _wait.IsEnabled || !_attached || Mode == SceneMode.Off || _steppedTime is not null) return;
         if (TopLevel.GetTopLevel(this) is not { } top) return;
         _frameRequested = true;
         top.RequestAnimationFrame(OnFrame);
@@ -185,14 +223,27 @@ public sealed class SceneView : Control
         if (!showing)
         {
             // Nothing to see: look again in a moment instead of drawing.
-            DispatcherTimer.RunOnce(RequestFrame, TimeSpan.FromMilliseconds(300));
+            RequestFrameAfter(HiddenInterval);
             return;
         }
+
+        // Screens faster than 60 Hz ask for frames more often than the interval: skip those until one is due.
+        var interval = FrameInterval();
+        var now = _clock.Elapsed;
+        var due = _lastDrawn + interval - TimeSpan.FromMilliseconds(2);
+        if (now < due)
+        {
+            if (interval > PlayingInterval) RequestFrameAfter(due - now);
+            else RequestFrame();
+            return;
+        }
+        _lastDrawn = now;
 
         Listen();
         Animated?.Invoke(this, (Now, _kick));
         InvalidateVisual();
-        RequestFrame();
+        if (interval > PlayingInterval) RequestFrameAfter(interval);
+        else RequestFrame();
     }
 
     /// <summary>Bass from the lowest bands; a kick when the bass jumps above its running average.</summary>

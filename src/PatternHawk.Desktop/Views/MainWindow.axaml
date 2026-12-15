@@ -443,7 +443,7 @@
           <Border Grid.Row="1" CornerRadius="12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
             <Panel>
               <!-- The demoscene behind the notes: stars, scroller, plasma (see ☰ → Scene effects) -->
-              <sc:SceneView Palette="{Binding PaletteIndex}" Mode="{Binding Settings.SceneMode}" Bands="{Binding SpectrumBands}" Levels="{Binding ChannelLevels}"
+              <sc:SceneView IsPlaying="{Binding IsPlaying}" Palette="{Binding PaletteIndex}" Mode="{Binding Settings.SceneMode}" Bands="{Binding SpectrumBands}" Levels="{Binding ChannelLevels}"
                             ScrollText="{Binding ScrollText}" IsVisible="{Binding Settings.SceneBehind}" />
               <c:PatternView x:Name="Pattern" Pattern="{Binding Pattern}" CurrentRow="{Binding CurrentRow}" Levels="{Binding ChannelLevels}"
                              Frame="{Binding Frame}" MutedChannels="{Binding MutedChannels}" SceneBehind="{Binding Settings.SceneBehind}"
@@ -844,7 +844,7 @@
                 <c:SpectrumView IsVisible="{Binding IsMiniSpectrum}" Bands="{Binding SpectrumBands}" Frame="{Binding Frame}" BarWidth="3" />
                 <c:ScopeView IsVisible="{Binding IsMiniScope}" Samples="{Binding ScopeSamples}" Frame="{Binding Frame}" ClipToBounds="True" />
                 <c:ChannelMetersView IsVisible="{Binding IsMiniChannels}" Levels="{Binding ChannelLevels}" Frame="{Binding Frame}" />
-                <sc:SceneView IsVisible="{Binding IsMiniScene}" Margin="-6" Mode="Demo" DemoEffect="{Binding DemoEffect}"
+                <sc:SceneView IsPlaying="{Binding IsPlaying}" IsVisible="{Binding IsMiniScene}" Margin="-6" Mode="Demo" DemoEffect="{Binding DemoEffect}"
                               Palette="{Binding PaletteIndex}" Bands="{Binding SpectrumBands}" Levels="{Binding ChannelLevels}" />
               </Panel>
             </Border>
@@ -855,7 +855,7 @@
                   BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" ClipToBounds="True"
                   ToolTip.Tip="{l:Tr Mini.InfoTip}" chrome:WindowDecorationProperties.ElementRole="User">
             <Panel>
-              <sc:SceneView Palette="{Binding PaletteIndex}" Mode="{Binding Settings.SceneMode}" Bands="{Binding SpectrumBands}"
+              <sc:SceneView IsPlaying="{Binding IsPlaying}" Palette="{Binding PaletteIndex}" Mode="{Binding Settings.SceneMode}" Bands="{Binding SpectrumBands}"
                             Levels="{Binding ChannelLevels}" ScrollText="{Binding ScrollText}" Opacity="0.55" IsHitTestVisible="False"
                             AutomationProperties.AccessibilityView="Raw">
                 <sc:SceneView.IsVisible>
@@ -921,7 +921,7 @@
     <Panel x:Name="DemoLayer" IsVisible="{Binding IsDemoMode}" Background="Black" Cursor="None" Focusable="True"
            AutomationProperties.ControlTypeOverride="Pane" AutomationProperties.IsControlElementOverride="True"
            AutomationProperties.Name="{l:Tr Menu.DemoMode}" AutomationProperties.HelpText="{l:Tr Demo.Hint}">
-      <sc:SceneView Palette="{Binding PaletteIndex}" x:Name="DemoScene" Mode="Demo" DemoEffect="{Binding DemoEffect}" Bands="{Binding SpectrumBands}"
+      <sc:SceneView IsPlaying="{Binding IsPlaying}" Palette="{Binding PaletteIndex}" x:Name="DemoScene" Mode="Demo" DemoEffect="{Binding DemoEffect}" Bands="{Binding SpectrumBands}"
                     Levels="{Binding ChannelLevels}" ScrollText="{Binding ScrollText}" />
       <Image x:Name="DemoLogo" Source="{StaticResource LogoCombined}" Height="96" Margin="0,64,0,0" AutomationProperties.AccessibilityView="Raw"
              HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False">

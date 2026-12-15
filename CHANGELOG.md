@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The scene effects use far less processor time: at most 60 frames a second (screens faster than that no longer
+  draw more), 30 while the window is in the background, and 20 while nothing plays.
+
 ### Fixed
 
 - Looking for Discord on Windows no longer opens its connection just to see whether it is there (Discord logged
