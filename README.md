@@ -38,6 +38,12 @@ screen into a demo, with thirteen effects that follow the music.
 Runs on Windows, Linux and macOS, and updates itself. Download it from
 [Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
+### New in 0.5.1
+
+- Far less processor time: the scene effects draw at most 60 frames a second, and when the music stops the scene
+  behind the notes comes to rest and draws nothing until it starts again; idle, the player uses well under 1%
+- Hidden scene effects give back their memory
+
 ### New in 0.5.0
 
 - Make a music video (MP4) of a module, as the player shows it, and export each channel to a FLAC of its own
