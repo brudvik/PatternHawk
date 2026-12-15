@@ -169,6 +169,7 @@ public sealed class SceneView : Control
     {
         base.OnPropertyChanged(change);
         if (change.Property == DemoEffectProperty) _effectChanged = Now;
+        if (change.Property == ModeProperty && Mode == SceneMode.Off) _renderer.Release();
         if (change.Property == ModeProperty || change.Property == IsVisibleProperty || change.Property == IsPlayingProperty)
         {
             _wait.Stop(); // a slow wait need not be waited out
@@ -188,6 +189,7 @@ public sealed class SceneView : Control
         base.OnDetachedFromVisualTree(e);
         _attached = false;
         _wait.Stop();
+        _renderer.Release();
     }
 
     /// <summary>The time between frames: full speed only while music plays in the active window.</summary>
@@ -219,6 +221,7 @@ public sealed class SceneView : Control
         var minimized = TopLevel.GetTopLevel(this) is Window { WindowState: WindowState.Minimized };
         var showing = IsEffectivelyVisible && !minimized;
         if (showing && !_wasShowing) _effectChanged = Now; // shown again: start the part over
+        if (!showing && _wasShowing && !minimized) _renderer.Release(); // hidden: give its memory back until shown
         _wasShowing = showing;
         if (!showing)
         {

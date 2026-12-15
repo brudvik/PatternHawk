@@ -39,9 +39,21 @@ public sealed class SceneRendererTests
         Assert.All(pixels, p => Assert.Equal(0, p.Alpha));
     }
 
-    private static SKColor[] RenderFrames(SceneMode mode, DemoEffect effect, int frames)
+    [Fact]
+    public void Draws_again_after_giving_up_its_surfaces()
     {
         using var renderer = new SceneRenderer();
+        RenderFrames(SceneMode.Demo, DemoEffect.Plasma, frames: 1, renderer);
+        renderer.Release();
+        renderer.Release(); // twice is harmless
+        var pixels = RenderFrames(SceneMode.Demo, DemoEffect.Plasma, frames: 1, renderer);
+        Assert.True(pixels.Count(p => p.Red + p.Green + p.Blue > 40) > pixels.Length / 3);
+    }
+
+    private static SKColor[] RenderFrames(SceneMode mode, DemoEffect effect, int frames, SceneRenderer? shared = null)
+    {
+        using var own = shared is null ? new SceneRenderer() : null;
+        var renderer = shared ?? own!;
         using var bitmap = new SKBitmap(new SKImageInfo(320, 200, SKColorType.Rgba8888, SKAlphaType.Premul));
         using var canvas = new SKCanvas(bitmap);
         canvas.Clear(SKColors.Transparent);

@@ -76,6 +76,12 @@ public sealed class SceneRenderer : IDisposable
 
     private static readonly SKColor Surface = new(0x10, 0x14, 0x1C);
 
+    /// <summary>
+    /// GPU surfaces given up by <see cref="Release"/>: they belong to the render thread's GPU context, so they are
+    /// freed there, at the next frame any scene draws.
+    /// </summary>
+    private static readonly List<SKSurface> Released = [];
+
     private readonly object _gate = new();
     private readonly Dictionary<DemoEffect, SKRuntimeEffect?> _effects = [];
     private readonly (float X, float Y, float Z)[] _stars = new (float, float, float)[StarCount];
@@ -144,6 +150,7 @@ public sealed class SceneRenderer : IDisposable
     /// <param name="gpu">The GPU context of <paramref name="target"/>, or null when drawing in software.</param>
     public void Render(SKCanvas target, SKRect dest, GRRecordingContext? gpu, SceneFrame frame)
     {
+        FreeReleased();
         lock (_gate)
         {
             if (_disposed || frame.Mode == SceneMode.Off || dest.Width < 4 || dest.Height < 4) return;
@@ -232,6 +239,45 @@ public sealed class SceneRenderer : IDisposable
         }
         var t = Math.Clamp((frame.Time - _paletteChanged) / PaletteFade, 0, 1);
         _palette = _paletteFrom.Lerp(ScenePalette.All[_paletteIndex], t * t * (3 - 2 * t));
+    }
+
+    /// <summary>
+    /// Gives up the surfaces drawn on (up to 2560×1440 each) while the scene is not shown; the next frame makes them
+    /// again. Safe from any thread: memory surfaces are freed at once, GPU ones on the render thread.
+    /// </summary>
+    public void Release()
+    {
+        lock (_gate)
+        {
+            if (_surface is null && _lowSurface is null) return;
+            if (_surfaceContext is null)
+            {
+                _surface?.Dispose();
+                _lowSurface?.Dispose();
+            }
+            else
+            {
+                lock (Released)
+                {
+                    if (_surface is not null) Released.Add(_surface);
+                    if (_lowSurface is not null) Released.Add(_lowSurface);
+                }
+            }
+            _surface = _lowSurface = null;
+            _surfaceContext = null;
+            _surfaceSize = default;
+            _lowSize = default;
+        }
+    }
+
+    private static void FreeReleased()
+    {
+        lock (Released)
+        {
+            if (Released.Count == 0) return;
+            foreach (var surface in Released) surface.Dispose();
+            Released.Clear();
+        }
     }
 
     private bool EnsureSurface(SKSizeI size, GRRecordingContext? gpu)

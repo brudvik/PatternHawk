@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   meters and scope are no longer redrawn 60 times a second while nothing changes.
 - The pattern view draws each frame with less work: channel names, row numbers and the copper bar are made once
   and kept, instead of anew for every frame.
+- A scene effect that is hidden (the mini player's while the full window shows, demo mode after it is left, the
+  pattern view's when switched off) gives back the memory it draws in, and makes it again when shown.
 
 ### Fixed
 
