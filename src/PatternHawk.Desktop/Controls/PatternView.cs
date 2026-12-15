@@ -54,7 +54,28 @@ public sealed class PatternView : Control
     private const double RowNumberWidth = 34;
     private const double Pad = 14;
 
-    private readonly Dictionary<(string, IBrush), FormattedText> _textCache = [];
+    /// <summary>00–FF, so pattern and row numbers need no new string each frame.</summary>
+    private static readonly string[] Hex = Enumerable.Range(0, 256).Select(i => i.ToString("X2", CultureInfo.InvariantCulture)).ToArray();
+
+    /// <summary>The glint that sweeps across the copper bar; only its place changes.</summary>
+    private static readonly IImmutableBrush Glint = new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.FromArgb(0, 255, 255, 255), 0),
+            new GradientStop(Color.FromArgb(18, 255, 255, 255), 0.5),
+            new GradientStop(Color.FromArgb(0, 255, 255, 255), 1),
+        },
+    }.ToImmutable();
+
+    /// <summary>The copper bar at each step of its glow, made when first needed.</summary>
+    private static readonly IImmutableBrush?[] CopperBars = new IImmutableBrush?[CopperSteps + 1];
+    private const int CopperSteps = 32;
+
+    private readonly Dictionary<(string, IBrush, Typeface?, double), FormattedText> _textCache = [];
+    private readonly List<string> _channelNames = [];
     private double _charWidth;
 
     static PatternView()
@@ -133,7 +154,7 @@ public sealed class PatternView : Control
         var x0 = Pad + RowNumberWidth;
 
         // Header: pattern number, then per channel a label, mute state and level meter.
-        ctx.DrawText(Text($"P{pattern.Index:X2}", Palette.Muted), new Point(Pad, 8));
+        ctx.DrawText(Text("P" + HexText(pattern.Index), Palette.Muted), new Point(Pad, 8));
 
         // More channels than fit: a thin scroll track under the headers shows which ones are in view.
         if (pattern.Channels > visible)
@@ -154,7 +175,7 @@ public sealed class PatternView : Control
             var x = x0 + i * colWidth;
             var isMuted = muted?.Contains(ch) == true;
             ctx.FillRectangle(Palette.Divider, new Rect(x, 8, 1, HeaderHeight - 16));
-            ctx.DrawText(Text($"{ChannelLabel} {ch + 1}", isMuted ? Palette.Empty : Palette.Muted, Palette.Sans, 11), new Point(x + 10, 8));
+            ctx.DrawText(Text(ChannelName(ch), isMuted ? Palette.Empty : Palette.Muted, Palette.Sans, 11), new Point(x + 10, 8));
             if (isMuted)
             {
                 var label = Text(MutedLabel, Palette.Accent, Palette.Sans, 11);
@@ -197,7 +218,7 @@ public sealed class PatternView : Control
 
             var ty = y + (RowHeight - FontSize * 1.3) / 2;
             var numBrush = k == 0 ? Palette.Accent : row % 4 == 0 ? Palette.TextDim : Palette.RowNumber;
-            ctx.DrawText(Text(row.ToString("X2", CultureInfo.InvariantCulture), numBrush), new Point(Pad, ty));
+            ctx.DrawText(Text(HexText(row), numBrush), new Point(Pad, ty));
 
             for (var i = 0; i < visible; i++)
             {
@@ -224,36 +245,43 @@ public sealed class PatternView : Control
         var levels = Levels;
         float peak = 0;
         if (levels is not null) foreach (var l in levels) peak = Math.Max(peak, l);
-        var glow = 0.15 + 0.1 * Math.Clamp(peak, 0, 1);
-        var bar = new LinearGradientBrush
-        {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb((byte)(255 * glow * 0.6), 0x5A, 0x32, 0x0C), 0),
-                new GradientStop(Color.FromArgb((byte)(255 * glow), 0xF2, 0xA9, 0x3B), 0.42),
-                new GradientStop(Color.FromArgb((byte)(255 * glow), 0xFF, 0xE2, 0xA8), 0.5),
-                new GradientStop(Color.FromArgb((byte)(255 * glow), 0xF2, 0xA9, 0x3B), 0.58),
-                new GradientStop(Color.FromArgb((byte)(255 * glow * 0.6), 0x5A, 0x32, 0x0C), 1),
-            },
-        };
-        ctx.FillRectangle(bar, row);
+        var step = (int)MathF.Round(Math.Clamp(peak, 0, 1) * CopperSteps);
+        ctx.FillRectangle(CopperBars[step] ??= CopperBar(0.15 + 0.1 * step / CopperSteps), row);
 
         var t = Environment.TickCount64 / 1000.0;
         var x = (t * 0.35 % 1.4 - 0.2) * row.Width;
-        var glint = new LinearGradientBrush
+        ctx.FillRectangle(Glint, new Rect(row.X + x - 120, row.Y, 240, row.Height));
+    }
+
+    /// <summary>Dark–bright–dark amber from top to bottom, at <paramref name="glow"/> opacity.</summary>
+    private static IImmutableBrush CopperBar(double glow) => new LinearGradientBrush
+    {
+        StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+        EndPoint = new RelativePoint(0, 1, RelativeUnit.Relative),
+        GradientStops =
         {
-            StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-            EndPoint = new RelativePoint(1, 0, RelativeUnit.Relative),
-            GradientStops =
-            {
-                new GradientStop(Color.FromArgb(0, 255, 255, 255), 0),
-                new GradientStop(Color.FromArgb(18, 255, 255, 255), 0.5),
-                new GradientStop(Color.FromArgb(0, 255, 255, 255), 1),
-            },
-        };
-        ctx.FillRectangle(glint, new Rect(row.X + x - 120, row.Y, 240, row.Height));
+            new GradientStop(Color.FromArgb((byte)(255 * glow * 0.6), 0x5A, 0x32, 0x0C), 0),
+            new GradientStop(Color.FromArgb((byte)(255 * glow), 0xF2, 0xA9, 0x3B), 0.42),
+            new GradientStop(Color.FromArgb((byte)(255 * glow), 0xFF, 0xE2, 0xA8), 0.5),
+            new GradientStop(Color.FromArgb((byte)(255 * glow), 0xF2, 0xA9, 0x3B), 0.58),
+            new GradientStop(Color.FromArgb((byte)(255 * glow * 0.6), 0x5A, 0x32, 0x0C), 1),
+        },
+    }.ToImmutable();
+
+    private static string HexText(int value) =>
+        value is >= 0 and < 256 ? Hex[value] : value.ToString("X2", CultureInfo.InvariantCulture);
+
+    /// <summary>"CH 1" and so on, kept until the label changes.</summary>
+    private string ChannelName(int channel)
+    {
+        while (_channelNames.Count <= channel) _channelNames.Add($"{ChannelLabel} {_channelNames.Count + 1}");
+        return _channelNames[channel];
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ChannelLabelProperty) _channelNames.Clear();
     }
 
     private double Field(DrawingContext ctx, string value, int width, double x, double y, IBrush brush)
@@ -263,15 +291,14 @@ public sealed class PatternView : Control
         return x + (width + 1) * CharWidth;
     }
 
+    /// <summary>The text laid out, from the cache when it has been drawn before.</summary>
     private FormattedText Text(string s, IBrush brush, Typeface? typeface = null, double size = FontSize)
     {
-        if (typeface is null && size == FontSize && _textCache.TryGetValue((s, brush), out var cached)) return cached;
+        var key = (s, brush, typeface, size);
+        if (_textCache.TryGetValue(key, out var cached)) return cached;
         var ft = new FormattedText(s, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface ?? Palette.Mono, size, brush);
-        if (typeface is null && size == FontSize)
-        {
-            if (_textCache.Count > 4000) _textCache.Clear();
-            _textCache[(s, brush)] = ft;
-        }
+        if (_textCache.Count > 4000) _textCache.Clear();
+        _textCache[key] = ft;
         return ft;
     }
 
