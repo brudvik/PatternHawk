@@ -43,6 +43,7 @@ public enum DemoEffect
 /// <param name="EffectAge">Seconds since <paramref name="Effect"/> was chosen, for the fade in.</param>
 /// <param name="Palette">Index into <see cref="ScenePalette.All"/>; a change fades over to the new colours.</param>
 /// <param name="Bands">The spectrum, 0–1 per band, low to high.</param>
+/// <param name="Presence">How much of the stars and the scroller shows, 0–1: they fade out as the scene comes to rest.</param>
 public sealed record SceneFrame(
     SceneMode Mode,
     DemoEffect Effect,
@@ -53,7 +54,8 @@ public sealed record SceneFrame(
     string ScrollText,
     float EffectAge = 10,
     int Palette = 0,
-    IReadOnlyList<float>? Bands = null);
+    IReadOnlyList<float>? Bands = null,
+    float Presence = 1);
 
 /// <summary>
 /// Draws the demoscene layer with SkiaSharp: SkSL shaders, particle and vector effects, a 3D starfield, a sine
@@ -389,6 +391,8 @@ public sealed class SceneRenderer : IDisposable
     /// </summary>
     private void DrawStars(SKCanvas c, int w, int h, float u, float dt, SceneFrame frame, float brightness, float baseSpeed)
     {
+        brightness *= frame.Presence;
+        if (brightness <= 0.004f) return;
         var speed = baseSpeed + frame.Bass * 0.3f + frame.Kick * 0.4f;
         var cx = w / 2f;
         var cy = h / 2f;
@@ -522,7 +526,8 @@ public sealed class SceneRenderer : IDisposable
     private void DrawScroller(SKCanvas c, int w, int h, SceneFrame frame, float baseline, float height, float amplitude, float speed, float alpha)
     {
         var text = frame.ScrollText;
-        if (string.IsNullOrEmpty(text) || height < 4) return;
+        alpha *= frame.Presence;
+        if (string.IsNullOrEmpty(text) || height < 4 || alpha <= 0.004f) return;
 
         var info = _font.Info;
         var s = height / info.CellHeight;

@@ -13,8 +13,10 @@ namespace PatternHawk.Desktop.Scene;
 /// <summary>
 /// The demoscene layer: animates while it is visible (and rests while the window is minimised), listens to the music
 /// through <see cref="Bands"/> and <see cref="Levels"/>, and draws with <see cref="SceneRenderer"/>. It draws at most
-/// 60 frames a second while music plays in the active window, fewer when the window is in the background, and slowly
-/// when nothing plays (see <see cref="FrameInterval"/>).
+/// 60 frames a second while music plays in the active window and fewer when the window is in the background (see
+/// <see cref="FrameInterval"/>). When the music stops, the scene behind the notes comes to rest: it slows to a halt
+/// as its stars and scroller fade out, and then draws nothing until the music starts again (see <see cref="Advance"/>). Demo mode
+/// goes on, slower.
 /// </summary>
 public sealed class SceneView : Control
 {
@@ -44,6 +46,9 @@ public sealed class SceneView : Control
     private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(1 / 20.0);
     private static readonly TimeSpan HiddenInterval = TimeSpan.FromMilliseconds(300);
 
+    /// <summary>Seconds the scene takes to come to rest when the music stops, and to get going again.</summary>
+    private const float SettleSeconds = 1.5f;
+
     private static SKTypeface? _typeface;
 
     private readonly SceneRenderer _renderer;
@@ -57,6 +62,10 @@ public sealed class SceneView : Control
     private float _effectChanged;
     private bool _wasShowing;
     private TimeSpan _lastDrawn = TimeSpan.MinValue;
+    private double _sceneTime;
+    private double _lastClock = -1;
+    private float _motion = 1;
+    private bool _resting;
     private readonly DispatcherTimer _wait = new();
 
     public SceneView()
@@ -73,8 +82,17 @@ public sealed class SceneView : Control
 
     private float? _steppedTime;
 
-    /// <summary>The scene time: the clock, or the time given to <see cref="Step"/> when drawn frame by frame.</summary>
-    private float Now => _steppedTime ?? (float)_clock.Elapsed.TotalSeconds;
+    /// <summary>
+    /// The scene time: it follows the clock while the scene moves and stands still while it rests (see
+    /// <see cref="Advance"/>); or the time given to <see cref="Step"/> when drawn frame by frame.
+    /// </summary>
+    private float Now => _steppedTime ?? (float)_sceneTime;
+
+    /// <summary>How much the scene moves, 0 (at rest) to 1, eased; also how much of its stars and scroller shows.</summary>
+    private float Motion => _steppedTime is not null ? 1 : _motion * _motion * (3 - 2 * _motion);
+
+    /// <summary>Only the scene behind the notes rests when nothing plays; demo mode is there to be watched.</summary>
+    private bool Rests => !IsPlaying && Mode != SceneMode.Demo;
 
     /// <summary>
     /// Drawn frame by frame from outside (a video export) rather than on screen: the scene moves to
@@ -194,7 +212,7 @@ public sealed class SceneView : Control
 
     /// <summary>The time between frames: full speed only while music plays in the active window.</summary>
     private TimeSpan FrameInterval() =>
-        !IsPlaying ? IdleInterval
+        !IsPlaying && Mode == SceneMode.Demo ? IdleInterval
         : TopLevel.GetTopLevel(this) is Window { IsActive: false } ? BackgroundInterval
         : PlayingInterval;
 
@@ -242,11 +260,37 @@ public sealed class SceneView : Control
         }
         _lastDrawn = now;
 
+        Advance();
+        if (Rests && _motion <= 0)
+        {
+            // At rest: draw the still picture once, then only look in now and then to see whether it is still shown.
+            if (!_resting) InvalidateVisual();
+            _resting = true;
+            RequestFrameAfter(HiddenInterval);
+            return;
+        }
+        _resting = false;
+
         Listen();
         Animated?.Invoke(this, (Now, _kick));
         InvalidateVisual();
         if (interval > PlayingInterval) RequestFrameAfter(interval);
         else RequestFrame();
+    }
+
+    /// <summary>
+    /// Moves the scene time on by the time since the last frame, as fast as <see cref="Motion"/> says: full speed while
+    /// music plays, slowing to a stop over <see cref="SettleSeconds"/> when it stops, and speeding up again when it
+    /// starts. Everything in the scene moves with this time, so it all comes to rest together.
+    /// </summary>
+    private void Advance()
+    {
+        var clock = _clock.Elapsed.TotalSeconds;
+        var real = _lastClock < 0 ? 0 : Math.Min(clock - _lastClock, 0.1);
+        _lastClock = clock;
+        var step = (float)real / SettleSeconds;
+        _motion = Rests ? Math.Max(0, _motion - step) : Math.Min(1, _motion + step);
+        _sceneTime += real * Motion;
     }
 
     /// <summary>Bass from the lowest bands; a kick when the bass jumps above its running average.</summary>
@@ -274,7 +318,7 @@ public sealed class SceneView : Control
         var now = Now;
         var levels = Levels is { } l ? (float[])l.Clone() : [];
         var bands = Bands is { } b ? (float[])b.Clone() : null;
-        var frame = new SceneFrame(Mode, DemoEffect, now, _bass, _kick, levels, ScrollText, now - _effectChanged, Palette, bands);
+        var frame = new SceneFrame(Mode, DemoEffect, now, _bass, _kick, levels, ScrollText, now - _effectChanged, Palette, bands, Motion);
         context.Custom(new DrawOperation(new Rect(Bounds.Size), _renderer, frame));
     }
 

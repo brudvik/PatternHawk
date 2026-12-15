@@ -10,7 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The scene effects use far less processor time: at most 60 frames a second (screens faster than that no longer
-  draw more), 30 while the window is in the background, and 20 while nothing plays.
+  draw more), and 30 while the window is in the background.
+- When the music stops, the scene behind the notes comes to rest: it slows to a halt as the stars and the scroller
+  fade out, and then draws nothing at all until the music starts again, when it fades back in. Demo mode goes on,
+  at 20 frames a second.
 - Paused or stopped, the player hardly uses the processor: the spectrum falls to rest, and the pattern view,
   meters and scope are no longer redrawn 60 times a second while nothing changes.
 - The pattern view draws each frame with less work: channel names, row numbers and the copper bar are made once
