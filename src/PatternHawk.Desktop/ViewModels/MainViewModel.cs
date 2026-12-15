@@ -142,6 +142,11 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
     private int _shownPattern = -1;
     private int _shownOrder = -1;
     private int _shownSecond = -1;
+    private PlaybackSnapshot? _shownSnapshot;
+    private PlaybackPosition? _shownDetail;
+
+    /// <summary>The display tick while music plays (or the spectrum is still falling), and while all is still.</summary>
+    private static readonly TimeSpan ActiveTick = TimeSpan.FromMilliseconds(16), IdleTick = TimeSpan.FromMilliseconds(50);
 
     public MainViewModel(
         IMediator mediator, IPlaybackEngine engine, ISettingsStore settings, UpdateService updates, IFolderWatcher watcher, IMp3Encoder mp3,
@@ -252,6 +257,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         else BuildInfoRows(_shownModule);
         ScrollText = BuildScrollText(_shownModule);
         PatternEmptyText = PatternHint(_shownModule);
+        _shownDetail = null;
+        _shownSnapshot = null;
         OnPropertyChanged(nameof(MiniFormatText));
         OnPropertyChanged(nameof(DemoEffectName));
         StatusMessage = null;
@@ -417,9 +424,21 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         var snap = _engine.Snapshot;
         if (!ReferenceEquals(snap.Module, _shownModule) || snap.FilePath != _shownPath) ShowModule(snap);
         UpdatePresence(snap);
-        if (snap.Module is null) return;
+        if (snap.Module is null)
+        {
+            SetTick(IdleTick);
+            return;
+        }
 
         IsPlaying = snap.State == PlaybackState.Playing;
+        // Paused or stopped: let the spectrum fall, then draw nothing more until the player has something new.
+        if (!IsPlaying && ReferenceEquals(snap, _shownSnapshot) && _analyzer.IsQuiet)
+        {
+            SetTick(IdleTick);
+            return;
+        }
+        SetTick(ActiveTick);
+        _shownSnapshot = snap;
         var pos = snap.Position;
 
         if (pos.Pattern != _shownPattern)
@@ -444,16 +463,34 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         }
         var duration = snap.Module.Duration.TotalSeconds;
         Progress = duration > 0 ? Math.Clamp(pos.Time.TotalSeconds / duration, 0, 1) : 0;
-        // Game music has no orders, patterns or rows: its line names the machine instead.
-        PositionDetail = snap.Module.Orders > 0
-            ? _loc.Format("Position.Detail", pos.Order, pos.Pattern, pos.Row, pos.Speed, pos.Tempo)
-            : _loc.Format("Position.NoPatterns", snap.Module.Tracker.ToUpperInvariant(), snap.Module.Channels);
+        var detail = pos with { Time = TimeSpan.Zero };
+        if (detail != _shownDetail)
+        {
+            _shownDetail = detail;
+            // Game music has no orders, patterns or rows: its line names the machine instead.
+            PositionDetail = snap.Module.Orders > 0
+                ? _loc.Format("Position.Detail", pos.Order, pos.Pattern, pos.Row, pos.Speed, pos.Tempo)
+                : _loc.Format("Position.NoPatterns", snap.Module.Tracker.ToUpperInvariant(), snap.Module.Channels);
+        }
 
-        var n = _engine.ReadScope(_scopeBuffer);
-        if (n < _scopeBuffer.Length) Array.Clear(_scopeBuffer, n, _scopeBuffer.Length - n);
-        var bands = _analyzer.Analyze(_scopeBuffer, _engine.SampleRate, IsPlaying ? 0.82f : 0.6f);
+        ReadOnlySpan<float> bands;
+        if (IsPlaying)
+        {
+            var n = _engine.ReadScope(_scopeBuffer);
+            if (n < _scopeBuffer.Length) Array.Clear(_scopeBuffer, n, _scopeBuffer.Length - n);
+            bands = _analyzer.Analyze(_scopeBuffer, _engine.SampleRate);
+        }
+        else
+        {
+            bands = _analyzer.Fade(); // nothing is heard: no need to look at the (unchanging) scope
+        }
         bands.CopyTo(SpectrumBands);
         Frame++;
+    }
+
+    private void SetTick(TimeSpan interval)
+    {
+        if (_timer.Interval != interval) _timer.Interval = interval;
     }
 
     private void ShowModule(PlaybackSnapshot snap)
@@ -463,6 +500,8 @@ public sealed partial class MainViewModel : ObservableObject, IShell, IDisposabl
         _shownPattern = -1;
         _shownOrder = -1;
         _shownSecond = -1;
+        _shownDetail = null;
+        _shownSnapshot = null;
         _muted.Clear();
         MutedChannels = new HashSet<int>();
         Orders.Clear();

@@ -55,4 +55,16 @@ public class PlaybackEngineTests
         Assert.InRange(loudest, 14, 20); // 1 kHz on a 40 Hz–16 kHz log scale
         Assert.True(bands[0] < bands[loudest]);
     }
+
+    [Fact]
+    public void Spectrum_fades_to_quiet()
+    {
+        var a = new SpectrumAnalyzer(2048, 32);
+        Assert.True(a.IsQuiet);
+        var samples = Enumerable.Range(0, 2048).Select(i => MathF.Sin(2 * MathF.PI * 1000 * i / 48000f)).ToArray();
+        a.Analyze(samples, 48000);
+        Assert.False(a.IsQuiet);
+        for (var i = 0; i < 20; i++) a.Fade();
+        Assert.True(a.IsQuiet);
+    }
 }

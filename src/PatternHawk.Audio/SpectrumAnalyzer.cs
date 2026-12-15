@@ -53,6 +53,23 @@ public sealed class SpectrumAnalyzer
         return _smoothed;
     }
 
+    /// <summary>
+    /// Lets the levels fall as if the sound had stopped, without analyzing anything: for while nothing plays.
+    /// Levels that are almost gone become zero, so <see cref="IsQuiet"/> turns true.
+    /// </summary>
+    public ReadOnlySpan<float> Fade(float decay = 0.6f)
+    {
+        for (var b = 0; b < _smoothed.Length; b++)
+        {
+            var level = _smoothed[b] * decay;
+            _smoothed[b] = level < 0.001f ? 0 : level;
+        }
+        return _smoothed;
+    }
+
+    /// <summary>Whether every band is at zero.</summary>
+    public bool IsQuiet => !_smoothed.AsSpan().ContainsAnyExcept(0f);
+
     private static void Fft(float[] re, float[] im)
     {
         var n = re.Length;

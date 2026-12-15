@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The scene effects use far less processor time: at most 60 frames a second (screens faster than that no longer
   draw more), 30 while the window is in the background, and 20 while nothing plays.
+- Paused or stopped, the player hardly uses the processor: the spectrum falls to rest, and the pattern view,
+  meters and scope are no longer redrawn 60 times a second while nothing changes.
 
 ### Fixed
 
