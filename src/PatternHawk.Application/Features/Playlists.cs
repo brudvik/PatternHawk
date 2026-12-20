@@ -6,7 +6,8 @@ using PatternHawk.Domain.Playlists;
 
 namespace PatternHawk.Application.Features;
 
-public sealed record PlaylistItemView(int Index, Guid Id, string FilePath, string Title, string Artist, string Format, TimeSpan Duration, bool IsCurrent);
+/// <summary>One entry as shown; its place is its place in <see cref="PlaylistView.Items"/>.</summary>
+public sealed record PlaylistItemView(Guid Id, string FilePath, string Title, string Artist, string Format, TimeSpan Duration, bool IsCurrent);
 
 public sealed record PlaylistView(IReadOnlyList<PlaylistItemView> Items, int CurrentIndex, RepeatMode Repeat, bool Shuffle, TimeSpan TotalDuration);
 
@@ -290,7 +291,7 @@ public sealed class GetPlaylistHandler(IPlaylistStore store) : IQueryHandler<Get
         {
             var p = store.Playlist;
             var items = p.Entries
-                .Select((e, i) => new PlaylistItemView(i, e.Id, e.FilePath, e.Title, e.Artist, e.Format, e.Duration, i == p.CurrentIndex))
+                .Select((e, i) => new PlaylistItemView(e.Id, e.FilePath, e.Title, e.Artist, e.Format, e.Duration, i == p.CurrentIndex))
                 .ToList();
             var total = TimeSpan.FromTicks(p.Entries.Sum(e => e.Duration.Ticks));
             return ValueTask.FromResult(new PlaylistView(items, p.CurrentIndex, p.Repeat, p.Shuffle, total));

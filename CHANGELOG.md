@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With Auto-DJ or the radio on for days, the player used more and more processor time: the playlist they fill
   grew for as long as it ran, and every change of module handled all of it. Now only the last 50 played modules
   stay in the list before the one playing.
+- The playlist on screen is no longer made anew each time a module follows another: only what changed is
+  updated (usually the two entries whose "now playing" mark moved).
 
 ## [0.5.1] - 2026-12-15
 

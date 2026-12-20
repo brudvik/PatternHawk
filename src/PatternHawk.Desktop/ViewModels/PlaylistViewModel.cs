@@ -130,8 +130,8 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
     [RelayCommand]
     private async Task PlayPlaylistItem(PlaylistItemView? item)
     {
-        if (item is null) return;
-        Report(await mediator.Send(new PlayPlaylistEntry(item.Index)));
+        if (item is null || Items.IndexOf(item) is not (>= 0 and var index)) return;
+        Report(await mediator.Send(new PlayPlaylistEntry(index)));
     }
 
     /// <summary>Play pressed with nothing loaded: the selected module, or the first.</summary>
@@ -143,8 +143,8 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
     [RelayCommand]
     private async Task RemovePlaylistItem(PlaylistItemView? item)
     {
-        if (item is null) return;
-        await mediator.Send(new RemoveFromPlaylist(item.Index));
+        if (item is null || Items.IndexOf(item) is not (>= 0 and var index)) return;
+        await mediator.Send(new RemoveFromPlaylist(index));
         await RefreshAsync();
     }
 
@@ -165,12 +165,12 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
         var selectedId = SelectedPlaylistItem?.Id;
         var selectedIndex = SelectedPlaylistItem is { } s ? Items.IndexOf(s) : -1;
         ItemsReplacing?.Invoke(this, EventArgs.Empty);
-        Items.Clear();
-        foreach (var item in view.Items) Items.Add(item);
+        Sync(Items, view.Items);
         // The same entry stays selected; after a removal, the one now in its place.
-        SelectedPlaylistItem = selectedIndex < 0 || Items.Count == 0
+        var selected = selectedIndex < 0 || Items.Count == 0
             ? null
             : Items.FirstOrDefault(p => p.Id == selectedId) ?? Items[Math.Min(selectedIndex, Items.Count - 1)];
+        if (!ReferenceEquals(selected, SelectedPlaylistItem)) SelectedPlaylistItem = selected;
         ItemsReplaced?.Invoke(this, EventArgs.Empty);
         Repeat = view.Repeat;
         Shuffle = view.Shuffle;
@@ -180,6 +180,39 @@ public sealed partial class PlaylistViewModel(IMediator mediator, IShell shell) 
         // Every change to what plays or to the list lands here: line up the next module for a gapless change.
         await mediator.Send(new QueueNext());
         if (IsRadioOn) _ = TopUpRadioAsync();
+    }
+
+    /// <summary>
+    /// Makes <paramref name="shown"/> match <paramref name="wanted"/> with as few changes as it takes: when a module
+    /// follows another, only the two entries whose "now playing" mark moved are replaced, and the oldest that Auto-DJ
+    /// lets go are removed, instead of the whole list being made anew (which grew costly with long lists).
+    /// </summary>
+    public static void Sync(ObservableCollection<PlaylistItemView> shown, IReadOnlyList<PlaylistItemView> wanted)
+    {
+        var ids = new HashSet<Guid>(wanted.Count);
+        foreach (var w in wanted) ids.Add(w.Id);
+        for (var i = shown.Count - 1; i >= 0; i--)
+            if (!ids.Contains(shown[i].Id)) shown.RemoveAt(i);
+
+        for (var i = 0; i < wanted.Count; i++)
+        {
+            var w = wanted[i];
+            if (i < shown.Count && shown[i].Id == w.Id)
+            {
+                if (shown[i] != w) shown[i] = w;
+                continue;
+            }
+            var at = -1;
+            for (var j = i + 1; j < shown.Count && at < 0; j++)
+                if (shown[j].Id == w.Id) at = j;
+            if (at < 0)
+            {
+                shown.Insert(i, w);
+                continue;
+            }
+            shown.Move(at, i);
+            if (shown[i] != w) shown[i] = w;
+        }
     }
 
     /// <summary>Shows a play failure in the user's language; a finished playlist is not a failure.</summary>

@@ -23,7 +23,7 @@ public sealed class AccessibilityTests
     [Fact]
     public void Playlist_entries_are_read_as_words_not_as_a_record()
     {
-        var item = new PlaylistItemView(0, Guid.NewGuid(), "a.mod", "Hawk Flight", "Brudvik", "mod", TimeSpan.FromSeconds(221), IsCurrent: true);
+        var item = new PlaylistItemView(Guid.NewGuid(), "a.mod", "Hawk Flight", "Brudvik", "mod", TimeSpan.FromSeconds(221), IsCurrent: true);
         Assert.Equal("Hawk Flight, Brudvik, MOD, 3:41, now playing", AccessibleText.PlaylistItem(item, English));
 
         var plain = item with { Artist = "", Duration = TimeSpan.Zero, IsCurrent = false };
@@ -72,7 +72,7 @@ public sealed class AccessibilityTests
     [Fact]
     public void Converters_pass_the_item_through_and_ignore_the_rest()
     {
-        var item = new PlaylistItemView(0, Guid.NewGuid(), "a.mod", "Tune", "", "mod", TimeSpan.Zero, false);
+        var item = new PlaylistItemView(Guid.NewGuid(), "a.mod", "Tune", "", "mod", TimeSpan.Zero, false);
         var name = AccessibleText.PlaylistItemName.Convert([item, "en"], typeof(string), null, CultureInfo.InvariantCulture);
         Assert.Equal("Tune, MOD", name);
         Assert.Null(AccessibleText.PlaylistItemName.Convert(["not an item"], typeof(string), null, CultureInfo.InvariantCulture));
