@@ -95,8 +95,33 @@ public sealed class Playlist
         if (index < 0 || index >= _entries.Count) return null;
         _planned = -1;
         if (CurrentIndex >= 0) _history.Add(CurrentIndex);
+        if (_history.Count > MaxHistory) _history.RemoveRange(0, _history.Count - MaxHistory);
         CurrentIndex = index;
         return _entries[index];
+    }
+
+    /// <summary>How far back Previous can go in shuffle; older steps are forgotten.</summary>
+    public const int MaxHistory = 500;
+
+    /// <summary>
+    /// Removes the oldest entries so that at most <paramref name="keepBehind"/> stay before the current one; the
+    /// current entry and those after it stay. For lists that fill themselves as they play (Auto-DJ, radio), which
+    /// would otherwise grow for as long as the player runs. Returns how many were removed.
+    /// </summary>
+    public int TrimPlayed(int keepBehind)
+    {
+        var remove = CurrentIndex - Math.Max(0, keepBehind);
+        if (_planned >= 0) remove = Math.Min(remove, _planned); // the entry lined up next may already be loaded
+        if (remove <= 0) return 0;
+        _entries.RemoveRange(0, remove);
+        CurrentIndex -= remove;
+        if (_planned >= 0) _planned -= remove;
+        for (var i = _history.Count - 1; i >= 0; i--)
+        {
+            if (_history[i] < remove) _history.RemoveAt(i);
+            else _history[i] -= remove;
+        }
+        return remove;
     }
 
     /// <summary>

@@ -291,6 +291,31 @@ public class EndToEndTests : IDisposable
     }
 
     [Fact]
+    public async Task A_playlist_that_fills_itself_keeps_only_the_last_played()
+    {
+        var many = Directory.CreateDirectory(Path.Combine(_dir, "many"));
+        for (var i = 0; i < 60; i++) File.WriteAllBytes(Path.Combine(many.FullName, $"{i:00}.mod"), ModBuilder.Simple($"Song {i}"));
+        await _mediator.Send(new ImportFolder(many.FullName));
+        Assert.Equal(60, await _mediator.Send(new AddToPlaylist([many.FullName])));
+        await _mediator.Send(new SetRepeatMode(RepeatMode.Off));
+
+        // An ordinary playlist is left whole.
+        await _mediator.Send(new PlayPlaylistEntry(57));
+        await _mediator.Send(new PlayNext());
+        Assert.Equal(60, (await _mediator.Send(new GetPlaylist())).Items.Count);
+
+        // With Auto-DJ, the oldest go once more than KeepPlayed are behind the one playing.
+        var all = SmartPlaylist.New("All", new SmartRules());
+        await _mediator.Send(new SaveSmartPlaylist(all));
+        await _mediator.Send(new SetAutoDj(all.Id));
+        await _mediator.Send(new PlayNext());
+        var view = await _mediator.Send(new GetPlaylist());
+        Assert.Equal(SelfFillingPlaylist.KeepPlayed, view.CurrentIndex);
+        Assert.Equal(SelfFillingPlaylist.KeepPlayed + 1, view.Items.Count);
+        Assert.Equal("Song 59", view.Items[view.CurrentIndex].Title);
+    }
+
+    [Fact]
     public async Task Auto_dj_keeps_the_playlist_topped_up_from_a_smart_playlist_without_repeats()
     {
         await _mediator.Send(new ImportFolder(Music));

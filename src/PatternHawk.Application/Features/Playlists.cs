@@ -50,6 +50,20 @@ public sealed record GetPlaylist : IQuery<PlaylistView>;
 
 // ---------- Handlers ----------
 
+/// <summary>
+/// A playlist that fills itself as it plays (Auto-DJ or the radio) keeps only the last <see cref="KeepPlayed"/>
+/// played entries; without that it would grow for as long as the player runs, and every change of module would
+/// cost more.
+/// </summary>
+public static class SelfFillingPlaylist
+{
+    public const int KeepPlayed = 50;
+
+    /// <summary>Trims the played entries when Auto-DJ or the radio is on. Call with the store's lock held.</summary>
+    internal static bool Trim(Playlist playlist, ISettingsStore settings, RadioState radio) =>
+        (settings.Current.AutoDj is not null || radio.Channel is not null) && playlist.TrimPlayed(KeepPlayed) > 0;
+}
+
 public sealed class AddToPlaylistHandler(IPlaylistStore store, ModuleService modules, IModuleRepository repository)
     : ICommandHandler<AddToPlaylist, int>
 {
@@ -62,8 +76,13 @@ public sealed class AddToPlaylistHandler(IPlaylistStore store, ModuleService mod
             ct.ThrowIfCancellationRequested();
 
             // Already queued: don't duplicate it, but play it if it is the first one asked for.
-            int existing;
-            lock (store.Gate) existing = store.Playlist.Entries.ToList().FindIndex(e => string.Equals(e.FilePath, path, StringComparison.OrdinalIgnoreCase));
+            var existing = -1;
+            lock (store.Gate)
+            {
+                var entries = store.Playlist.Entries;
+                for (var i = 0; i < entries.Count && existing < 0; i++)
+                    if (string.Equals(entries[i].FilePath, path, StringComparison.OrdinalIgnoreCase)) existing = i;
+            }
             if (existing >= 0)
             {
                 if (firstAdded < 0) firstAdded = existing;
@@ -107,7 +126,8 @@ public sealed class PlayPlaylistEntryHandler(IPlaylistStore store, ModuleService
     }
 }
 
-public sealed class PlayNextHandler(IPlaylistStore store, ModuleService modules) : ICommandHandler<PlayNext, PlayResult>
+public sealed class PlayNextHandler(IPlaylistStore store, ModuleService modules, ISettingsStore settings, RadioState radio)
+    : ICommandHandler<PlayNext, PlayResult>
 {
     public async ValueTask<PlayResult> Handle(PlayNext command, CancellationToken ct)
     {
@@ -120,7 +140,13 @@ public sealed class PlayNextHandler(IPlaylistStore store, ModuleService modules)
             lock (store.Gate) entry = command.FromTrackEnd ? store.Playlist.Advance() : store.Playlist.Next();
             if (entry is null) return PlayResult.Nothing;
             var result = await modules.PlayAsync(entry.FilePath, ct);
-            if (result.Success || command.FromTrackEnd && store.Playlist.Repeat == RepeatMode.One) return result;
+            if (result.Success || command.FromTrackEnd && store.Playlist.Repeat == RepeatMode.One)
+            {
+                bool trimmed;
+                lock (store.Gate) trimmed = SelfFillingPlaylist.Trim(store.Playlist, settings, radio);
+                if (trimmed) await store.SaveAsync(ct);
+                return result;
+            }
         }
         return PlayResult.Nothing;
     }
@@ -169,7 +195,8 @@ public sealed class QueueNextHandler(IPlaylistStore store, ModuleService modules
     }
 }
 
-public sealed class ConfirmAdvanceHandler(IPlaylistStore store, ModuleService modules) : ICommandHandler<ConfirmAdvance>
+public sealed class ConfirmAdvanceHandler(IPlaylistStore store, ModuleService modules, ISettingsStore settings, RadioState radio)
+    : ICommandHandler<ConfirmAdvance>
 {
     public async ValueTask<Unit> Handle(ConfirmAdvance command, CancellationToken ct)
     {
@@ -179,9 +206,15 @@ public sealed class ConfirmAdvanceHandler(IPlaylistStore store, ModuleService mo
             if (entry is null || !string.Equals(entry.FilePath, command.Path, StringComparison.OrdinalIgnoreCase))
             {
                 // The list changed meanwhile: point at what is actually playing.
-                var index = store.Playlist.Entries.ToList().FindIndex(e => string.Equals(e.FilePath, command.Path, StringComparison.OrdinalIgnoreCase));
-                if (index >= 0) store.Playlist.Select(index);
+                var entries = store.Playlist.Entries;
+                for (var i = 0; i < entries.Count; i++)
+                {
+                    if (!string.Equals(entries[i].FilePath, command.Path, StringComparison.OrdinalIgnoreCase)) continue;
+                    store.Playlist.Select(i);
+                    break;
+                }
             }
+            SelfFillingPlaylist.Trim(store.Playlist, settings, radio);
         }
         await modules.MarkPlayedAsync(command.Path, ct);
         await store.SaveAsync(ct);
