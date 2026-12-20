@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-20
+
 ### Fixed
 
 - With Auto-DJ or the radio on for days, the player used more and more processor time: the playlist they fill
@@ -393,7 +395,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Form controls (resampling list, search field) share one style, and the menu was redrawn.
 - The real-time playback test no longer fails on a busy build machine.
 
-[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/brudvik/PatternHawk/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/brudvik/PatternHawk/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/brudvik/PatternHawk/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/brudvik/PatternHawk/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/brudvik/PatternHawk/compare/v0.4.1...v0.4.2

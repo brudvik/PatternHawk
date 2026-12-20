@@ -38,6 +38,12 @@ screen into a demo, with thirteen effects that follow the music.
 Runs on Windows, Linux and macOS, and updates itself. Download it from
 [Releases](https://github.com/brudvik/PatternHawk/releases/latest).
 
+### New in 0.5.2
+
+- Auto-DJ and the radio can run for days without the player growing slower: only the last 50 played
+  modules stay in the playlist
+- The scroller and scene effects stay smooth after days of music
+
 ### New in 0.5.1
 
 - Far less processor time: the scene effects draw at most 60 frames a second, and when the music stops the scene
