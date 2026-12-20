@@ -166,6 +166,8 @@ public sealed class SceneRenderer : IDisposable
             var size = new SKSizeI(Math.Max(1, (int)MathF.Ceiling(pw * factor)), Math.Max(1, (int)MathF.Ceiling(ph * factor)));
             if (!EnsureSurface(size, gpu)) return;
 
+            // The view may set its time back (see SceneView.Rebase): a palette fade under way goes along with it.
+            if (_lastTime >= 0 && frame.Time < _lastTime) _paletteChanged -= _lastTime - frame.Time;
             var dt = _lastTime < 0 ? 0 : Math.Clamp(frame.Time - _lastTime, 0, 0.1f);
             _lastTime = frame.Time;
             _travel += dt * (0.5f + frame.Bass * 0.45f);

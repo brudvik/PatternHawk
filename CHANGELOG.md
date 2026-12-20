@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stay in the list before the one playing.
 - The playlist on screen is no longer made anew each time a module follows another: only what changed is
   updated (usually the two entries whose "now playing" mark moved).
+- After days of music, the scroller and the scene effects no longer move in jerks: their clock is set back when a
+  new module starts, before it runs out of precision.
 
 ## [0.5.1] - 2026-12-15
 

@@ -187,6 +187,7 @@ public sealed class SceneView : Control
     {
         base.OnPropertyChanged(change);
         if (change.Property == DemoEffectProperty) _effectChanged = Now;
+        if (change.Property == ScrollTextProperty) Rebase(); // a new module: the scroller starts over anyway
         if (change.Property == ModeProperty && Mode == SceneMode.Off) _renderer.Release();
         if (change.Property == ModeProperty || change.Property == IsVisibleProperty || change.Property == IsPlayingProperty)
         {
@@ -291,6 +292,23 @@ public sealed class SceneView : Control
         var step = (float)real / SettleSeconds;
         _motion = Rests ? Math.Max(0, _motion - step) : Math.Min(1, _motion + step);
         _sceneTime += real * Motion;
+    }
+
+    /// <summary>The scene time is set back to near zero once it passes this many seconds (see <see cref="Rebase"/>).</summary>
+    private const double RebaseAfter = 3600;
+
+    /// <summary>
+    /// Sets the scene time back by whole seconds once it has run for an hour. The effects get it as a float, which
+    /// after days of music has too few digits left: about 0.03 seconds after four days, so the scroller and the
+    /// effects would move in jerks. Done when a new module starts, where the scroller starts over and a jump does not show.
+    /// </summary>
+    private void Rebase()
+    {
+        if (_steppedTime is not null || _sceneTime < RebaseAfter) return;
+        var offset = Math.Floor(_sceneTime);
+        _sceneTime -= offset;
+        _effectChanged = (float)(_effectChanged - offset);
+        _lastTime = (float)(_lastTime - offset);
     }
 
     /// <summary>Bass from the lowest bands; a kick when the bass jumps above its running average.</summary>
